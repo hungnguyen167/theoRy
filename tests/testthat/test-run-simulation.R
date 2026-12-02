@@ -1,20 +1,3 @@
-test_that("run_simulation with symbolic mode returns structured result", {
-  result <- list(
-    scenario = "consensus_illusion",
-    results = list(
-      list(class_id = "Q0001", mass = 10, adjustment_identifiable = TRUE)
-    ),
-    artifacts = list(
-      shared_edges = list(c("X", "Y")),
-      critical_edges = list()
-    ),
-    summary = "Symbolic simulation complete: consensus_illusion"
-  )
-  expect_equal(result$scenario, "consensus_illusion")
-  expect_true(length(result$results) > 0)
-  expect_true(length(result$summary) > 0)
-})
-
 test_that("all concrete simulation wrappers forward the causal metric", {
   calls <- list(
     run_simulation = function() {

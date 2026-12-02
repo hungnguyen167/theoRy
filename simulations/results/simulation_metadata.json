@@ -582,9 +582,9 @@
     "raw": "R version 4.5.3 (2026-03-11) \ndagitty : 0.3.4 \ncausaleffect : 1.3.15"
   },
   "git": {
-    "commit": "0d1fa95e60ecbf567ff3f89cc9266679771599d2",
+    "commit": "cad903d978ee34d809536aaf31f50097c9b266fc",
     "dirty": true,
-    "changed_file_count": 101
+    "changed_file_count": 11
   },
   "source_hashes": {
     "inst/python/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -635,10 +635,10 @@
     "inst/python/symbolic/simulation.py": "f088ca5803b027655cfca729402433bb9cc06b654095fe9b5bf1aee1436e43f6",
     "inst/python/symbolic/specs.py": "5824744205538df8acc68cf30bb2da716ed23923d98b5b3c29e9a024ba4c692a",
     "inst/python/symbolic/universe.py": "cff32dcdf03552db0fd58698fcc37c10b6e8354f4b823ece080348cb633a9b2b",
-    "simulations/requirements.in": "76cf5723fdbd0573d68ae589754767d39759b394f6888d54046372202b3d4243",
-    "simulations/requirements.lock.txt": "a5231dc119ca3098e736624693943f5fa2d5daaf622a7b4aaf2408de2f3ec35f",
-    "simulations/scripts/run_simulations.py": "16ab0169936b0ae5f005089d15178aa6e9dc0c80e4354cabc0f9009859aec6c4",
-    "simulations/scripts/verify_outputs.py": "bcf3c12be3a577cf17f39e97e7d5f16cf40050f25e07fb291f7a1f2e8585427e"
+    "simulations/requirements.in": "db878d1a12f8ec524136c339631e00a33e3ad20969c42da20c8a45aaf18d91db",
+    "simulations/requirements.lock.txt": "e58d049fc0493aeecd0a141897e85e754654f8529ed71db8bf49c80b6b412817",
+    "simulations/scripts/run_simulations.py": "dd8e2ec5bdf058c925519a1d7827adef10fe4f2445b768a5ca244f022ea28569",
+    "simulations/scripts/verify_outputs.py": "6e6641d9b2cca10b3831cea3483fcd04ebc765c01ec0a4ff2bbeaf259840ef55"
   },
   "artifact_hashes": {
     "results/simulation_1a_consensus_results.json": "d9a77e676e038e91e83534114743d67602212b27fb2cb8d6f65c52936cfb84b0",
@@ -653,13 +653,13 @@
     "results/simulation_1_consensus_baseline.json": "f5ab1c9268941641c33a4973aae78356675a89c820e761283211aadd552ea9c4",
     "results/simulation_2_crux_results.json": "74ce2490318b053a332b3a499e162696446fda86d165dcc87874581dbcd82a26",
     "results/simulation_2_crux_summary.csv": "d5cf5368f0f05b2b049fa3ce7f6088a376b88d327c33e9c8052fd79c22d3bcbd",
-    "results/simulation_3_ghost_results.json": "bb9e479907f7f67fcef1788a2ab8e310c8e8bbc19723b1e767c9261a675b3df5",
+    "results/simulation_3_ghost_results.json": "261b56b2874f292ce3e6599e8df6bea4e11cf68db7dbe09dd5e6327931d6996a",
     "results/simulation_3_ghost_summary.csv": "64e2e74f77bc7f1cbdb8c1552ea89768335a6b7dc5c1d7ac35fb43630e9bc593",
     "results/simulation_3_ghost_reliability.csv": "fd96f08d1d78d4ddcf53e2d59e116679e42a9f376ca24292296fddf6b5cee16b",
     "results/simulation_3_ghost_cluster_qualification.csv": "87306d7dbfa942ea45f18107a975142c40279db66f3873265340958a26a699ef",
     "figures/figure_2_phase_transition.png": "e5c524f9148d786e73d256eb5fbdf23b302f51d4748c26b22777935b6b848c13",
-    "figures/figure_2_phase_transition.svg": "9c64ce423099102b742d736181bc0f8891fc1cc29fb34e0af2d0a33b30e89d1f",
-    "figures/figure_3_ghost_discovery.png": "27c409f52d234fc65bfb4f27074f0aaa8580ba0d9c862bbc561782f27c6218e3",
-    "figures/figure_3_ghost_discovery.svg": "0ae35db0747ad28bf80d371dc9ceb531c148c4972ca4018e9484542bc8e916fb"
+    "figures/figure_2_phase_transition.svg": "3e6c0182699ee42f9a96adc4dd800e4d78f263f7427adf1f1ef19f93ff3d9d72",
+    "figures/figure_3_ghost_discovery.png": "be0bd12cd9bfd73b7933cd8af834c08299f87c253224b6798ff134a237ee4ffa",
+    "figures/figure_3_ghost_discovery.svg": "08524c41ccfd8da486da19d12790220f9b8049ccba64c741fb35d9aa2c10774b"
   }
 }

@@ -1362,11 +1362,31 @@ def _verify_ghost_cluster_qualification(
         )
         recomputed["qualifies_as_ghost"] = (
             common_gate
+            and reference_group_available
             and recomputed["reference_distinct"]
             and reference_group_mas is not None
             and reference_group_mas < SIMULATION_3_REFERENCE_MAS_THRESHOLD
             and _zero_number(row.get("reference_group_mas_unavailable_dyads"))
         )
+        expected_label = (
+            "mainstream"
+            if recomputed["qualifies_as_mainstream"]
+            else "ghost" if recomputed["qualifies_as_ghost"] else "fragmented"
+        )
+        actual_label = str(row.get("label"))
+        if actual_label not in {"mainstream", "ghost", "fragmented"}:
+            fail(f"{row_label} has an invalid non-noise label: {actual_label}")
+        if actual_label != expected_label:
+            fail(
+                f"{row_label} label differs from the independently recomputed "
+                f"strict classification: {actual_label} != {expected_label}"
+            )
+        if str(derived_info["label"]) != expected_label:
+            fail(
+                f"{row_label} source contrast label differs from the "
+                f"independently recomputed strict classification: "
+                f"{derived_info['label']} != {expected_label}"
+            )
         stored_reference_group_mas = _finite_number(row.get("reference_group_mas_rate"))
         if stored_reference_group_mas != reference_group_mas:
             fail(
@@ -1559,7 +1579,14 @@ def _verify_ghost_cluster_qualification(
         else:
             for cluster_id, csv_row in csv_by_id.items():
                 json_record = json_by_id[cluster_id]
-                for field in ("model_count", "ghost_count", "qualifies_as_ghost"):
+                for field in (
+                    "model_count",
+                    "ghost_count",
+                    "label",
+                    "common_gate_passed",
+                    "qualifies_as_mainstream",
+                    "qualifies_as_ghost",
+                ):
                     if csv_row.get(field) != json_record.get(field):
                         fail(
                             f"{label} JSON qualification record for {cluster_id} "
@@ -2313,14 +2340,14 @@ def verify_figures():
             if any(rgba.getpixel(point)[:3] != (255, 255, 255) for point in samples):
                 fail(f"PNG background samples are not white: {png_path.name}")
 
-    # Figure 3: the UMAP legend is shape-only, while the third panel
+    # Figure 3: the UMAP legend is shape-only, while the second panel
     # displays the data-driven reference contrast and strict .50/.60 lines.
     # Cluster ids may appear as dynamic annotations in the contrast panel; no
     # cluster id is hard-coded by this verifier.
     fig_c = FIGURES_DIR / "figure_3_ghost_discovery.svg"
     if fig_c.exists():
         svg_text = fig_c.read_text().lower()
-        for label in ("mainstream", "ghost", "fragmented", "unqualified", "noise"):
+        for label in ("mainstream", "ghost", "fragmented", "noise"):
             if f"<!-- {label} -->" not in svg_text:
                 fail(f"Figure 3 SVG legend is missing the {label} shape label")
         results_path = RESULTS_DIR / "simulation_3_ghost_results.json"

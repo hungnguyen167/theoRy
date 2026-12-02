@@ -93,7 +93,19 @@ def _style() -> None:
             "savefig.transparent": False,
             "axes.titleweight": "bold",
             "axes.titlesize": 12,
+            # Keep SVG element ids stable across otherwise identical runs.
+            "svg.hashsalt": "theory-simulations-v1",
         }
+    )
+
+
+def _save_svg(fig, path: Path) -> None:
+    """Write a deterministic SVG without timestamps or trailing whitespace."""
+    fig.savefig(path, metadata={"Date": None})
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text(
+        "\n".join(line.rstrip() for line in lines) + "\n",
+        encoding="utf-8",
     )
 
 
@@ -859,7 +871,8 @@ GHOST_SEEDED_FAMILIES = ("mainstream", "ghost")
 # 100 reliability replicates, the secondary min_samples=10 diagnostic, and
 # the per-cluster qualification audit. The seed-42 sweep is
 # (strict 0.20, figure 0.35, reference 0.50): 0.20 is the strict setting
-# intended to under-recover planted ghosts; 0.35 is the Figure C panel source;
+# intended to under-recover planted ghosts; 0.35 is the Figure 3 second-panel
+# source;
 # 0.50 is the primary/reference setting and carries the seed-42
 # validation acceptance gate, the reliability replicates, the secondary
 # diagnostic, and the per-cluster qualification audit (0.50 is now also the
@@ -1587,9 +1600,12 @@ def _simulation_3_cluster_classification(
     ghost only when that similarity is strictly below 0.50 and its pooled MAS
     compatibility with the reference group is strictly below 0.50.
 
-    Clusters that are structurally weak are labelled ``fragmented``; clusters
-    that are structurally coherent but fail the common or contrast gate are
-    labelled ``unqualified``.  These labels are descriptive and do not alter
+    Every cluster that fails the strict three-measure common gate is labelled
+    ``fragmented``.  Clusters that pass the common gate are labelled
+    ``mainstream`` or ``ghost`` only when they pass the corresponding strict
+    contrast rules; equality at a contrast boundary, missing reference
+    evidence, and every other remaining non-mainstream/non-ghost case are also
+    labelled ``fragmented``.  These labels are descriptive and do not alter
     the generic GhostDetector defaults.
     """
     reference_group_id = _reference_cluster_id(assignments, reference_model_id)
@@ -1648,15 +1664,10 @@ def _simulation_3_cluster_classification(
             and reference_group_mas["n_unavailable"] == 0
             and reference_group_mas["rate"] is not None
         )
-        if (
-            internal_similarity is None
-            or internal_similarity <= GHOST_INTERNAL_THRESHOLD
-        ):
+        if not common_gate:
             label = "fragmented"
-        elif not common_gate:
-            label = "unqualified"
         elif not reference_group_members:
-            label = "unqualified"
+            label = "fragmented"
         elif reference_similarity is not None and (
             reference_similarity > GHOST_REFERENCE_SIMILARITY_THRESHOLD
         ):
@@ -1671,7 +1682,7 @@ def _simulation_3_cluster_classification(
         else:
             # Strict equality at either contrast boundary, missing reference
             # evidence, and any other non-qualifying case do not pass.
-            label = "unqualified"
+            label = "fragmented"
 
         row.update(
             {
@@ -2011,7 +2022,7 @@ def _qualify_ghost_clusters(
         )
     )
     # Cross-cluster diagnostic columns use the reference group even if that
-    # group is ultimately labelled unqualified; the label is not its identity.
+    # group is ultimately labelled fragmented; the label is not its identity.
     mainstream_members = set(reference_group_members)
 
     def composition(members):
@@ -2451,7 +2462,8 @@ def _run_ghost() -> tuple:
         )
         # The seed-42 validation and its acceptance gate come from the
         # primary/reference eps=0.50 run, not the strict eps=0.20 run or the
-        # figure eps=0.35 run.  The figure run is the Figure C panel source;
+        # figure eps=0.35 run.  The figure run is the Figure 3 second-panel
+        # source;
         # the reference run also carries the per-cluster
         # qualification audit below.
         if config["configuration"] == "reference":
@@ -2870,25 +2882,24 @@ def _figure_crux(summary: pd.DataFrame) -> None:
     axes[1].set_title("Compatibility before and after resolution")
     axes[1].legend(frameon=False, fontsize=8)
     fig.savefig(FIGURES_DIR / "figure_2_phase_transition.png", dpi=320)
-    fig.savefig(FIGURES_DIR / "figure_2_phase_transition.svg")
+    _save_svg(fig, FIGURES_DIR / "figure_2_phase_transition.svg")
     plt.close(fig)
 
 
-# Figure C UMAP encoding (redesigned): marker shape denotes the
+# Figure 3 UMAP encoding (redesigned): marker shape denotes the
 # structural/contrast label -- mainstream circle, ghost diamond, fragmented
 # upward triangle, noise x -- while color denotes the DBSCAN cluster identity
-# (noise is not a cluster and stays gray).  The legend shows only the four
-# shape meanings in a neutral dark marker color, with no cluster colors and no
-# per-cluster entries.  Structural labels are contrast labels, not planted
-# family labels.
+# (noise is not a cluster and stays gray).  The second-panel legend shows only
+# the four shape meanings in a neutral dark marker color, with no cluster
+# colors and no per-cluster entries.  Structural labels are contrast labels,
+# not planted family labels.
 FIGURE_SHAPE_BY_LABEL = {
     "mainstream": "o",
     "ghost": "D",
     "fragmented": "^",
-    "unqualified": "v",
     "noise": "x",
 }
-FIGURE_LEGEND_LABELS = ("mainstream", "ghost", "fragmented", "unqualified", "noise")
+FIGURE_LEGEND_LABELS = ("mainstream", "ghost", "fragmented", "noise")
 FIGURE_LEGEND_COLOR = "#2B2B2B"
 
 
@@ -2947,13 +2958,15 @@ def _figure_ghost(summary: pd.DataFrame, runs: list[dict]) -> None:
     axes[0].set_title("Sensitivity to the neighbourhood radius")
     axes[0].legend(frameon=False, fontsize=8)
 
-    # UMAP panel: the figure-config eps=0.35 run from the primary sweep.
+    # Figure 3 second panel: the figure-config eps=0.35 run from the primary
+    # sweep.
     # Selection is by the sweep configuration role, and the title derives from
     # the row's own eps and cluster counts, so the panel tracks eps=0.35
     # without depending on a primary/reference name.  The title is kept to a
     # single concise line so it renders unclipped at any sweep radius.
     #
-    # Encoding (Figure C redesign): color encodes the DBSCAN cluster identity
+    # Encoding (Figure 3 second-panel redesign): color encodes the DBSCAN
+    # cluster identity
     # -- each actual non-noise cluster gets its own categorical color in the
     # stable natural cluster-id ordering (tab20, colorblind
     # reasonable, none verifier-banned) -- while marker shape encodes the
@@ -3065,7 +3078,7 @@ def _figure_ghost(summary: pd.DataFrame, runs: list[dict]) -> None:
     )
 
     fig.savefig(FIGURES_DIR / "figure_3_ghost_discovery.png", dpi=600)
-    fig.savefig(FIGURES_DIR / "figure_3_ghost_discovery.svg")
+    _save_svg(fig, FIGURES_DIR / "figure_3_ghost_discovery.svg")
     plt.close(fig)
 
 

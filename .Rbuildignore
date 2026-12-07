@@ -5,6 +5,7 @@
 # Documentation and generated report trees.
 ^docs(/|$)
 ^simulations(/|$)
+^data-raw$
 
 # Agent/tooling directories and metadata.
 ^\.github(/|$)
@@ -12,11 +13,11 @@
 ^_bmad(/|$)
 ^_bmad-output(/|$)
 ^\.lavish(/|$)
+^\.claude(/|$)
 ^AGENTS\.md$
 ^\.gitignore$
-^\.pre-commit-config\.yaml$
 
-# Local caches and Python bytecode, including nested copies.
+# Local caches.
 ^\.venv(/|$)
 (^|/)\.pytest_cache(/|$)
 (^|/)\.ruff_cache(/|$)
@@ -29,16 +30,17 @@
 ^\.RData$
 ^workspace\.RData$
 
-# Python tests and build metadata are not part of the R package payload.
-^inst/python/tests(/|$)
-^inst/python/theory_engine\.egg-info(/|$)
+# Vignette side output.
+^vignettes/.*_cache(/|$)
+^vignettes/.*_files(/|$)
 
-# Generated vignette side-output directories/files.
-^vignettes/fig1a(/|$)
-^vignettes/plots(/|$)
-^vignettes/Tbl1\.csv$
-^vignettes/Table_1_AStA\.R$
-
-# Test runner byproducts; retain normal R test sources in package builds.
+# Test runner byproducts; large fixtures of the expansion parity tests are
+# not shipped (the tests skip when they are absent).
 ^tests/testthat/testthat-problems\.rds$
 ^tests/testthat/_problems(/|$)
+^tests/testthat/fixtures/expand/(fixed_chain|fixed_optional|timing_options|timing_options_bidir|timing_options_optional)\.json$
+
+# Compiled objects.
+^src/.*\.o$
+^src/.*\.so$
+^src/.*\.dll$

@@ -1,0 +1,391 @@
+---
+title: "Reproducing the AStA paper"
+author: "Hung H. V. Nguyen and Nate Breznau"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reproducing the AStA paper}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 3.8, fig.align = "center", dpi = 90)
+library(theoRy)
+data.table::setDTthreads(2)
+has_ghost <- requireNamespace("uwot", quietly = TRUE) &&
+  requireNamespace("dbscan", quietly = TRUE)
+show <- function(x, digits = 4) {
+  x <- as.data.frame(x)
+  num <- vapply(x, is.numeric, NA)
+  x[num] <- lapply(x[num], round, digits)
+  x
+}
+# "A -> B" labels for the components of a multiverse.
+edge_labels <- function(mv) {
+  d <- component_disagreement(mv)
+  setNames(paste(d$source, d$direction, d$target), d$component_id)
+}
+# Top row of a crux table (ties are broken by component id).
+top_crux <- function(mv, mode, metric) {
+  cr <- find_crux(mv, mode, metric)
+  if (!nrow(cr)) return(data.frame(edge = "none", delta_u = NA_real_))
+  data.frame(edge = paste(cr$source[1], cr$direction[1], cr$target[1]),
+             delta_u = cr$delta_u[1])
+}
+```
+
+This vignette recomputes the main results of the paper (Table 1 and
+Simulations 1 to 3) with the package and compares them with the published
+values. The multiverses are stored in the package as the datasets
+`asta_table1`, `sim1a`, `sim1b`, `sim2` and `sim3`. They were generated with
+version 0.2.0 of the package, which used a Python backend, and are the
+reference objects of the new engine. Each carries its registry in
+`attr(x, "registry")`.
+
+The reference values below were taken from the output of version 0.2.0 (the
+Python engine). For Table 1, the similarity gains also agree with the
+preprint. Every comparison in this vignette is
+computed when the vignette is built: a column `match` reports whether the
+engine reproduces the reference.
+
+```{r datasets}
+datasets <- list("Table 1" = asta_table1, "Sim 1A" = sim1a, "Sim 1B" = sim1b,
+                 "Sim 2" = sim2, "Sim 3" = sim3)
+data.frame(dataset = names(datasets),
+           models = vapply(datasets, length, 1L),
+           nodes = vapply(datasets, function(m) length(m$nodes), 1L),
+           edges = vapply(datasets, function(m) nrow(m$edges), 1L),
+           row.names = NULL)
+```
+
+## Baseline compatibility
+
+The first check is the baseline: the share of ordered pairs of models that
+are compatible under each measure, and the mean similarity.
+
+```{r baseline}
+ref_baseline <- data.frame(
+  dataset = names(datasets),
+  mas_dyads = c(30, 384, 36672, 1404, 11380),
+  ident_dyads = c(306, 36672, 4032, 6480, 39800),
+  n_dyads = c(306, 36672, 36672, 6480, 39800),
+  similarity = c(0.734603, 0.757366, 0.678245, 0.771516, 0.467895)
+)
+got <- do.call(rbind, lapply(datasets, function(m) {
+  cp <- compatibility(m)
+  data.frame(mas_dyads = cp$compatible_dyads[cp$metric == "mas"],
+             ident_dyads = cp$compatible_dyads[cp$metric == "identified"],
+             n_dyads = cp$n_dyads[1],
+             similarity = cp$rate[cp$metric == "similarity"])
+}))
+base <- cbind(ref_baseline[1], reference_MAS = ref_baseline$mas_dyads,
+              MAS = got$mas_dyads, reference_ident = ref_baseline$ident_dyads,
+              ident = got$ident_dyads, pairs = got$n_dyads,
+              reference_sim = ref_baseline$similarity,
+              sim = round(got$similarity, 6))
+base$match <- with(base, reference_MAS == MAS & reference_ident == ident &
+                     abs(reference_sim - sim) < 2e-6)
+base
+```
+
+The counts are exact. The similarity of the reference is a mean of values
+that the Python engine rounded to six decimals and averaged in single
+precision, so it agrees with the exact mean to about $10^{-6}$. The match test
+allows for that.
+
+Rates (counts divided by pairs) are in `compatibility()`. For Table 1, the
+MAS rate is 30/306 = 0.098 and the identified rate is 1.
+
+## Table 1: the crux of an 18-model multiverse
+
+Table 1 has 18 models of four variables: exposure `X1`, outcome `Y` and two
+covariates `X2` and `X3`. Three edges are uncertain: `X3 -> X1`, `X3 -> Y` and
+the bidirected edge `X1 <-> X2`.
+
+```{r t1-registry}
+reg1 <- attr(asta_table1, "registry")
+reg1[reg1$type == "edge", c("comp_id", "source", "target", "direction", "fixed_status")]
+```
+
+### Global crux by the three measures
+
+The paper's Table 1 uses the global crux. Each cell is $\Delta U = C' - C$:
+the gain in compatibility if that edge is resolved in the best direction.
+
+```{r t1-crux}
+lab1 <- edge_labels(asta_table1)
+crux_t1 <- lapply(c(similarity = "similarity", MAS = "mas", identified = "identified"),
+                  function(m) find_crux(asta_table1, "global", m))
+tab <- data.frame(edge = lab1[crux_t1$similarity$component_id])
+for (nm in names(crux_t1)) {
+  cr <- crux_t1[[nm]]
+  tab[[nm]] <- cr$delta_u[match(crux_t1$similarity$component_id, cr$component_id)]
+  tab[[paste0(nm, " (best)")]] <- cr$best_resolution[match(crux_t1$similarity$component_id, cr$component_id)]
+}
+rownames(tab) <- NULL
+show(tab, 6)
+```
+
+The identified measure is already 1, so nothing can improve it. The preprint
+reports the similarity gains 0.087, 0.084 and 0.084. The engine gives
+0.087091 for `X1 <-> X2` and 0.083935 for the two others: the last two edges
+tie exactly, and the table lists them by component id.
+
+### Best joint crux sets
+
+A single edge rarely settles the question. With `set_size = 2` and 3 the
+function evaluates every set of edges and every combination of resolutions.
+The `delta_u_joint` of a set is the gain from its best assignment. When
+several sets reach the same maximum, the crux is not unique, and a table
+should list all of them. The function below returns all sets within $10^{-9}$ of
+the best.
+
+```{r t1-joint}
+best_sets <- function(mv, metric, size, mode = "global") {
+  cr <- find_crux(mv, mode, metric, set_size = size)
+  lab <- edge_labels(mv)
+  top <- cr[abs(cr$delta_u_joint - max(cr$delta_u_joint)) < 1e-9, ]
+  data.frame(measure = metric, size = size,
+             set = vapply(strsplit(top$components, ";"),
+                          function(ids) paste(lab[ids], collapse = " + "), ""),
+             assignment = top$assignment,
+             delta_u_joint = round(top$delta_u_joint, 6))
+}
+t1_joint <- do.call(rbind, lapply(c("similarity", "mas", "identified"), function(m)
+  rbind(best_sets(asta_table1, m, 2), best_sets(asta_table1, m, 3))))
+rownames(t1_joint) <- NULL
+t1_joint
+```
+
+For similarity, the two best pairs tie at 0.175557; both contain `X1 <-> X2`.
+For MAS compatibility, three pairs tie at 0.901961: compatibility goes
+from 0.098 to 1. Any two of the three edges, set suitably, make all models
+share an adjustment set, and the triple adds nothing (0.901961). The
+identified measure never moves. The paper should state a tie rule, or list the
+tied sets, for this reason.
+
+In marginal mode Table 1 has only two candidates (`X3 -> X1` and `X3 -> Y`,
+the edges that are unknown in some model), so there is one pair.
+
+```{r t1-joint-marginal}
+rbind(best_sets(asta_table1, "similarity", 2, "marginal"),
+      best_sets(asta_table1, "mas", 2, "marginal"))
+```
+
+## Simulation 1: consensus under two measures
+
+Simulations 1A and 1B are two multiverses of 192 models each. Simulation 1A
+is built for MAS compatibility, where agreement is rare (0.0105); there every
+model is identified, so the identified measure is 1. Simulation 1B is built
+for identified compatibility (0.1099); there every pair shares an adjustment
+set, so the MAS measure is 1. In each case the other measure cannot improve.
+
+```{r sim1-base}
+rates <- rbind("Sim 1A" = compatibility(sim1a)$rate,
+               "Sim 1B" = compatibility(sim1b)$rate)
+colnames(rates) <- c("similarity", "mas", "identified")
+round(rates, 4)
+```
+
+### Neighbourhoods
+
+The multiverse is also analysed within three nested subsets of models, the
+*focused*, *moderate* and *broad* neighbourhoods of a prior model. The ids are
+stored in `attr(x, "subsets")`. `exclude_models()` removes models, so a
+neighbourhood is the multiverse without all models outside it.
+
+```{r sim1-neigh}
+neigh <- function(mv) {
+  ids <- mv$model_ids
+  do.call(rbind, lapply(names(attr(mv, "subsets")), function(nm) {
+    sub <- exclude_models(mv, setdiff(ids, attr(mv, "subsets")[[nm]]))
+    cp <- compatibility(sub)
+    data.frame(neighbourhood = nm, models = length(sub),
+               similarity = cp$rate[1], mas = cp$rate[2], identified = cp$rate[3])
+  }))
+}
+n1a <- neigh(sim1a); n1b <- neigh(sim1b)
+ref_n <- data.frame(
+  similarity_1a = c(0.850760, 0.794591, 0.767506), mas_1a = c(0.028571, 0.016783, 0.012190),
+  similarity_1b = c(0.798270, 0.725683, 0.691166), ident_1b = c(0.100000, 0.107692, 0.109333))
+data.frame(n1a[1:2], similarity = round(n1a$similarity, 6), mas = round(n1a$mas, 6),
+           similarity_1b = round(n1b$similarity, 6), identified_1b = round(n1b$identified, 6),
+           match = abs(n1a$similarity - ref_n$similarity_1a) < 2e-6 &
+             abs(n1a$mas - ref_n$mas_1a) < 1e-6 &
+             abs(n1b$similarity - ref_n$similarity_1b) < 2e-6 &
+             abs(n1b$identified - ref_n$ident_1b) < 1e-6)
+```
+
+The tighter the neighbourhood, the higher the similarity and MAS
+compatibility. In 1A, the identified measure is 1 in every neighbourhood; in
+1B, MAS compatibility is 1 in all three (not shown).
+
+### Crux
+
+```{r sim1-crux}
+ref_crux <- data.frame(
+  dataset = rep(c("Sim 1A", "Sim 1B"), each = 6),
+  mode = rep(rep(c("marginal", "global"), each = 3), 2),
+  metric = rep(c("similarity", "mas", "identified"), 4),
+  ref_edge = c("X6 -> X1", "X6 -> X1", "X6 -> X1", "X2 -> X1", "X6 -> X1", "X2 -> X1",
+               "X1 -> X6", "X1 -> X6", "X1 -> X6", "X1 -> X6", "X1 -> X6", "X1 -> X6"),
+  ref_delta = c(0.003014, 0.019197, 0, 0.031563, 0.047121, 0,
+                0.005302, 0, 0.333333, 0.040460, 0, 0.890052))
+compare_crux <- function(ref, data) {
+  out <- do.call(rbind, lapply(seq_len(nrow(ref)), function(i) {
+    tc <- top_crux(data[[ref$dataset[i]]], ref$mode[i], ref$metric[i])
+    data.frame(computed_edge = tc$edge, computed_delta = round(tc$delta_u, 6))
+  }))
+  res <- cbind(ref, out)
+  # when the gain is 0 every edge ties, so only the value is compared
+  res$match <- abs(res$ref_delta - res$computed_delta) < 2e-6 &
+    (res$ref_delta == 0 | res$ref_edge == res$computed_edge)
+  res
+}
+compare_crux(ref_crux, datasets)
+```
+
+In 1A with MAS compatibility, the best single edge is `X6 -> X1`; for
+similarity many edges tie at 0.031563 in global mode and the listed one is the
+first by component id. In 1B the identified measure, which is the one that can
+move, gains most from making `X1 -> X6` non-causal (0.890052 globally). When a metric cannot improve, all
+edges have a gain of 0 and the "top" edge is only the first by id.
+
+## Simulation 2: an 81-model multiverse and its joint crux
+
+Simulation 2 has four uncertain edges. Its crux, single and joint:
+
+```{r sim2-crux}
+ref_crux2 <- data.frame(
+  dataset = "Sim 2", mode = rep(c("marginal", "global"), each = 3),
+  metric = rep(c("similarity", "mas", "identified"), 2),
+  ref_edge = c("X2 -> X1", "X2 -> X1", "X2 -> X1", "X2 -> X1", "X2 -> X1", "X2 -> X1"),
+  ref_delta = c(0.005435, 0.333333, 0, 0.056127, 0.783333, 0))
+compare_crux(ref_crux2, datasets)
+```
+
+For similarity, three edges tie at the top in both modes (`X2 -> X1`,
+`X2 -> X3` and `X1 -> X4`).
+
+```{r sim2-joint}
+sim2_pairs <- find_crux(sim2, "marginal", "mas", set_size = 2)
+lab2 <- edge_labels(sim2)
+data.frame(rank = sim2_pairs$rank,
+           set = vapply(strsplit(sim2_pairs$components, ";"),
+                        function(ids) paste(lab2[ids], collapse = " + "), ""),
+           delta_u_joint = round(sim2_pairs$delta_u_joint, 6),
+           assignment = sim2_pairs$assignment)
+```
+
+There are four candidate edges, hence six pairs; the version 0.2.0 greedy
+search reported four of them, and the engine evaluates all six. The best
+pair for each measure and the best triple:
+
+```{r sim2-best}
+ref_j2 <- data.frame(size = c(2, 2, 2, 3, 3, 3), metric = rep(c("similarity", "mas", "identified"), 2),
+                     ref_delta = c(0.010615, 0.333333, 0, 0.015558, 0.333333, 0))
+got_j2 <- vapply(seq_len(nrow(ref_j2)), function(i)
+  max(find_crux(sim2, "marginal", ref_j2$metric[i], set_size = ref_j2$size[i])$delta_u_joint), 0)
+cbind(ref_j2, computed = round(got_j2, 6), match = abs(ref_j2$ref_delta - got_j2) < 2e-6)
+```
+
+For similarity there are ties between sets (the second-ranked pair has the
+same value as the first), so the best joint set is again not unique.
+
+## Simulation 3: ghost clusters
+
+Simulation 3 has 200 models. Models `M0031` to `M0042` are a planted
+tradition: they are similar to each other and far from the prior model
+`M0001`. There are no unknown edges, so the marginal crux is empty and only the
+global crux is defined.
+
+```{r sim3-crux}
+cr3 <- lapply(c("similarity", "mas", "identified"), function(m) {
+  cr <- find_crux(sim3, "global", m); cbind(metric = m, show(head(cr[, c("rank", "source", "target", "delta_u", "best_resolution")], 2), 6))
+})
+do.call(rbind, cr3)
+```
+
+The values are new: version 0.2.0 could not compute a global crux for Sim 3,
+because the 200 models are a sample that is not closed under resolution (the
+models that an edge resolution would turn a model into are not in the
+collection). The new engine computes them as auxiliary models, which are not
+counted as models. They do not appear in the paper.
+
+### Detecting the ghost cluster
+
+`detect_ghost_clusters()` builds the nearest-neighbour graph of the models
+under the Jaccard distance of their claims, embeds it with UMAP and clusters
+the embedding with DBSCAN. A cluster is *fragmented* if its internal
+compatibility is below `internal_threshold` (0.6), else *ghost* if its
+compatibility with the prior model is below `prior_threshold` (0.4), else
+*mainstream*.
+
+This chunk runs only if `uwot` and `dbscan` are installed.
+
+```{r ghost, eval = has_ghost}
+cl <- detect_ghost_clusters(sim3, prior_model = attr(sim3, "prior_model"))
+cl
+show(cl$cluster_contrast[, c("cluster_id", "model_count", "internal_compatibility",
+                             "prior_compatibility", "label")])
+planted <- sprintf("M%04d", 31:42)
+ghost_ids <- cl$cluster_assignments$model_id[
+  cl$cluster_assignments$cluster_id %in% cl$ghost_clusters$cluster_id]
+c(ghost_models = length(ghost_ids), planted_found = sum(planted %in% ghost_ids),
+  planted_total = length(planted))
+```
+
+The method finds one ghost cluster that contains all 12 planted models and a
+few others. The labelling uses compatibility among the cluster's own models,
+which is why the other 134 models fall into a "fragmented" cluster.
+
+The radius `eps` of DBSCAN is measured in the UMAP embedding, whose scale is
+arbitrary and differs from the Python version (which clustered a different
+representation). A value that worked there need not work here. The default
+`eps = 0.5` reproduces the ghost cluster on this multiverse. A sweep shows how
+sensitive the result is:
+
+```{r ghost-eps, eval = has_ghost}
+sweep <- do.call(rbind, lapply(c(0.2, 0.3, 0.5, 0.8), function(e) {
+  x <- suppressMessages(
+    detect_ghost_clusters(sim3, prior_model = attr(sim3, "prior_model"), eps = e))
+  g <- x$cluster_assignments$model_id[
+    x$cluster_assignments$cluster_id %in% x$ghost_clusters$cluster_id]
+  data.frame(eps = e, clusters = x$diagnostics$cluster_count,
+             noise = x$diagnostics$noise_count,
+             ghost_models = length(g), planted_in_ghost = sum(planted %in% g))
+}))
+sweep
+```
+
+At `eps = 0.2` most models become noise and only 8 of the planted models are
+in the cluster; from 0.3 to 0.5 the planted tradition is complete; at 0.8 all
+models merge into one cluster and no ghost remains. In an application, report
+the sweep rather than a single value.
+
+```{r ghost-plots, eval = has_ghost}
+plot_cluster_embedding(cl)
+plot_ghost_contrast(cl)
+```
+
+```{r ghost-note, eval = !has_ghost, echo = FALSE, results = "asis"}
+cat("*`uwot` and `dbscan` are not installed, so the ghost-cluster chunks were not run.*\n")
+```
+
+The paper's ghost simulation used a separate run of the Python engine, with a
+planted composition of 42 mainstream, 12 ghost and 6 noise models that was
+clustered on compatibility profiles. That run is not the object stored in
+`sim3`, so its cluster sizes (18 ghost models, internal compatibility 0.63) are
+not comparable with the values above. What carries over is the conclusion: a
+group of models that is internally coherent and far from the prior model is
+found and labelled.
+
+## Summary of the comparison
+
+```{r summary}
+all_ok <- c(baseline = all(base$match),
+            crux_sim1 = all(compare_crux(ref_crux, datasets)$match),
+            crux_sim2 = all(compare_crux(ref_crux2, datasets)$match))
+all_ok
+```

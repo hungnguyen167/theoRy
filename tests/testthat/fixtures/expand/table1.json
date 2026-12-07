@@ -1,0 +1,1243 @@
+{
+ "name": "table1",
+ "inputs": {
+  "nodes": [
+   "X1",
+   "X2",
+   "X3",
+   "Y"
+  ],
+  "timing": [
+   2,
+   2,
+   1,
+   3
+  ],
+  "exposure": "X1",
+  "outcome": "Y",
+  "include_bidirectional": true,
+  "constraints": [
+   {
+    "source": "X3",
+    "target": "X2",
+    "direction": "->",
+    "rule": "require"
+   },
+   {
+    "source": "X2",
+    "target": "Y",
+    "direction": "->",
+    "rule": "require"
+   }
+  ]
+ },
+ "option_map": {
+  "X1": [
+   2
+  ],
+  "X2": [
+   2
+  ],
+  "X3": [
+   1
+  ],
+  "Y": [
+   3
+  ]
+ },
+ "registry": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "X1",
+   "target": null,
+   "direction": null,
+   "description": "X1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "X2",
+   "target": null,
+   "direction": null,
+   "description": "X2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "X3",
+   "target": null,
+   "direction": null,
+   "description": "X3",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "node",
+   "source": "Y",
+   "target": null,
+   "direction": null,
+   "description": "Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "edge",
+   "source": "X1",
+   "target": "Y",
+   "direction": "->",
+   "description": "X1 -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "edge",
+   "source": "X2",
+   "target": "Y",
+   "direction": "->",
+   "description": "X2 -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0007",
+   "type": "edge",
+   "source": "X3",
+   "target": "X1",
+   "direction": "->",
+   "description": "X3 -> X1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0008",
+   "type": "edge",
+   "source": "X3",
+   "target": "X2",
+   "direction": "->",
+   "description": "X3 -> X2",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0009",
+   "type": "edge",
+   "source": "X3",
+   "target": "Y",
+   "direction": "->",
+   "description": "X3 -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0010",
+   "type": "edge",
+   "source": "X1",
+   "target": "X2",
+   "direction": "<->",
+   "description": "X1 <-> X2",
+   "fixed_status": null,
+   "observed": true
+  }
+ ],
+ "records": [
+  {
+   "model_id": "M0001",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0001",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0001",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0001",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0001",
+   "comp_id": "C0007",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0001",
+   "comp_id": "C0009",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0001",
+   "comp_id": "C0010",
+   "status": "present",
+   "timing": null
+  },
+  {
+   "model_id": "M0001",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0001",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0001",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0007",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0009",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0010",
+   "status": "absent",
+   "timing": null
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0002",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0007",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0009",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0010",
+   "status": "present",
+   "timing": null
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0003",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0007",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0009",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0010",
+   "status": "absent",
+   "timing": null
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0004",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0007",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0009",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0010",
+   "status": "present",
+   "timing": null
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0005",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0007",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0009",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0010",
+   "status": "absent",
+   "timing": null
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0006",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0007",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0009",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0010",
+   "status": "present",
+   "timing": null
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0007",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0007",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0009",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0010",
+   "status": "absent",
+   "timing": null
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0008",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0007",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0009",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0010",
+   "status": "present",
+   "timing": null
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0009",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0007",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0009",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0010",
+   "status": "absent",
+   "timing": null
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0010",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0007",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0009",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0010",
+   "status": "present",
+   "timing": null
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0011",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0007",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0009",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0010",
+   "status": "absent",
+   "timing": null
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0012",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0007",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0009",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0010",
+   "status": "present",
+   "timing": null
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0013",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0007",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0009",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0010",
+   "status": "absent",
+   "timing": null
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0014",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0007",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0009",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0010",
+   "status": "present",
+   "timing": null
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0015",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0007",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0009",
+   "status": "unknown",
+   "timing": null
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0010",
+   "status": "absent",
+   "timing": null
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0016",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0007",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0009",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0010",
+   "status": "present",
+   "timing": null
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0017",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0001",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0002",
+   "status": "present",
+   "timing": 2
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0003",
+   "status": "present",
+   "timing": 1
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0004",
+   "status": "present",
+   "timing": 3
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0007",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0009",
+   "status": "non-causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0010",
+   "status": "absent",
+   "timing": null
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0005",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0006",
+   "status": "causal",
+   "timing": null
+  },
+  {
+   "model_id": "M0018",
+   "comp_id": "C0008",
+   "status": "causal",
+   "timing": null
+  }
+ ],
+ "report": {
+  "timing_assignments_considered": 1,
+  "timing_assignments_pruned": 0,
+  "required_edge_assignments_pruned": 0,
+  "temporal_edge_statuses_pruned": 0,
+  "temporal_edge_assignments_pruned": 0,
+  "cycle_models_pruned": 0,
+  "projected_model_count": 18,
+  "generated_model_count": 18,
+  "warnings": []
+ }
+}

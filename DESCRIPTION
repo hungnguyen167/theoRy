@@ -1,7 +1,7 @@
 Package: theoRy
-Title: An R package for meta-analyzing theoretical uncertainty
-Date: 2026-07-28
-Version: 0.2.0
+Title: Metatheoretical Multiverse Analysis of Causal Theories
+Date: 2026-12-03
+Version: 1.0.0
 Authors@R: 
     c(
     person(given="Hung H. V.", family="Nguyen", email="hunghvnguyen@gmail.com", role = c("aut","cre"),
@@ -9,36 +9,40 @@ Authors@R:
     person(given="Nate", family="Breznau", email="breznau.nate@gmail.com", role = "aut",
            comment = c(ORCID = "0000-0003-4983-3137"))
            )
-Maintainer: Hung H. V. Nguyen <hunghvnguyen@gmail.com>
-Description: This package helps researchers build and compare causal-theory multiverses. It provides an R client and a Python computation engine with native backdoor analysis and optional R-backed general identification.
+Description: Builds the multiverse of causal theories (directed acyclic graphs
+    with uncertain edges, node scope and timing) that a researcher's theoretical
+    commitments leave open, and analyses it. Implements metatheoretical
+    multiverse analysis: structural similarity between theories, compatibility
+    measures (shared minimal adjustment sets, identification with the same
+    adjustment variables), the crux (the uncertain edges whose resolution would
+    most increase agreement), per-edge disagreement and ghost clusters of
+    internally consistent but overlooked theories. Computation is done in C++
+    with exact class counting, a symbolic mode that counts astronomically large
+    multiverses without listing them, and a sampled mode with standard errors.
+    No external software or server is needed.
 License: MIT + file LICENSE
 Encoding: UTF-8
+LazyData: true
 URL: https://github.com/hungnguyen167/theoRy
 BugReports: https://github.com/hungnguyen167/theoRy/issues
 Depends: R (>= 4.2.2)
+LinkingTo: 
+    cpp11
 Imports: 
-    arrow (>= 14.0.0),
     data.table (>= 1.14.8),
-    dagitty,
-    digest (>= 0.6.31),
-    dplyr (>= 1.1.0),
-    ggdag (>= 0.2.10),
     ggplot2 (>= 3.4.1),
-    httr2 (>= 1.0),
-    magrittr (>= 2.0.3),
-    processx (>= 3.5.0),
-    ragg (>= 1.2.5),
-    stringr (>= 1.5.0),
-    tibble (>= 3.2.0),
-    tidyr (>= 1.3.0)
+    grid,
+    stats,
+    utils
 Suggests: 
-    causaleffect (>= 1.3.15),
+    dagitty,
+    dbscan,
     jsonlite (>= 1.8),
     knitr,
-    QCA (>= 3.21),
     rmarkdown,
     testthat (>= 3.0.0),
-    tictoc (>= 1.2)
+    uwot
+SystemRequirements: C++17
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.1

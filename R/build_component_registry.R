@@ -1,6 +1,6 @@
 #' Build a component registry from a causal theory specification
 #'
-#' Builds a registry programmatically from named variables and their positive
+#' Builds a registry (in pure R, no backend required) programmatically from named variables and their positive
 #' temporal positions (integer values >= 1). An exposure and outcome are always
 #' required; their directed path is fixed as causal in every generated model. Use
 #' \code{build_component_registry_interactive()} for a guided alternative.
@@ -41,9 +41,6 @@
 #'   chooses one position from each present node's options.
 #' @param optional_nodes Node names that may be absent in subset models.
 #'   Exposure, outcome, and endpoints of required paths cannot be optional.
-#' @param url Base URL of the theoRy Python backend.
-#' @param output_path Optional Parquet path for the registry table. Timing and
-#'   theory metadata are R attributes and are not retained by Parquet.
 #'
 #' @return A registry data frame. It retains \code{exposure}, \code{outcome},
 #'   \code{node_timing}, \code{timing_options}, \code{optional_nodes}, and
@@ -51,7 +48,6 @@
 #'
 #' @examples
 #' \dontrun{
-#' start_theory_engine()
 #' registry <- build_component_registry(
 #'   nodes = c("Education", "Income", "Health"),
 #'   timing = c(1, 2, 3),
@@ -71,10 +67,7 @@ build_component_registry <- function(nodes,
                                      outcome = NULL,
                                      time_points = NULL,
                                      timing_options = NULL,
-                                     optional_nodes = character(),
-                                     url = getOption("theoRy.engine_url",
-                                                     "http://localhost:8000"),
-                                     output_path = NULL) {
+                                     optional_nodes = character()) {
   spec <- .registry_node_spec(nodes, timing, descriptions)
   node_names <- spec$names
 
@@ -154,17 +147,10 @@ build_component_registry <- function(nodes,
          call. = FALSE)
   }
 
-  node_specs <- lapply(node_names, function(name) {
-    options <- option_map[[name]]
-    list(
-      name = name,
-      timing = if (length(options) == 1L) options[[1]] else NULL,
-      timing_options = unname(as.list(options)),
-      description = spec$descriptions[[name]]
-    )
-  })
-  payload <- list(
-    nodes = node_specs,
+  registry <- .registry_generate(
+    node_names = node_names,
+    descriptions = spec$descriptions,
+    option_map = option_map,
     respect_timing = isTRUE(respect_timing),
     include_bidirectional = isTRUE(include_bidirectional),
     constraints = constraint_list,
@@ -172,38 +158,6 @@ build_component_registry <- function(nodes,
     outcome = outcome
   )
 
-  resp <- tryCatch(
-    httr2::request(url) |>
-      httr2::req_url_path("api/v1/component-registry") |>
-      httr2::req_method("POST") |>
-      httr2::req_body_json(payload) |>
-      httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform(),
-    error = function(e) {
-      stop("Python backend not reachable at ", url,
-           ". Start the server with start_theory_engine().", call. = FALSE)
-    }
-  )
-  body <- tryCatch(
-    httr2::resp_body_json(resp, simplifyVector = FALSE),
-    error = function(e) {
-      stop("Invalid backend response: expected JSON.", call. = FALSE)
-    }
-  )
-  if (identical(body$status, "error")) {
-    code <- if (is.null(body$code)) "UNKNOWN" else body$code
-    message <- if (is.null(body$message)) "Unknown backend error" else body$message
-    stop("Backend error [", code, "]: ", message, call. = FALSE)
-  }
-  if (!identical(body$status, "success") || is.null(body$data$registry_data)) {
-    stop("Invalid backend response: missing registry_data.", call. = FALSE)
-  }
-
-  registry <- records_to_df(
-    body$data$registry_data,
-    col_types = c(target = "character", direction = "character",
-                  fixed_status = "character")
-  )
   fixed_timing <- vapply(option_map, function(x) {
     if (length(x) == 1L) x[[1]] else NA_integer_
   }, integer(1))
@@ -215,13 +169,6 @@ build_component_registry <- function(nodes,
   attr(registry, "exposure") <- exposure
   attr(registry, "outcome") <- outcome
   rownames(registry) <- NULL
-
-  if (!is.null(output_path)) {
-    warning("Parquet output does not retain exposure/outcome, timing, or ",
-            "constraint attributes; supply them explicitly when reloading ",
-            "the registry.", call. = FALSE)
-    arrow::write_parquet(registry, output_path)
-  }
   registry
 }
 
@@ -233,18 +180,15 @@ build_component_registry <- function(nodes,
 #' possible latent confounding, and optional nodes. The answers are validated and
 #' delegated to
 #' \code{build_component_registry()}, so interactive and programmatic results
-#' share the same backend contract.
+#' share the same contract.
 #'
-#' @param url Base URL of the theoRy Python backend.
 #' @param input Function used to collect one answer. Defaults to
 #'   \code{readline()} and can be replaced for automated use.
 #'
 #' @return A component registry data frame.
 #'
 #' @export
-build_component_registry_interactive <- function(
-    url = getOption("theoRy.engine_url", "http://localhost:8000"),
-    input = readline) {
+build_component_registry_interactive <- function(input = readline) {
   if (!is.function(input)) {
     stop("input must be a function accepting one prompt string.", call. = FALSE)
   }
@@ -347,8 +291,7 @@ build_component_registry_interactive <- function(
     constraints = constraints,
     exposure = exposure,
     outcome = outcome,
-    optional_nodes = optional_nodes,
-    url = url
+    optional_nodes = optional_nodes
   )
 }
 
@@ -560,4 +503,148 @@ build_component_registry_interactive <- function(
   }
   paste(vapply(pairs, function(pair) paste(pair, collapse = separator), character(1)),
         collapse = ", ")
+}
+
+
+# Code-point (C-locale) ordering, matching Python's str comparison.
+.registry_cmp_lt <- function(a, b) {
+  identical(order(c(a, b), method = "radix")[[1]], 1L) && !identical(a, b)
+}
+
+.registry_cmin <- function(a, b) if (.registry_cmp_lt(b, a)) b else a
+.registry_cmax <- function(a, b) if (.registry_cmp_lt(b, a)) a else b
+
+# Pure-R port of ComponentRegistryBuilder.from_nodes (every node carries
+# explicit timing options, as the R front end always supplies them).
+.registry_generate <- function(node_names, descriptions, option_map,
+                               respect_timing, include_bidirectional,
+                               constraints, exposure, outcome) {
+  key <- function(s, t, d) paste(s, t, d, sep = "\r")
+  forbidden <- character()
+  required <- list()
+  required_keys <- character()
+  allowed_dir <- character()
+  allowed_bi <- character()
+
+  for (cn in constraints) {
+    src <- cn$source
+    tgt <- cn$target
+    direction <- cn$direction
+    if (identical(direction, "<->")) {
+      lo <- .registry_cmin(src, tgt)
+      tgt <- .registry_cmax(src, tgt)
+      src <- lo
+    }
+    k <- key(src, tgt, direction)
+    if (identical(cn$rule, "forbid")) {
+      if (k %in% required_keys) {
+        stop("Contradictory constraint: ", src, " ", direction, " ", tgt,
+             " is both required and forbidden", call. = FALSE)
+      }
+      forbidden <- union(forbidden, k)
+    } else if (identical(cn$rule, "require")) {
+      if (k %in% forbidden) {
+        stop("Contradictory constraint: ", src, " ", direction, " ", tgt,
+             " is both required and forbidden", call. = FALSE)
+      }
+      if (!k %in% required_keys) {
+        required_keys <- c(required_keys, k)
+        required[[length(required) + 1L]] <- c(src, tgt, direction)
+      }
+    } else if (identical(cn$rule, "allow")) {
+      if (identical(direction, "->")) {
+        allowed_dir <- union(allowed_dir, k)
+      } else {
+        allowed_bi <- union(allowed_bi, k)
+      }
+    }
+  }
+  if (key(exposure, outcome, "->") %in% forbidden) {
+    stop("Cannot forbid ", exposure, " -> ", outcome,
+         ": exposure -> outcome is fixed as causal", call. = FALSE)
+  }
+
+  n <- length(node_names)
+  comp <- list(type = character(), source = character(),
+               target = character(), direction = character(),
+               description = character(), fixed = character())
+  add <- function(type, source, target, direction, description, fixed) {
+    comp$type[[length(comp$type) + 1L]] <<- type
+    comp$source[[length(comp$source) + 1L]] <<- source
+    comp$target[[length(comp$target) + 1L]] <<- target
+    comp$direction[[length(comp$direction) + 1L]] <<- direction
+    comp$description[[length(comp$description) + 1L]] <<- description
+    comp$fixed[[length(comp$fixed) + 1L]] <<- fixed
+  }
+
+  for (nm in node_names) {
+    d <- descriptions[[nm]]
+    if (is.na(d) || !nzchar(d)) d <- nm
+    add("node", nm, NA_character_, NA_character_, d, NA_character_)
+  }
+
+  has_allowed_dir <- length(allowed_dir) > 0L
+  for (s in node_names) {
+    for (t in node_names) {
+      if (identical(s, t)) next
+      is_eo <- identical(s, exposure) && identical(t, outcome)
+      if (respect_timing &&
+          !any(outer(option_map[[s]], option_map[[t]], "<")) && !is_eo) {
+        next
+      }
+      k <- key(s, t, "->")
+      if (k %in% forbidden) next
+      if (has_allowed_dir && !k %in% allowed_dir && !is_eo) next
+      fixed <- if (is_eo || k %in% required_keys) "causal" else NA_character_
+      add("edge", s, t, "->", paste(s, "->", t), fixed)
+    }
+  }
+
+  if (include_bidirectional || length(allowed_bi)) {
+    seen <- character()
+    for (s in node_names) {
+      for (t in node_names) {
+        if (identical(s, t)) next
+        lo <- .registry_cmin(s, t)
+        hi <- .registry_cmax(s, t)
+        pk <- paste(lo, hi, sep = "\r")
+        if (pk %in% seen) next
+        seen <- c(seen, pk)
+        k <- key(lo, hi, "<->")
+        if (!include_bidirectional && !k %in% allowed_bi) next
+        if (k %in% forbidden) next
+        explicit <- k %in% allowed_bi || k %in% required_keys
+        if (respect_timing && !explicit &&
+            !length(intersect(option_map[[s]], option_map[[t]]))) {
+          next
+        }
+        fixed <- if (k %in% required_keys) "causal" else NA_character_
+        add("edge", lo, hi, "<->", paste(lo, "<->", hi), fixed)
+      }
+    }
+  }
+
+  if (length(required)) {
+    ord <- order(vapply(required, `[[`, "", 1L), vapply(required, `[[`, "", 2L),
+                 vapply(required, `[[`, "", 3L), method = "radix")
+    existing <- paste(comp$source, comp$target, comp$direction, sep = "\r")
+    for (req in required[ord]) {
+      if (paste(req, collapse = "\r") %in% existing) next
+      add("edge", req[[1]], req[[2]], req[[3]],
+          paste0(req[[1]], " ", req[[3]], " ", req[[2]], " (required)"),
+          "causal")
+    }
+  }
+
+  data.frame(
+    comp_id = sprintf("C%04d", seq_along(comp$type)),
+    type = comp$type,
+    source = comp$source,
+    target = comp$target,
+    direction = comp$direction,
+    description = comp$description,
+    fixed_status = comp$fixed,
+    observed = rep(TRUE, length(comp$type)),
+    stringsAsFactors = FALSE
+  )
 }

@@ -18,19 +18,44 @@ docs/reference/
 README.html
 theoRy_*.pdf
 
-# Python build and tool artifacts.
-.venv/
-inst/python/theory_engine.egg-info/
-**/.pytest_cache/
-**/.ruff_cache/
-**/__pycache__/
-*.py[cod]
 
 # Generated vignette side outputs.
 vignettes/Tbl1.csv
 vignettes/fig1a/
 vignettes/plots/
 
-# Test runner byproducts; substantive R and Python tests remain versionable.
+# Test runner byproducts.
 tests/testthat/testthat-problems.rds
 tests/testthat/_problems/
+
+# Compiled code artefacts.
+src/*.o
+src/*.so
+src/*.dll
+theoRy_*.tar.gz
+
+# Python tooling and bytecode (simulations/ and data-raw/ scripts).
+.venv/
+**/.pytest_cache/
+**/.ruff_cache/
+**/__pycache__/
+*.py[cod]
+
+# Papers and drafts stay local (docs/internal/ above already covers
+# docs/internal/rjournal/).
+**/rjournal/
+
+# Large expansion fixtures from the Python oracle (17 MB); their tests skip
+# when the files are absent.
+tests/testthat/fixtures/expand/fixed_chain.json
+tests/testthat/fixtures/expand/fixed_optional.json
+tests/testthat/fixtures/expand/timing_options.json
+tests/testthat/fixtures/expand/timing_options_bidir.json
+tests/testthat/fixtures/expand/timing_options_optional.json
+
+# Benchmark inputs regenerated from fixed seeds by make_registries.py and
+# make_realistic.py, and run logs. Final results (*.csv) are kept.
+data-raw/benchmarks/registries_large/
+data-raw/benchmarks/results/log_*.txt
+data-raw/benchmarks/results/symbolic_parts*/
+data-raw/sampling/*.log

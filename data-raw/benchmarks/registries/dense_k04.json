@@ -1,0 +1,121 @@
+{
+ "name": "dense_k04",
+ "family": "dense",
+ "k": 4,
+ "seed": 20261203,
+ "exposure": "X",
+ "outcome": "Y",
+ "registry": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "X",
+   "target": null,
+   "direction": null,
+   "description": "X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "Y",
+   "target": null,
+   "direction": null,
+   "description": "Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "W1",
+   "target": null,
+   "direction": null,
+   "description": "W1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "node",
+   "source": "W2",
+   "target": null,
+   "direction": null,
+   "description": "W2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "edge",
+   "source": "X",
+   "target": "Y",
+   "direction": "->",
+   "description": "X -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "edge",
+   "source": "X",
+   "target": "W1",
+   "direction": "->",
+   "description": "X -> W1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0007",
+   "type": "edge",
+   "source": "Y",
+   "target": "W1",
+   "direction": "->",
+   "description": "Y -> W1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0008",
+   "type": "edge",
+   "source": "W2",
+   "target": "X",
+   "direction": "->",
+   "description": "W2 -> X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0009",
+   "type": "edge",
+   "source": "W2",
+   "target": "Y",
+   "direction": "->",
+   "description": "W2 -> Y",
+   "fixed_status": null,
+   "observed": true
+  }
+ ],
+ "timing": {
+  "W2": [
+   2
+  ],
+  "X": [
+   4
+  ],
+  "Y": [
+   6
+  ],
+  "W1": [
+   8
+  ]
+ },
+ "optional_nodes": [],
+ "n_nodes": 4,
+ "n_free_directed": 4,
+ "n_free_bidirected": 0,
+ "n_eligible_pairs": 5,
+ "n_models_spec": 81,
+ "n_models_python": 81
+}

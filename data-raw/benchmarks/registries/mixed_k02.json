@@ -1,0 +1,90 @@
+{
+ "name": "mixed_k02",
+ "family": "mixed",
+ "k": 2,
+ "seed": 20261203,
+ "exposure": "X",
+ "outcome": "Y",
+ "registry": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "X",
+   "target": null,
+   "direction": null,
+   "description": "X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "Y",
+   "target": null,
+   "direction": null,
+   "description": "Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "W1",
+   "target": null,
+   "direction": null,
+   "description": "W1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "edge",
+   "source": "X",
+   "target": "Y",
+   "direction": "->",
+   "description": "X -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "edge",
+   "source": "X",
+   "target": "W1",
+   "direction": "->",
+   "description": "X -> W1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "edge",
+   "source": "W1",
+   "target": "X",
+   "direction": "<->",
+   "description": "W1 <-> X",
+   "fixed_status": null,
+   "observed": true
+  }
+ ],
+ "timing": {
+  "X": [
+   2
+  ],
+  "Y": [
+   4
+  ],
+  "W1": [
+   5,
+   6
+  ]
+ },
+ "optional_nodes": [],
+ "n_nodes": 3,
+ "n_free_directed": 1,
+ "n_free_bidirected": 1,
+ "n_eligible_pairs": 2,
+ "n_models_spec": 12,
+ "n_models_python": 12,
+ "flex_node": "W1"
+}

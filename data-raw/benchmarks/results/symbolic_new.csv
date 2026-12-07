@@ -1,0 +1,502 @@
+"engine","family","k","rep","n_models","stage","seconds","peak_rss_mb","status","n_classes","terminals","detail","case_rss_mb"
+"symbolic","dense",12,0,531441,"counts",0.151,116,"ok",1,309873,"sym_memo=309873 class_digest=ab6a860cd3ad8c29f0e48e35c7fe372a n_dagitty=1558",115.1015625
+"symbolic","dense",12,0,531441,"compat",0.002,117,"ok",1,NA,"mas_dyads=282429005040 ident_dyads=282429005040 sim_rate=0.480598388216",115.1015625
+"symbolic","dense",12,0,531441,"crux",1.232,118.1,"ok",1,3756180,"candidates=12 mas_s=1.219 mas_top=C0008:0.000000 identified_s=0.001 identified_top=C0008:0.000000 crux_digest=ca81322193b2e0425ddef949f5598d35",115.1015625
+"symbolic","dense",13,0,1594323,"counts",0.661,190.3,"ok",1,921621,"sym_memo=921621 class_digest=a30b5247328ef83b13c35b9f7e89b2b8 n_dagitty=3002",189.9609375
+"symbolic","dense",13,0,1594323,"compat",0.001,191.3,"ok",1,NA,"mas_dyads=2541864234006 ident_dyads=2541864234006 sim_rate=0.46606253561",189.9609375
+"symbolic","dense",13,0,1594323,"crux",5.396,192.4,"ok",1,12053055,"candidates=13 mas_s=5.388 mas_top=C0008:0.000000 identified_s=0.001 identified_top=C0008:0.000000 crux_digest=8442704afd77f2f02ab7ac353eef0a72",189.9609375
+"symbolic","dense",14,0,4782969,"counts",2.996,460.6,"ok",106,3075363,"sym_memo=3075363 class_digest=857ebf47ffa01fe40192be9ac2c8bdf7 n_dagitty=7572",460.55859375
+"symbolic","dense",14,0,4782969,"compat",0.001,460.6,"ok",106,NA,"mas_dyads=158415059596 ident_dyads=22876787671992 sim_rate=0.452952361913",460.55859375
+"symbolic","dense",14,0,4782969,"crux",21.104,460.6,"ok",106,43271532,"candidates=14 mas_s=21.094 mas_top=C0019:0.010184 identified_s=0.004 identified_top=C0008:0.000000 crux_digest=70dd81545617dde0fa38370988579219",460.55859375
+"symbolic","dense",15,0,14348907,"counts",0.008,80.8,"ok",6,729,"sym_memo=729 class_digest=4091f8df77322ac2948b6034559056d9 n_dagitty=4",81.4375
+"symbolic","dense",15,0,14348907,"compat",0.001,81.5,"ok",6,NA,"mas_dyads=66088501970616 ident_dyads=19613157826950 sim_rate=0.463734746227",81.4375
+"symbolic","dense",15,0,14348907,"crux",0.015,82.6,"ok",6,24057,"candidates=15 mas_s=0.006 mas_top=C0016:0.296296 identified_s=0.001 identified_top=C0009:0.091449 crux_digest=8029042400c7065227c81ffc53b6c92f",81.4375
+"symbolic","dense",16,0,43046721,"counts",0.008,80.6,"ok",6,1701,"sym_memo=1701 class_digest=0c9be9edb5360cb21b91df94a8f44b8e n_dagitty=6",81.25
+"symbolic","dense",16,0,43046721,"compat",0.001,81.3,"ok",6,NA,"mas_dyads=920155397968638 ident_dyads=176518447014600 sim_rate=0.452363789179",81.25
+"symbolic","dense",16,0,43046721,"crux",0.023,82.4,"ok",6,58320,"candidates=16 mas_s=0.013 mas_top=C0016:0.230452 identified_s=0.001 identified_top=C0009:0.091449 crux_digest=22dbb41a5b251a0da94cccac010e37c3",81.25
+"symbolic","dense",17,0,129140163,"counts",175.748,13314.3,"ok",886,109020141,"sym_memo=109020141 class_digest=cd967bf527929747e7919650ee3f6dfd n_dagitty=83376",NA
+"symbolic","dense",17,0,129140163,"compat",0.025,13330.9,"ok",886,NA,"mas_dyads=85811131692950 ident_dyads=16677181570526406 sim_rate=0.44192974438",NA
+"symbolic","dense",17,0,NA,"crux",600,NA,"timeout",NA,NA,"limit 600 s",NA
+"symbolic","dense",18,0,387420489,"counts",362.058,26950.4,"ok",595,221500287,"sym_memo=221500287 class_digest=7693358b105051bd1f5ec5eb66d2868e n_dagitty=91412",NA
+"symbolic","dense",18,0,387420489,"compat",0.012,26957.2,"ok",595,NA,"mas_dyads=992054137993908 ident_dyads=1.5009463490957862e+17 sim_rate=0.432321747447",NA
+"symbolic","dense",18,0,NA,"crux",600,NA,"timeout",NA,NA,"limit 600 s",NA
+"symbolic","dense",12,1,531441,"counts",0.01,80.5,"ok",1,3151,"sym_memo=3151 class_digest=ab6a860cd3ad8c29f0e48e35c7fe372a n_dagitty=91",80.796875
+"symbolic","dense",12,1,531441,"compat",0.001,81.4,"ok",1,NA,"mas_dyads=282429005040 ident_dyads=282429005040 sim_rate=0.480598388216",80.796875
+"symbolic","dense",12,1,531441,"crux",0.027,82.4,"ok",1,64374,"candidates=12 mas_s=0.015 mas_top=C0008:0.000000 identified_s=0.001 identified_top=C0008:0.000000 crux_digest=ca81322193b2e0425ddef949f5598d35",80.796875
+"symbolic","dense",13,1,1594323,"counts",0.608,190.4,"ok",20,921621,"sym_memo=921621 class_digest=9b5ddec57263623348db680644c9c905 n_dagitty=3002",189.46875
+"symbolic","dense",13,1,1594323,"compat",0.001,191.4,"ok",20,NA,"mas_dyads=474851145582 ident_dyads=2541864234006 sim_rate=0.46606253561",189.46875
+"symbolic","dense",13,1,1594323,"crux",5.174,191.5,"ok",20,12053055,"candidates=13 mas_s=5.168 mas_top=C0011:0.328080 identified_s=0.002 identified_top=C0008:0.000000 crux_digest=358bf2b4ce7136949feae98775349a8a",189.46875
+"symbolic","dense",14,1,4782969,"counts",0.01,81.1,"ok",6,6561,"sym_memo=6561 class_digest=37ffef276e60ea42f2c8e889020dfd09 n_dagitty=4",82.03515625
+"symbolic","dense",14,1,4782969,"compat",0.001,82.1,"ok",6,NA,"mas_dyads=7343164759860 ident_dyads=672604195500 sim_rate=0.452952361913",82.03515625
+"symbolic","dense",14,1,4782969,"crux",0.039,83.1,"ok",6,170586,"candidates=14 mas_s=0.032 mas_top=C0014:0.296296 identified_s=0.001 identified_top=C0008:0.028225 crux_digest=768c09b63a39c4c319e517d9f369a66c",82.03515625
+"symbolic","dense",15,1,14348907,"counts",0.335,134.6,"ok",85,451227,"sym_memo=451227 class_digest=2acee8a242a7b963a0bd9723e8f67c48 n_dagitty=2798",131.78125
+"symbolic","dense",15,1,14348907,"compat",0.001,134.6,"ok",85,NA,"mas_dyads=1462193296506 ident_dyads=205891117745742 sim_rate=0.463734746227",131.78125
+"symbolic","dense",15,1,14348907,"crux",2.894,134.7,"ok",85,9510069,"candidates=15 mas_s=2.884 mas_top=C0009:0.010888 identified_s=0.003 identified_top=C0009:0.000000 crux_digest=959cb4984c5b3f3bc5b7ef44f68965a5",131.78125
+"symbolic","dense",16,1,43046721,"counts",0.02,84.4,"ok",2,34191,"sym_memo=34191 class_digest=be1a674446f308c97f021882d82d61c5 n_dagitty=107",85.1796875
+"symbolic","dense",16,1,43046721,"compat",0.002,85.4,"ok",2,NA,"mas_dyads=1853020145805120 ident_dyads=571919787459180 sim_rate=0.452363789179",85.1796875
+"symbolic","dense",16,1,43046721,"crux",0.178,86.5,"ok",2,965646,"candidates=16 mas_s=0.169 mas_top=C0009:0.000000 identified_s=0.001 identified_top=C0011:0.296296 crux_digest=19df7cf9fe6c2b177a4d5030ad7d3a5f",85.1796875
+"symbolic","dense",17,1,129140163,"counts",0.008,80.8,"ok",2,567,"sym_memo=567 class_digest=bfec59b4547928318fa9d021261b96c2 n_dagitty=3",81.59765625
+"symbolic","dense",17,1,129140163,"compat",0.001,81.5,"ok",2,NA,"mas_dyads=16677181570526406 ident_dyads=1588666102847550 sim_rate=0.44192974438",81.59765625
+"symbolic","dense",17,1,129140163,"crux",0.014,82.5,"ok",2,22275,"candidates=17 mas_s=0.006 mas_top=C0009:0.000000 identified_s=0.001 identified_top=C0009:0.091449 crux_digest=80e8509de6acdd04b14472bed0c298ec",81.59765625
+"symbolic","dense",18,1,387420489,"counts",0.008,80.8,"ok",2,729,"sym_memo=729 class_digest=e0210b5c3a5fc6a97d0df7b9d4dff2a5 n_dagitty=1",82.68359375
+"symbolic","dense",18,1,387420489,"compat",0.001,81.5,"ok",2,NA,"mas_dyads=1.5009463490957862e+17 ident_dyads=4412961441085500 sim_rate=0.432321747447",82.68359375
+"symbolic","dense",18,1,387420489,"crux",0.016,82.5,"ok",2,30618,"candidates=18 mas_s=0.007 mas_top=C0009:0.000000 identified_s=0.001 identified_top=C0009:0.028225 crux_digest=18b3ac59ad67d2a77296d17b5760a4c7",82.68359375
+"symbolic","dense",19,1,1162261467,"counts",0.068,93.8,"ok",2,114453,"sym_memo=114453 class_digest=364f5ff50022e25931435a004d286d69 n_dagitty=17",94.6796875
+"symbolic","dense",19,1,1162261467,"compat",0.002,94.8,"ok",2,NA,"mas_dyads=1.3508517165107305e+18 ident_dyads=39716653368350248 sim_rate=0.423445708489",94.6796875
+"symbolic","dense",19,1,1162261467,"crux",0.867,95.8,"ok",2,4036473,"candidates=19 mas_s=0.858 mas_top=C0009:0.000000 identified_s=0.001 identified_top=C0010:0.028225 crux_digest=56bdf18079bcbf5da5375a2a4854d7ce",94.6796875
+"symbolic","dense",20,1,3486784401,"counts",0.025,86,"ok",2,45927,"sym_memo=45927 class_digest=233040ce0f6fd5876b6a0202e361456d n_dagitty=3",87.01171875
+"symbolic","dense",20,1,3486784401,"compat",0.001,87,"ok",2,NA,"mas_dyads=1.2157665455570145e+19 ident_dyads=1.1032403735574e+17 sim_rate=0.41522126598",87.01171875
+"symbolic","dense",20,1,3486784401,"crux",0.351,88.1,"ok",2,1850202,"candidates=20 mas_s=0.342 mas_top=C0009:0.000000 identified_s=0.001 identified_top=C0009:0.008712 crux_digest=66c6becbead95edbd511714b68029296",87.01171875
+"symbolic","dense",21,1,10460353203,"counts",0.155,108.8,"ok",24,240651,"sym_memo=240651 class_digest=6937eefa851afd28704647a6955c34b3 n_dagitty=292",107.671875
+"symbolic","dense",21,1,10460353203,"compat",0.002,109.8,"ok",24,NA,"mas_dyads=4.4743025472870793e+19 ident_dyads=3.3771292936013496e+19 sim_rate=0.425920602674",107.671875
+"symbolic","dense",21,1,10460353203,"crux",3.07,110.7,"ok",24,9412767,"candidates=21 mas_s=3.060 mas_top=C0016:0.263781 identified_s=0.001 identified_top=C0010:0.296296 crux_digest=140ceb67031cbbcdebae7b2a465f5221",107.671875
+"symbolic","dense",22,1,31381059609,"counts",2.305,403.4,"ok",26,2813535,"sym_memo=2813535 class_digest=1fc8116ead5f24d39d4f7845afc30405 n_dagitty=1620",402.65234375
+"symbolic","dense",22,1,31381059609,"compat",0.001,404.4,"ok",26,NA,"mas_dyads=1.7333350522471616e+20 ident_dyads=3.0394163645898929e+20 sim_rate=0.418407640484",402.65234375
+"symbolic","dense",22,1,31381059609,"crux",44.741,405,"ok",26,107335368,"candidates=22 mas_s=44.734 mas_top=C0015:0.331322 identified_s=0.001 identified_top=C0010:0.296296 crux_digest=07d1331163529abd514a8e854bf25a1b",402.65234375
+"symbolic","dense",23,1,94143178827,"counts",0.063,93.8,"ok",2,114453,"sym_memo=114453 class_digest=45e1a92d419272334bbd277086e741c6 n_dagitty=17",93.1796875
+"symbolic","dense",23,1,94143178827,"compat",0.001,94.8,"ok",2,NA,"mas_dyads=8.8629381195583581e+21 ident_dyads=2.6058096404114761e+20 sim_rate=0.411377216113",93.1796875
+"symbolic","dense",23,1,94143178827,"crux",1.107,95.9,"ok",2,5409909,"candidates=23 mas_s=1.096 mas_top=C0010:0.000000 identified_s=0.002 identified_top=C0013:0.028225 crux_digest=01d507da21015b2a70aa9eb1f617fced",93.1796875
+"symbolic","dense",24,1,282429536481,"counts",7.546,1067,"ok",40,8366571,"sym_memo=8366571 class_digest=69b2d29460a0d3fbcb4b23ce9e5725a0 n_dagitty=3116",1065.546875
+"symbolic","dense",24,1,282429536481,"compat",0.001,1068.1,"ok",40,NA,"mas_dyads=1.3192943237636513e+22 ident_dyads=2.4619272554433374e+22 sim_rate=0.404784382666",1065.546875
+"symbolic","dense",24,1,282429536481,"crux",153.973,1068.3,"ok",40,352413990,"candidates=24 mas_s=153.965 mas_top=C0015:0.332749 identified_s=0.001 identified_top=C0011:0.296296 crux_digest=98490900dae458223af2a7514dddc0df",1065.546875
+"symbolic","dense",25,1,NA,"counts",NA,32773.00390625,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","dense",25,1,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","dense",25,1,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","dense",26,1,NA,"counts",NA,32772.3203125,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","dense",26,1,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","dense",26,1,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","dense",12,2,531441,"counts",0.154,115.8,"ok",1,304617,"sym_memo=304617 class_digest=ab6a860cd3ad8c29f0e48e35c7fe372a n_dagitty=1506",115.4140625
+"symbolic","dense",12,2,531441,"compat",0.005,116.8,"ok",1,NA,"mas_dyads=282429005040 ident_dyads=282429005040 sim_rate=0.480598388216",115.4140625
+"symbolic","dense",12,2,531441,"crux",1.28,117.9,"ok",1,3697388,"candidates=12 mas_s=1.266 mas_top=C0008:0.000000 identified_s=0.001 identified_top=C0008:0.000000 crux_digest=ca81322193b2e0425ddef949f5598d35",115.4140625
+"symbolic","dense",13,2,1594323,"counts",0.981,239.7,"ok",94,1376433,"sym_memo=1376433 class_digest=57abe013e64881023939488e8364c232 n_dagitty=5776",237.08984375
+"symbolic","dense",13,2,1594323,"compat",0.001,239.7,"ok",94,NA,"mas_dyads=6380847340 ident_dyads=2541864234006 sim_rate=0.46606253561",237.08984375
+"symbolic","dense",13,2,1594323,"crux",8.317,239.8,"ok",94,17975511,"candidates=13 mas_s=8.307 mas_top=C0012:0.002593 identified_s=0.004 identified_top=C0008:0.000000 crux_digest=f81568dad7b7f4f0fe0bcb8211db8311",237.08984375
+"symbolic","dense",14,2,4782969,"counts",3.121,461.2,"ok",106,3075363,"sym_memo=3075363 class_digest=6634379647798fe566213a5049638c75 n_dagitty=7572",461.2265625
+"symbolic","dense",14,2,4782969,"compat",0.001,461.2,"ok",106,NA,"mas_dyads=158415059596 ident_dyads=22876787671992 sim_rate=0.452952361913",461.2265625
+"symbolic","dense",14,2,4782969,"crux",20.485,461.2,"ok",106,43271532,"candidates=14 mas_s=20.475 mas_top=C0013:0.010184 identified_s=0.003 identified_top=C0008:0.000000 crux_digest=7ba779356fb8f116450728927092513e",461.2265625
+"symbolic","dense",15,2,14348907,"counts",0.04,89.7,"ok",2,83295,"sym_memo=83295 class_digest=77c8904a80cc21bd92bf6bb741633520 n_dagitty=166",91.1796875
+"symbolic","dense",15,2,14348907,"compat",0.001,90.7,"ok",2,NA,"mas_dyads=205891117745742 ident_dyads=63546637736610 sim_rate=0.463734746227",91.1796875
+"symbolic","dense",15,2,14348907,"crux",0.384,91.8,"ok",2,1948185,"candidates=15 mas_s=0.375 mas_top=C0009:0.000000 identified_s=0.001 identified_top=C0010:0.296296 crux_digest=a5749c3a187a6ec838eb4045b978f2e6",91.1796875
+"symbolic","dense",16,2,43046721,"counts",0.015,82.4,"ok",30,17739,"sym_memo=17739 class_digest=8e5ab08185c6db14ce949eea9b7bfc13 n_dagitty=104",83.44140625
+"symbolic","dense",16,2,43046721,"compat",0.001,83.4,"ok",30,NA,"mas_dyads=94907544040008 ident_dyads=571919787459180 sim_rate=0.452363789179",83.44140625
+"symbolic","dense",16,2,43046721,"crux",0.115,84.3,"ok",30,533142,"candidates=16 mas_s=0.106 mas_top=C0021:0.073986 identified_s=0.001 identified_top=C0010:0.296296 crux_digest=beee2ee47dcb08e70bf6e79b5e626b8e",83.44140625
+"symbolic","dense",17,2,129140163,"counts",0.258,131.2,"ok",87,420399,"sym_memo=420399 class_digest=05134d1f1fbacea742016cda11138d9e n_dagitty=2508",129.3828125
+"symbolic","dense",17,2,129140163,"compat",0.001,131.3,"ok",87,NA,"mas_dyads=121143093342246 ident_dyads=16677181570526406 sim_rate=0.44192974438",129.3828125
+"symbolic","dense",17,2,129140163,"crux",3.458,131.4,"ok",87,11405727,"candidates=17 mas_s=3.449 mas_top=C0021:0.010705 identified_s=0.003 identified_top=C0009:0.000000 crux_digest=62d855b7a945f3105f56cc9cacaebfba",129.3828125
+"symbolic","dense",18,2,387420489,"counts",413.364,29508.6,"ok",922,245408049,"sym_memo=245408049 class_digest=31c0d229a8753eba3d895979f00f7dfe n_dagitty=112096",NA
+"symbolic","dense",18,2,387420489,"compat",0.029,29525.3,"ok",922,NA,"mas_dyads=317268576363630 ident_dyads=1.5009463490957862e+17 sim_rate=0.432321747447",NA
+"symbolic","dense",18,2,NA,"crux",600,NA,"timeout",NA,NA,"limit 600 s",NA
+"symbolic","dense",19,2,1162261467,"counts",0.205,118.5,"ok",14,333153,"sym_memo=333153 class_digest=078d537535d628162d67f0c189e29748 n_dagitty=124",117.37109375
+"symbolic","dense",19,2,1162261467,"compat",0.001,119.5,"ok",14,NA,"mas_dyads=2.4553802492054656e+17 ident_dyads=1.2868195720043294e+17 sim_rate=0.423445708489",117.37109375
+"symbolic","dense",19,2,1162261467,"crux",3.051,120.5,"ok",14,11052369,"candidates=19 mas_s=3.042 mas_top=C0017:0.330518 identified_s=0.001 identified_top=C0010:0.091449 crux_digest=de75fb4b41f0bfa6d36cde65f61d8d43",117.37109375
+"symbolic","dense",20,2,3486784401,"counts",0.068,95,"ok",8,124659,"sym_memo=124659 class_digest=e242317205253c82145fd24a7c5aabe1 n_dagitty=20",94.67578125
+"symbolic","dense",20,2,3486784401,"compat",0.001,96,"ok",8,NA,"mas_dyads=2.7610000793230003e+18 ident_dyads=3.5744988151089453e+17 sim_rate=0.41522126598",94.67578125
+"symbolic","dense",20,2,3486784401,"crux",0.954,97.1,"ok",8,4763286,"candidates=20 mas_s=0.944 mas_top=C0022:0.321902 identified_s=0.001 identified_top=C0009:0.028225 crux_digest=b0e0c45fe274f2f6e4f7215c0c8e9a52",94.67578125
+"symbolic","dense",21,2,10460353203,"counts",0.009,80.7,"ok",2,2187,"sym_memo=2187 class_digest=b3426747edfde37559b8794a7148ba05 n_dagitty=2",82.1640625
+"symbolic","dense",21,2,10460353203,"compat",0.001,81.5,"ok",2,NA,"mas_dyads=1.09418989121052e+20 ident_dyads=3.2170489371852774e+18 sim_rate=0.425920602674",82.1640625
+"symbolic","dense",21,2,10460353203,"crux",0.034,82.6,"ok",2,107163,"candidates=21 mas_s=0.026 mas_top=C0010:0.000000 identified_s=0.001 identified_top=C0011:0.028225 crux_digest=0ca7eaa61b1d7ea0228998e1f2b80c13",82.1640625
+"symbolic","dense",22,2,31381059609,"counts",0.164,117.5,"ok",2,323919,"sym_memo=323919 class_digest=e0c6f4d1279c4cb145925820a596fb24 n_dagitty=114",118.17578125
+"symbolic","dense",22,2,31381059609,"compat",0.001,118.6,"ok",2,NA,"mas_dyads=9.8477090215223021e+20 ident_dyads=9.3809147050938941e+19 sim_rate=0.418407640484",118.17578125
+"symbolic","dense",22,2,31381059609,"crux",3.622,119.6,"ok",2,13650768,"candidates=22 mas_s=3.611 mas_top=C0010:0.000000 identified_s=0.001 identified_top=C0012:0.091449 crux_digest=b0ecbbac77999286aab12414a2081a90",118.17578125
+"symbolic","dense",23,2,94143178827,"counts",100.562,8758.6,"ok",325,73912941,"sym_memo=73912941 class_digest=f614ae87b0fb93fc7653870a27a240d6 n_dagitty=47780",NA
+"symbolic","dense",23,2,94143178827,"compat",0.003,8758.6,"ok",325,NA,"mas_dyads=6.244710009949184e+19 ident_dyads=8.8629381195583581e+21 sim_rate=0.411377216113",NA
+"symbolic","dense",23,2,NA,"crux",600,NA,"timeout",NA,NA,"limit 600 s",NA
+"symbolic","dense",24,2,282429536481,"counts",0.016,82.5,"ok",2,19683,"sym_memo=19683 class_digest=74f7912736579e4ad2fe0044723a2a37 n_dagitty=2",82.1796875
+"symbolic","dense",24,2,282429536481,"compat",0.001,83.5,"ok",2,NA,"mas_dyads=7.9766443076590087e+22 ident_dyads=7.238360112433462e+20 sim_rate=0.404784382666",82.1796875
+"symbolic","dense",24,2,282429536481,"crux",0.225,84.6,"ok",2,1062882,"candidates=24 mas_s=0.215 mas_top=C0010:0.000000 identified_s=0.001 identified_top=C0010:0.008712 crux_digest=b697428addc3780a7855225444b6e71b",82.1796875
+"symbolic","dense",25,2,847288609443,"counts",0.29,142.4,"ok",6,531441,"sym_memo=531441 class_digest=a6246889e8881c4e17db9a6b26fbe788 n_dagitty=4",142.57421875
+"symbolic","dense",25,2,847288609443,"compat",0.001,143.5,"ok",6,NA,"mas_dyads=2.3043639111040017e+23 ident_dyads=2.0106555868169663e+21 sim_rate=0.398589596439",142.57421875
+"symbolic","dense",25,2,847288609443,"crux",8.618,144.5,"ok",6,27103491,"candidates=25 mas_s=8.608 mas_top=C0021:0.296296 identified_s=0.001 identified_top=C0010:0.002688 crux_digest=d10b81ed7f66280648be81b8a68c4e29",142.57421875
+"symbolic","dense",26,2,2541865828329,"counts",423.652,29881.7,"ok",212,249104403,"sym_memo=249104403 class_digest=62e76fe03750936b34d331fadb0159f4 n_dagitty=7572",NA
+"symbolic","dense",26,2,2541865828329,"compat",0.001,29881.7,"ok",212,NA,"mas_dyads=4.4741354151903549e+22 ident_dyads=6.1548181386397254e+23 sim_rate=0.39275793022",NA
+"symbolic","dense",26,2,NA,"crux",600,NA,"timeout",NA,NA,"limit 600 s",NA
+"symbolic","mixed",13,0,1679616,"counts",0.009,80.9,"ok",16,2184,"sym_memo=1092 class_digest=81cfb3088be893d16fa950991a627f93 n_dagitty=30",81.6796875
+"symbolic","mixed",13,0,1679616,"compat",0.001,81.7,"ok",16,NA,"mas_dyads=855232411392 ident_dyads=1101994377984 sim_rate=0.482118542739",81.6796875
+"symbolic","mixed",13,0,1679616,"crux",0.019,82.6,"ok",16,42680,"candidates=11 mas_s=0.009 mas_top=C0018:0.307613 identified_s=0.001 identified_top=C0011:0.000000 crux_digest=c785fdacf204b6d7fdc5d37e6597a589",81.6796875
+"symbolic","mixed",14,0,7558272,"counts",0.012,81.4,"ok",8,11664,"sym_memo=5832 class_digest=64282c89e6305f2d9dd795c25fa8de24 n_dagitty=20",80.90625
+"symbolic","mixed",14,0,7558272,"compat",0.001,82.4,"ok",8,NA,"mas_dyads=57127468067712 ident_dyads=3061097360640 sim_rate=0.461059649318",80.90625
+"symbolic","mixed",14,0,7558272,"crux",0.056,83.3,"ok",8,244944,"candidates=12 mas_s=0.045 mas_top=C0011:0.000000 identified_s=0.001 identified_top=C0012:0.051440 crux_digest=20dabf5359bcc250c92d92fc263c782a",80.90625
+"symbolic","mixed",15,0,12597120,"counts",0.11,105.5,"ok",32,229320,"sym_memo=205332 class_digest=50445e4ca1d671f2726540949e5c7394 n_dagitty=548",104.4140625
+"symbolic","mixed",15,0,12597120,"compat",0.002,106.5,"ok",32,NA,"mas_dyads=78799511232000 ident_dyads=61987265642880 sim_rate=0.487076289437",104.4140625
+"symbolic","mixed",15,0,12597120,"crux",0.887,107.1,"ok",32,3742800,"candidates=13 mas_s=0.877 mas_top=C0018:0.230452 identified_s=0.001 identified_top=C0012:0.000000 crux_digest=a7bbed322bdebb22371e46f0c50a405e",104.4140625
+"symbolic","mixed",16,0,35271936,"counts",0.008,81.1,"ok",4,8,"sym_memo=4 class_digest=f2fdea0138ee04cec12c96af6b88d96e n_dagitty=1",81.66796875
+"symbolic","mixed",16,0,35271936,"compat",0.001,81.8,"ok",4,NA,"mas_dyads=1244109433916160 ident_dyads=485980226129664 sim_rate=0.481207731652",81.66796875
+"symbolic","mixed",16,0,35271936,"crux",0.011,82.7,"ok",4,288,"candidates=14 mas_s=0.002 mas_top=C0012:0.000000 identified_s=0.001 identified_top=C0012:0.000000 crux_digest=6405988349d9c9e7f25942ca86ab4c76",81.66796875
+"symbolic","mixed",17,0,113374080,"counts",0.742,184.6,"ok",200,1144656,"sym_memo=863352 class_digest=fa92dc9889fb7daeb7908ab110633cb8 n_dagitty=1376",181.4609375
+"symbolic","mixed",17,0,113374080,"compat",0.001,184.6,"ok",200,NA,"mas_dyads=3792917299699584 ident_dyads=5020969424065920 sim_rate=0.483080634635",181.4609375
+"symbolic","mixed",17,0,113374080,"crux",7.715,184.7,"ok",200,22093188,"candidates=15 mas_s=7.703 mas_top=C0022:0.302157 identified_s=0.006 identified_top=C0013:0.000000 crux_digest=90adb9e62c94df37dca03b9bcc82055f",181.4609375
+"symbolic","mixed",18,0,612220032,"counts",0.009,81.1,"ok",4,24,"sym_memo=12 class_digest=c54e03d90940c488dc568374ad00b1f4 n_dagitty=2",80.6796875
+"symbolic","mixed",18,0,612220032,"compat",0.002,81.8,"ok",4,NA,"mas_dyads=3.7481336696986099e+17 ident_dyads=1.4641147109953037e+17 sim_rate=0.458496279294",80.6796875
+"symbolic","mixed",18,0,612220032,"crux",0.011,82.8,"ok",4,1032,"candidates=16 mas_s=0.002 mas_top=C0013:0.000000 identified_s=0.001 identified_top=C0013:0.000000 crux_digest=32fa175435936849a57ddaa52ae0105b",80.6796875
+"symbolic","mixed",19,0,952342272,"counts",0.008,80.9,"ok",4,8,"sym_memo=4 class_digest=43d9d48d92ca610313a74efd0e8295ac n_dagitty=1",80.2734375
+"symbolic","mixed",19,0,952342272,"compat",0.001,81.7,"ok",4,NA,"mas_dyads=9.0695580208577971e+17 ident_dyads=3.5427960960942413e+17 sim_rate=0.48406533521",80.2734375
+"symbolic","mixed",19,0,952342272,"crux",0.011,82.6,"ok",4,360,"candidates=17 mas_s=0.002 mas_top=C0014:0.000000 identified_s=0.001 identified_top=C0014:0.000000 crux_digest=69d2c26c76b695159e5a379fa09f663a",80.2734375
+"symbolic","mixed",20,0,3214155168,"counts",348.707,31767.3,"ok",1852,266801448,"sym_memo=266683308 class_digest=0f77d7202666a51109e5ae3b072d4631 n_dagitty=34696",NA
+"symbolic","mixed",20,0,3214155168,"compat",0.007,31769.7,"ok",1852,NA,"mas_dyads=7.873828800634878e+18 ident_dyads=3.82133940846253e+18 sim_rate=0.467445806359",NA
+"symbolic","mixed",20,0,NA,"crux",600,NA,"timeout",NA,NA,"limit 600 s",NA
+"symbolic","mixed",21,0,9183300480,"counts",0.046,91.6,"ok",4,94384,"sym_memo=89720 class_digest=7dee01edd558b16171c557581a253ae5 n_dagitty=350",92.671875
+"symbolic","mixed",21,0,9183300480,"compat",0.001,92.6,"ok",4,NA,"mas_dyads=8.4333007696784933e+19 ident_dyads=3.294258112596054e+19 sim_rate=0.477136206095",92.671875
+"symbolic","mixed",21,0,9183300480,"crux",0.696,93.6,"ok",4,3407452,"candidates=19 mas_s=0.687 mas_top=C0015:0.000000 identified_s=0.001 identified_top=C0015:0.000000 crux_digest=35c07c527bccff57f02aec3fe9c23c0b",92.671875
+"symbolic","mixed",22,0,49589822592,"counts",8.345,888.9,"ok",572,13374360,"sym_memo=6687180 class_digest=728dea65deaa0bd64413a91b3b7e1600 n_dagitty=6380",889.05078125
+"symbolic","mixed",22,0,49589822592,"compat",0.001,888.9,"ok",572,NA,"mas_dyads=4.2421335862025925e+20 ident_dyads=9.6060566585120457e+20 sim_rate=0.456789605873",889.05078125
+"symbolic","mixed",22,0,49589822592,"crux",167.655,892.4,"ok",572,434128176,"candidates=20 mas_s=167.604 mas_top=C0029:0.330463 identified_s=0.045 identified_top=C0015:0.000000 crux_digest=487d2ae9899957b25245452d78719855",889.05078125
+"symbolic","mixed",23,0,99179645184,"counts",0.008,81.1,"ok",4,56,"sym_memo=28 class_digest=c558c452b924a292826f7583e170328c n_dagitty=3",81.66796875
+"symbolic","mixed",23,0,99179645184,"compat",0.001,81.8,"ok",4,NA,"mas_dyads=9.8366020187249548e+21 ident_dyads=3.8424226635039978e+21 sim_rate=0.468814586068",81.66796875
+"symbolic","mixed",23,0,99179645184,"crux",0.011,82.7,"ok",4,3096,"candidates=21 mas_s=0.002 mas_top=C0016:0.000000 identified_s=0.001 identified_top=C0016:0.000000 crux_digest=88e9b48f08a7376c25b264367e188dd8",81.66796875
+"symbolic","mixed",24,0,446308403328,"counts",0.01,81,"ok",8,3888,"sym_memo=1944 class_digest=979f4e350aa43a9beff31618576bce0b n_dagitty=1",80.890625
+"symbolic","mixed",24,0,446308403328,"compat",0.001,81.9,"ok",8,NA,"mas_dyads=1.9919119088074241e+23 ident_dyads=5.5672962117199263e+21 sim_rate=0.45613362773",80.890625
+"symbolic","mixed",24,0,446308403328,"crux",0.043,82.8,"ok",8,206064,"candidates=22 mas_s=0.034 mas_top=C0016:0.000000 identified_s=0.001 identified_top=C0022:0.038203 crux_digest=d6aae09b859be7c18b138b0525b8719d",80.890625
+"symbolic","mixed",13,1,1306368,"counts",0.008,81.1,"ok",12,144,"sym_memo=136 class_digest=023f2e866c0aed21abca3410509f7d9d n_dagitty=14",81.2734375
+"symbolic","mixed",13,1,1306368,"compat",0.001,81.8,"ok",12,NA,"mas_dyads=446239492416 ident_dyads=666638284032 sim_rate=0.497993034",81.2734375
+"symbolic","mixed",13,1,1306368,"crux",0.011,82.7,"ok",12,3620,"candidates=11 mas_s=0.003 mas_top=C0014:0.320472 identified_s=0.001 identified_top=C0011:0.000000 crux_digest=a906cc6870301e2d4a0709e2bea4e2bc",81.2734375
+"symbolic","mixed",14,1,4199040,"counts",0.01,81.1,"ok",20,3024,"sym_memo=2808 class_digest=d74e0b2c3cd91e08ac21d91548035778 n_dagitty=80",82.11328125
+"symbolic","mixed",14,1,4199040,"compat",0.001,82.1,"ok",20,NA,"mas_dyads=2787367681728 ident_dyads=6887471160960 sim_rate=0.479728389761",82.11328125
+"symbolic","mixed",14,1,4199040,"crux",0.024,83,"ok",20,67716,"candidates=12 mas_s=0.015 mas_top=C0018:0.145926 identified_s=0.001 identified_top=C0011:0.000000 crux_digest=8cad00ac40b61058da828dfdaa0ebb1f",82.11328125
+"symbolic","mixed",15,1,15116544,"counts",0.008,80.9,"ok",4,456,"sym_memo=228 class_digest=ed111ce7294c80247658643490ccfcfe n_dagitty=10",80.98828125
+"symbolic","mixed",15,1,15116544,"compat",0.001,81.7,"ok",4,NA,"mas_dyads=228509887387392 ident_dyads=89261665549056 sim_rate=0.478237272727",80.98828125
+"symbolic","mixed",15,1,15116544,"crux",0.013,82.6,"ok",4,12408,"candidates=13 mas_s=0.004 mas_top=C0012:0.000000 identified_s=0.001 identified_top=C0012:0.000000 crux_digest=ef92ceefb9f964b59990b182ab16880a",80.98828125
+"symbolic","mixed",16,1,45349632,"counts",0.012,81.8,"ok",8,18144,"sym_memo=9072 class_digest=73b62b6295c33d9d74d7eae4c88167d8 n_dagitty=3",82.6796875
+"symbolic","mixed",16,1,45349632,"compat",0.001,82.8,"ok",8,NA,"mas_dyads=2056589077185792 ident_dyads=195910387845120 sim_rate=0.467800828985",82.6796875
+"symbolic","mixed",16,1,45349632,"crux",0.088,83.8,"ok",8,476928,"candidates=14 mas_s=0.080 mas_top=C0012:0.000000 identified_s=0.001 identified_top=C0013:0.091449 crux_digest=087b40413d85b247875bfe145c0cb885",82.6796875
+"symbolic","mixed",17,1,113374080,"counts",0.009,81.1,"ok",24,3240,"sym_memo=2916 class_digest=547850974daa179f7554dc5a9b29e1ea n_dagitty=4",81.125
+"symbolic","mixed",17,1,113374080,"compat",0.001,82.1,"ok",24,NA,"mas_dyads=4125873164071680 ident_dyads=557885466368640 sim_rate=0.483080634635",81.125
+"symbolic","mixed",17,1,113374080,"crux",0.03,83,"ok",24,97200,"candidates=15 mas_s=0.021 mas_top=C0021:0.296296 identified_s=0.001 identified_top=C0016:0.041666 crux_digest=3d9ccc6ae34aace55c1bc3fc92306764",81.125
+"symbolic","mixed",18,1,340122240,"counts",0.009,80.9,"ok",4,16,"sym_memo=8 class_digest=41e1877af4da0f378311da0196eeed1c n_dagitty=2",81.6796875
+"symbolic","mixed",18,1,340122240,"compat",0.002,81.6,"ok",4,NA,"mas_dyads=1.1568313780249536e+17 ident_dyads=45188725496837760 sim_rate=0.473451555451",81.6796875
+"symbolic","mixed",18,1,340122240,"crux",0.012,82.6,"ok",4,676,"candidates=16 mas_s=0.003 mas_top=C0013:0.000000 identified_s=0.001 identified_top=C0013:0.000000 crux_digest=a93b8abe698931c2d833a99ee7551ee7",81.6796875
+"symbolic","mixed",19,1,1836660096,"counts",0.009,81.1,"ok",8,1008,"sym_memo=504 class_digest=1911a782f95800c0083171a1bb0c4abc n_dagitty=6",82.68359375
+"symbolic","mixed",19,1,1836660096,"compat",0.002,81.9,"ok",8,NA,"mas_dyads=3.373320306402069e+18 ident_dyads=5.8564588562256154e+17 sim_rate=0.465736769688",82.68359375
+"symbolic","mixed",19,1,1836660096,"crux",0.018,82.8,"ok",8,40608,"candidates=17 mas_s=0.009 mas_top=C0014:0.000000 identified_s=0.001 identified_top=C0014:0.097656 crux_digest=3c7f6c1a4280a1895f51f95afcb157c6",82.68359375
+"symbolic","mixed",20,1,3061100160,"counts",0.009,81.1,"ok",24,864,"sym_memo=756 class_digest=bb6f25bae4bd41b71d29796354a51e69 n_dagitty=6",80.8984375
+"symbolic","mixed",20,1,3061100160,"compat",0.001,81.9,"ok",24,NA,"mas_dyads=5.0495689775784151e+18 ident_dyads=1.1297181442233888e+18 sim_rate=0.471167319083",80.8984375
+"symbolic","mixed",20,1,3061100160,"crux",0.018,82.8,"ok",24,35640,"candidates=18 mas_s=0.009 mas_top=C0018:0.213333 identified_s=0.001 identified_top=C0015:0.115741 crux_digest=dccad7a5b0360ada54e3ec4a13475bd4",80.8984375
+"symbolic","mixed",21,1,16529940864,"counts",0.009,81,"ok",16,1256,"sym_memo=628 class_digest=2b684f6933cfc60dec8db9485b07adf6 n_dagitty=21",81.12109375
+"symbolic","mixed",21,1,16529940864,"compat",0.002,81.8,"ok",16,NA,"mas_dyads=9.4663801137551884e+19 ident_dyads=1.067339628613361e+20 sim_rate=0.4642499928",81.12109375
+"symbolic","mixed",21,1,16529940864,"crux",0.023,82.7,"ok",16,58016,"candidates=19 mas_s=0.012 mas_top=C0019:0.296296 identified_s=0.001 identified_top=C0015:0.000000 crux_digest=b8c87aa1275d140d237092659a346aac",81.12109375
+"symbolic","mixed",22,1,49589822592,"counts",0.008,81,"ok",8,72,"sym_memo=36 class_digest=d18851ba16171a2336463bc258b99d87 n_dagitty=1",82.12109375
+"symbolic","mixed",22,1,49589822592,"compat",0.001,81.8,"ok",8,NA,"mas_dyads=2.4591505046564435e+21 ident_dyads=2.9648323018874467e+20 sim_rate=0.456789605873",82.12109375
+"symbolic","mixed",22,1,49589822592,"crux",0.011,82.7,"ok",8,3816,"candidates=20 mas_s=0.003 mas_top=C0015:0.000000 identified_s=0.002 identified_top=C0015:0.115741 crux_digest=648b4046beedcb74992d7cb0f5d8f703",82.12109375
+"symbolic","mixed",23,1,148769467776,"counts",0.009,81,"ok",4,144,"sym_memo=72 class_digest=f62676bdc056916ba5b8f9546b58857e n_dagitty=8",81.1796875
+"symbolic","mixed",23,1,148769467776,"compat",0.001,81.7,"ok",4,NA,"mas_dyads=2.2132354542205533e+22 ident_dyads=8.6454509929583797e+21 sim_rate=0.462996586365",81.1796875
+"symbolic","mixed",23,1,148769467776,"crux",0.012,82.7,"ok",4,7956,"candidates=21 mas_s=0.004 mas_top=C0016:0.000000 identified_s=0.001 identified_top=C0016:0.000000 crux_digest=b0e3e3447674d43cdb995b6076710cbc",81.1796875
+"symbolic","mixed",24,1,260346568608,"counts",6.721,852.6,"ok",164,8315544,"sym_memo=6227964 class_digest=b270a5998f522b7b434e2c6a95a24390 n_dagitty=3356",852.5859375
+"symbolic","mixed",24,1,260346568608,"compat",0.002,852.6,"ok",164,NA,"mas_dyads=5.1105287301209187e+22 ident_dyads=2.5071807879750389e+22 sim_rate=0.464494988566",852.5859375
+"symbolic","mixed",24,1,260346568608,"crux",120.919,852.6,"ok",164,307666356,"candidates=22 mas_s=120.909 mas_top=C0025:0.118681 identified_s=0.004 identified_top=C0016:0.000000 crux_digest=0c2bed35a80e70573b57e57aaf380ec6",852.5859375
+"symbolic","mixed",13,2,1399680,"counts",0.009,80.9,"ok",8,1344,"sym_memo=672 class_digest=544d7aa8fcb97925f0616a2986a41a2d n_dagitty=20",80.7734375
+"symbolic","mixed",13,2,1399680,"compat",0.001,81.6,"ok",8,NA,"mas_dyads=1959102702720 ident_dyads=340121306880 sim_rate=0.492107772495",80.7734375
+"symbolic","mixed",13,2,1399680,"crux",0.016,82.6,"ok",8,28944,"candidates=11 mas_s=0.007 mas_top=C0011:0.000000 identified_s=0.001 identified_top=C0011:0.097656 crux_digest=87b5aab6d0fb4beebad335e8339117a5",80.7734375
+"symbolic","mixed",14,2,5038848,"counts",0.011,81.2,"ok",8,7776,"sym_memo=3888 class_digest=d2e38f5d422b9f36d9083a695250c33f n_dagitty=1",82.1796875
+"symbolic","mixed",14,2,5038848,"compat",0.001,82.2,"ok",8,NA,"mas_dyads=25389984128256 ident_dyads=508082699520 sim_rate=0.470243590619",82.1796875
+"symbolic","mixed",14,2,5038848,"crux",0.038,83.1,"ok",8,171072,"candidates=12 mas_s=0.028 mas_top=C0011:0.000000 identified_s=0.001 identified_top=C0012:0.027224 crux_digest=5b4975d982bbc9dd1161d7cf0ed5c5c6",82.1796875
+"symbolic","mixed",15,2,22674816,"counts",0.009,80.9,"ok",8,3024,"sym_memo=1512 class_digest=8da37fc3cf45ab6095fd5e0c8280564d n_dagitty=3",80.9140625
+"symbolic","mixed",15,2,22674816,"compat",0.001,81.7,"ok",8,NA,"mas_dyads=514147257959040 ident_dyads=46559322516096 sim_rate=0.469730896448",80.9140625
+"symbolic","mixed",15,2,22674816,"crux",0.024,82.7,"ok",8,79488,"candidates=13 mas_s=0.015 mas_top=C0012:0.000000 identified_s=0.001 identified_top=C0017:0.123779 crux_digest=f995490dee615500813f184b55ab00f2",80.9140625
+"symbolic","mixed",16,2,68024448,"counts",0.027,85.2,"ok",44,75600,"sym_memo=37800 class_digest=f434abdadd872f96c8754990fdd96d0c n_dagitty=392",83.8046875
+"symbolic","mixed",16,2,68024448,"compat",0.002,86.2,"ok",44,NA,"mas_dyads=155718278326656 ident_dyads=1807548965453952 sim_rate=0.459635040159",83.8046875
+"symbolic","mixed",16,2,68024448,"crux",0.368,86.3,"ok",44,1846548,"candidates=14 mas_s=0.361 mas_top=C0013:0.032844 identified_s=0.002 identified_top=C0012:0.000000 crux_digest=f78d491547c52c31792a566fccfe0547",83.8046875
+"symbolic","mixed",17,2,136048896,"counts",0.009,81,"ok",12,72,"sym_memo=36 class_digest=e45f662e9c8c200d6145a9ad2ba87825 n_dagitty=4",81.62890625
+"symbolic","mixed",17,2,136048896,"compat",0.001,81.8,"ok",12,NA,"mas_dyads=5941257374403072 ident_dyads=7230195997864704 sim_rate=0.475154495417",81.62890625
+"symbolic","mixed",17,2,136048896,"crux",0.011,82.6,"ok",12,2664,"candidates=15 mas_s=0.002 mas_top=C0022:0.296296 identified_s=0.001 identified_top=C0013:0.000000 crux_digest=064ec90739aed5b4c7b079ae9967bb3b",81.62890625
+"symbolic","mixed",18,2,612220032,"counts",29.108,2563.5,"ok",4968,42861000,"sym_memo=21430500 class_digest=91003f61ccca0c9c69c786521261ee0b n_dagitty=8852",2636.83984375
+"symbolic","mixed",18,2,612220032,"compat",0.052,2598.1,"ok",4968,NA,"mas_dyads=13682375741520096 ident_dyads=1.4641147109953037e+17 sim_rate=0.458496279294",2636.83984375
+"symbolic","mixed",18,2,612220032,"crux",373.631,2638.6,"ok",4968,752485320,"candidates=16 mas_s=370.400 mas_top=C0013:0.053878 identified_s=3.226 identified_top=C0013:0.000000 crux_digest=657fa436484ed87be25f2c6a875f2193",2636.83984375
+"symbolic","mixed",19,2,1020366720,"counts",0.008,81,"ok",4,3192,"sym_memo=1596 class_digest=118e66e4664a9e8506f881322aeb935d n_dagitty=30",81.265625
+"symbolic","mixed",19,2,1020366720,"compat",0.001,81.9,"ok",4,NA,"mas_dyads=1.0411482422631917e+18 ident_dyads=4.0669853151227328e+17 sim_rate=0.47983095045",81.265625
+"symbolic","mixed",19,2,1020366720,"crux",0.032,82.8,"ok",4,110112,"candidates=17 mas_s=0.022 mas_top=C0014:0.000000 identified_s=0.001 identified_top=C0014:0.000000 crux_digest=a8ad678dad822676554c8ceb38d86442",81.265625
+"symbolic","mixed",20,2,5509980288,"counts",0.009,80.9,"ok",8,432,"sym_memo=216 class_digest=27d608ccf8539f4c46cdab45bc53a232 n_dagitty=4",80.5
+"symbolic","mixed",20,2,5509980288,"compat",0.001,81.6,"ok",8,NA,"mas_dyads=3.0359882768638583e+19 ident_dyads=3.6602867897326597e+18 sim_rate=0.457565157178",80.5
+"symbolic","mixed",20,2,5509980288,"crux",0.015,82.6,"ok",8,19116,"candidates=18 mas_s=0.006 mas_top=C0014:0.000000 identified_s=0.001 identified_top=C0014:0.115741 crux_digest=43b3400f4bf0fde92b9d631f39c4537e",80.5
+"symbolic","mixed",21,2,11019960576,"counts",0.009,81.1,"ok",4,1320,"sym_memo=660 class_digest=83e4484509e31ee47a655de8cb3a39d2 n_dagitty=18",81.64453125
+"symbolic","mixed",21,2,11019960576,"compat",0.001,81.9,"ok",4,NA,"mas_dyads=1.2143953108557429e+20 ident_dyads=4.7437316823587168e+19 sim_rate=0.470567229069",81.64453125
+"symbolic","mixed",21,2,11019960576,"crux",0.022,82.9,"ok",4,56904,"candidates=19 mas_s=0.014 mas_top=C0015:0.000000 identified_s=0.002 identified_top=C0015:0.000000 crux_digest=f79b323a9972d72cd818a0df0f76b603",81.64453125
+"symbolic","mixed",22,2,25101021312,"counts",0.008,81.1,"ok",4,24,"sym_memo=12 class_digest=f02e6b0ec4210d55d46221cf033bde68 n_dagitty=2",81.078125
+"symbolic","mixed",22,2,25101021312,"compat",0.001,81.8,"ok",4,NA,"mas_dyads=6.3006127088037724e+20 ident_dyads=2.4611768392235139e+20 sim_rate=0.474558082385",81.078125
+"symbolic","mixed",22,2,25101021312,"crux",0.011,82.7,"ok",4,1224,"candidates=20 mas_s=0.003 mas_top=C0015:0.000000 identified_s=0.001 identified_top=C0015:0.000000 crux_digest=21188b1efc67817d158e53b2998cd76e",81.078125
+"symbolic","mixed",23,2,82649704320,"counts",0.012,81.4,"ok",40,12456,"sym_memo=6228 class_digest=a08ef52a0be8dced89400fd31461bbbb n_dagitty=60",81.66796875
+"symbolic","mixed",23,2,82649704320,"compat",0.001,82.5,"ok",40,NA,"mas_dyads=3.6350926833642945e+21 ident_dyads=2.6683490718640012e+21 sim_rate=0.474865451258",81.66796875
+"symbolic","mixed",23,2,82649704320,"crux",0.119,82.6,"ok",40,553824,"candidates=21 mas_s=0.111 mas_top=C0018:0.215735 identified_s=0.001 identified_top=C0016:0.000000 crux_digest=721ae1da0779bb2565440598d681d25c",81.66796875
+"symbolic","mixed",24,2,247949112960,"counts",0.009,81.1,"ok",4,168,"sym_memo=84 class_digest=9f062a631f4a59cc67e6b60abe955a0c n_dagitty=6",81.171875
+"symbolic","mixed",24,2,247949112960,"compat",0.001,81.8,"ok",4,NA,"mas_dyads=6.1478762617402888e+22 ident_dyads=2.4015141647271911e+22 sim_rate=0.46765133674",81.171875
+"symbolic","mixed",24,2,247949112960,"crux",0.012,82.7,"ok",4,9288,"candidates=22 mas_s=0.004 mas_top=C0016:0.000000 identified_s=0.001 identified_top=C0016:0.000000 crux_digest=21247e31d36533b2abbd21ac9a41f6c2",81.171875
+"exact","realistic",9,0,19683,"counts",0.009,81.5,"ok",7,NA,"sym_memo=NA class_digest=3f6ebc81ca9d6021846019b5a1a47ade n_dagitty=228",81.92578125
+"exact","realistic",9,0,19683,"compat",0.001,82,"ok",7,NA,"mas_dyads=70408674 ident_dyads=387400806 sim_rate=0.506551383541",81.92578125
+"exact","realistic",9,0,19683,"crux",0.016,82.9,"ok",7,NA,"candidates=9 mas_s=0.004 mas_top=C0009:0.330519 identified_s=0.004 identified_top=C0007:0.000000 crux_digest=56aabef88084211d2d084f54c10da138",81.92578125
+"exact","realistic",14,0,4782969,"counts",0.318,198.2,"ok",72,NA,"sym_memo=NA class_digest=27cee3905ac2b755409b9e57a1f1488f n_dagitty=6460",198.171875
+"exact","realistic",14,0,4782969,"compat",0.001,198.2,"ok",72,NA,"mas_dyads=697572826210 ident_dyads=22876787671992 sim_rate=0.452952361913",198.171875
+"exact","realistic",14,0,4782969,"crux",1.642,198.2,"ok",72,NA,"candidates=14 mas_s=0.816 mas_top=C0010:0.055186 identified_s=0.821 identified_top=C0008:0.000000 crux_digest=32f25daeaece095f96ead2f2f3ef1c2f",198.171875
+"exact","realistic",20,0,NA,"counts",NA,34088.79296875,"oom",NA,NA,"limit 32 GB",NA
+"exact","realistic",20,0,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",20,0,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",27,0,NA,"counts",NA,33473.8203125,"oom",NA,NA,"limit 32 GB",NA
+"exact","realistic",27,0,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",27,0,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",9,0,19683,"counts",0.013,81.8,"ok",7,11997,"sym_memo=11997 class_digest=3f6ebc81ca9d6021846019b5a1a47ade n_dagitty=228",81.2265625
+"symbolic","realistic",9,0,19683,"compat",0.001,82.8,"ok",7,NA,"mas_dyads=70408674 ident_dyads=387400806 sim_rate=0.506551383541",81.2265625
+"symbolic","realistic",9,0,19683,"crux",0.033,83.8,"ok",7,109683,"candidates=9 mas_s=0.023 mas_top=C0009:0.330519 identified_s=0.001 identified_top=C0007:0.000000 crux_digest=56aabef88084211d2d084f54c10da138",81.2265625
+"symbolic","realistic",14,0,4782969,"counts",2.829,407.3,"ok",72,2836845,"sym_memo=2836845 class_digest=27cee3905ac2b755409b9e57a1f1488f n_dagitty=6460",404.92578125
+"symbolic","realistic",14,0,4782969,"compat",0.001,407.6,"ok",72,NA,"mas_dyads=697572826210 ident_dyads=22876787671992 sim_rate=0.452952361913",404.92578125
+"symbolic","realistic",14,0,4782969,"crux",23.236,407.7,"ok",72,39922146,"candidates=14 mas_s=23.228 mas_top=C0010:0.055186 identified_s=0.003 identified_top=C0008:0.000000 crux_digest=32f25daeaece095f96ead2f2f3ef1c2f",404.92578125
+"symbolic","realistic",20,0,NA,"counts",NA,32800.26171875,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",20,0,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",20,0,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,0,NA,"counts",NA,32830.20703125,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",27,0,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,0,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",5,1,243,"counts",0.008,80.8,"ok",4,NA,"sym_memo=NA class_digest=dfbec5f702051e0685bc1eb298f59b7d n_dagitty=20",80.90625
+"exact","realistic",5,1,243,"compat",0.001,81.3,"ok",4,NA,"mas_dyads=13266 ident_dyads=58806 sim_rate=0.586801363865",80.90625
+"exact","realistic",5,1,243,"crux",0.013,82.3,"ok",4,NA,"candidates=5 mas_s=0.002 mas_top=C0007:0.322110 identified_s=0.001 identified_top=C0006:0.000000 crux_digest=749a5e27935b94dfe02cfc1a0f97cb51",80.90625
+"exact","realistic",9,1,19683,"counts",0.011,81.5,"ok",17,NA,"sym_memo=NA class_digest=e9894281e8b0ea5c8f06dfa146b437db n_dagitty=268",80.58984375
+"exact","realistic",9,1,19683,"compat",0.001,82,"ok",17,NA,"mas_dyads=15912268 ident_dyads=387400806 sim_rate=0.506551383541",80.58984375
+"exact","realistic",9,1,19683,"crux",0.018,83,"ok",17,NA,"candidates=9 mas_s=0.005 mas_top=C0008:0.059613 identified_s=0.003 identified_top=C0007:0.000000 crux_digest=73e2f8bf79b00e4ba8a5f29294ace5c0",80.58984375
+"exact","realistic",14,1,4782969,"counts",0.314,197.8,"ok",106,NA,"sym_memo=NA class_digest=088327ac900575cb6bd689c802a11bdd n_dagitty=7572",197.81640625
+"exact","realistic",14,1,4782969,"compat",0.002,197.8,"ok",106,NA,"mas_dyads=158415059596 ident_dyads=22876787671992 sim_rate=0.452952361913",197.81640625
+"exact","realistic",14,1,4782969,"crux",1.591,197.8,"ok",106,NA,"candidates=14 mas_s=0.798 mas_top=C0018:0.010184 identified_s=0.786 identified_top=C0008:0.000000 crux_digest=ed67c462054c6c76d58d60b2c1f0e756",197.81640625
+"exact","realistic",20,1,NA,"counts",NA,34885.38671875,"oom",NA,NA,"limit 32 GB",NA
+"exact","realistic",20,1,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",20,1,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",27,1,NA,"counts",NA,34521.59375,"oom",NA,NA,"limit 32 GB",NA
+"exact","realistic",27,1,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",27,1,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",5,1,243,"counts",0.008,80.8,"ok",4,171,"sym_memo=171 class_digest=dfbec5f702051e0685bc1eb298f59b7d n_dagitty=20",81.80859375
+"symbolic","realistic",5,1,243,"compat",0.001,81.5,"ok",4,NA,"mas_dyads=13266 ident_dyads=58806 sim_rate=0.586801363865",81.80859375
+"symbolic","realistic",5,1,243,"crux",0.011,82.4,"ok",4,891,"candidates=5 mas_s=0.002 mas_top=C0007:0.322110 identified_s=0.001 identified_top=C0006:0.000000 crux_digest=749a5e27935b94dfe02cfc1a0f97cb51",81.80859375
+"symbolic","realistic",9,1,19683,"counts",0.013,81.8,"ok",17,13023,"sym_memo=13023 class_digest=e9894281e8b0ea5c8f06dfa146b437db n_dagitty=268",83.375
+"symbolic","realistic",9,1,19683,"compat",0.002,82.8,"ok",17,NA,"mas_dyads=15912268 ident_dyads=387400806 sim_rate=0.506551383541",83.375
+"symbolic","realistic",9,1,19683,"crux",0.034,83.8,"ok",17,118899,"candidates=9 mas_s=0.024 mas_top=C0008:0.059613 identified_s=0.001 identified_top=C0007:0.000000 crux_digest=73e2f8bf79b00e4ba8a5f29294ace5c0",83.375
+"symbolic","realistic",14,1,4782969,"counts",3.133,460.6,"ok",106,3075363,"sym_memo=3075363 class_digest=088327ac900575cb6bd689c802a11bdd n_dagitty=7572",460.6328125
+"symbolic","realistic",14,1,4782969,"compat",0.001,460.6,"ok",106,NA,"mas_dyads=158415059596 ident_dyads=22876787671992 sim_rate=0.452952361913",460.6328125
+"symbolic","realistic",14,1,4782969,"crux",23.065,460.6,"ok",106,43271532,"candidates=14 mas_s=23.054 mas_top=C0018:0.010184 identified_s=0.004 identified_top=C0008:0.000000 crux_digest=ed67c462054c6c76d58d60b2c1f0e756",460.6328125
+"symbolic","realistic",20,1,NA,"counts",NA,32836.04296875,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",20,1,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",20,1,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,1,NA,"counts",NA,32778.08984375,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",27,1,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,1,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",14,2,4782969,"counts",0.303,197.8,"ok",20,NA,"sym_memo=NA class_digest=182b4f622ce67a5347fefbbb10a806e0 n_dagitty=6004",197.8125
+"exact","realistic",14,2,4782969,"compat",0.001,197.8,"ok",20,NA,"mas_dyads=3783696546834 ident_dyads=22876787671992 sim_rate=0.452952361913",197.8125
+"exact","realistic",14,2,4782969,"crux",1.513,197.8,"ok",20,NA,"candidates=14 mas_s=0.760 mas_top=C0011:0.332749 identified_s=0.747 identified_top=C0008:0.000000 crux_digest=97493cbf2057570b3e2a52efb2ae7f90",197.8125
+"exact","realistic",20,2,NA,"counts",NA,33626.45703125,"oom",NA,NA,"limit 32 GB",NA
+"exact","realistic",20,2,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",20,2,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",27,2,NA,"counts",NA,33370.046875,"oom",NA,NA,"limit 32 GB",NA
+"exact","realistic",27,2,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"exact","realistic",27,2,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",14,2,4782969,"counts",2.014,399.3,"ok",20,2764863,"sym_memo=2764863 class_digest=182b4f622ce67a5347fefbbb10a806e0 n_dagitty=6004",397.69140625
+"symbolic","realistic",14,2,4782969,"compat",0.001,400.4,"ok",20,NA,"mas_dyads=3783696546834 ident_dyads=22876787671992 sim_rate=0.452952361913",397.69140625
+"symbolic","realistic",14,2,4782969,"crux",19.528,400.5,"ok",20,38924028,"candidates=14 mas_s=19.522 mas_top=C0011:0.332749 identified_s=0.001 identified_top=C0008:0.000000 crux_digest=97493cbf2057570b3e2a52efb2ae7f90",397.69140625
+"symbolic","realistic",20,2,NA,"counts",NA,32859.8359375,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",20,2,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",20,2,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,2,NA,"counts",NA,32784.39453125,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",27,2,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,2,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","sparse",14,0,4782969,"counts",0.017,82.4,"ok",1,18639,"sym_memo=18639 class_digest=a47178c7ca6f8792c2506995906eaed5 n_dagitty=180",82.68359375
+"symbolic","sparse",14,0,4782969,"compat",0.001,83.4,"ok",1,NA,"mas_dyads=22876787671992 ident_dyads=22876787671992 sim_rate=0.517127721771",82.68359375
+"symbolic","sparse",14,0,4782969,"crux",0.123,84.5,"ok",1,415368,"candidates=14 mas_s=0.113 mas_top=C0011:0.000000 identified_s=0.002 identified_top=C0011:0.000000 crux_digest=1ac40f80102880b6545198b9c01a71cb",82.68359375
+"symbolic","sparse",15,0,14348907,"counts",0.013,80.6,"ok",1,63,"sym_memo=63 class_digest=cd0652bb65471ecce02ec5061195492b n_dagitty=12",80.6796875
+"symbolic","sparse",15,0,14348907,"compat",0.002,81.3,"ok",1,NA,"mas_dyads=205891117745742 ident_dyads=205891117745742 sim_rate=0.521835740481",80.6796875
+"symbolic","sparse",15,0,14348907,"crux",0.017,82.3,"ok",1,2349,"candidates=15 mas_s=0.004 mas_top=C0012:0.000000 identified_s=0.002 identified_top=C0012:0.000000 crux_digest=d53950f9a772066713acad65a5e79c0a",80.6796875
+"symbolic","sparse",16,0,43046721,"counts",0.015,81.2,"ok",2,8001,"sym_memo=8001 class_digest=2f5a7d5f22050e4dda3e75268834e7e8 n_dagitty=39",82.671875
+"symbolic","sparse",16,0,43046721,"compat",0.002,82.2,"ok",2,NA,"mas_dyads=1853020145805120 ident_dyads=571919787459180 sim_rate=0.509425253596",82.671875
+"symbolic","sparse",16,0,43046721,"crux",0.073,83.2,"ok",2,245088,"candidates=16 mas_s=0.061 mas_top=C0012:0.000000 identified_s=0.001 identified_top=C0012:0.296296 crux_digest=1cd65d6434593134b05e9e3321880e78",82.671875
+"symbolic","sparse",17,0,129140163,"counts",0.008,80.7,"ok",1,1,"sym_memo=1 class_digest=020deaa946c6038569dc6846d72c99bc n_dagitty=1",80.69140625
+"symbolic","sparse",17,0,129140163,"compat",0.001,81.4,"ok",1,NA,"mas_dyads=16677181570526406 ident_dyads=16677181570526406 sim_rate=0.514169750865",80.69140625
+"symbolic","sparse",17,0,129140163,"crux",0.011,82.3,"ok",1,51,"candidates=17 mas_s=0.002 mas_top=C0013:0.000000 identified_s=0.001 identified_top=C0013:0.000000 crux_digest=bd5902bc86c5caeccc1459168191e706",80.69140625
+"symbolic","sparse",18,0,387420489,"counts",0.007,80.7,"ok",1,7,"sym_memo=7 class_digest=f1b7c939eb4b5a91758ebeba42e1b743 n_dagitty=3",81.6171875
+"symbolic","sparse",18,0,387420489,"compat",0.001,81.4,"ok",1,NA,"mas_dyads=1.5009463490957862e+17 ident_dyads=1.5009463490957862e+17 sim_rate=0.503271751781",81.6171875
+"symbolic","sparse",18,0,387420489,"crux",0.01,82.4,"ok",1,352,"candidates=18 mas_s=0.003 mas_top=C0013:0.000000 identified_s=0.001 identified_top=C0013:0.000000 crux_digest=d3216be3c32aabcdad1d3c670642129b",81.6171875
+"symbolic","sparse",19,0,1162261467,"counts",0.007,80.5,"ok",2,27,"sym_memo=27 class_digest=0a719849b004664b81df1570caaa1462 n_dagitty=2",80.1796875
+"symbolic","sparse",19,0,1162261467,"compat",0.002,81.2,"ok",2,NA,"mas_dyads=1.3508517165107305e+18 ident_dyads=4.1692954184596339e+17 sim_rate=0.507949853246",80.1796875
+"symbolic","sparse",19,0,1162261467,"crux",0.01,82.2,"ok",2,1377,"candidates=19 mas_s=0.003 mas_top=C0014:0.000000 identified_s=0.001 identified_top=C0015:0.296296 crux_digest=4bab7c9274e233a05d179c0e6289e121",80.1796875
+"symbolic","sparse",20,0,3486784401,"counts",0.008,80.7,"ok",4,675,"sym_memo=675 class_digest=438cea7c17b0279f25f5013da576c3cb n_dagitty=56",80.09765625
+"symbolic","sparse",20,0,3486784401,"compat",0.001,81.5,"ok",4,NA,"mas_dyads=2.7610000793230003e+18 ident_dyads=1.2157665455570145e+19 sim_rate=0.498242909802",80.09765625
+"symbolic","sparse",20,0,3486784401,"crux",0.017,82.4,"ok",4,32454,"candidates=20 mas_s=0.009 mas_top=C0022:0.321902 identified_s=0.001 identified_top=C0014:0.000000 crux_digest=a7752e632f33b9934771b8cf759fb72e",80.09765625
+"symbolic","sparse",21,0,10460353203,"counts",11.325,1423.5,"ok",655,11685393,"sym_memo=11685393 class_digest=07ed9d9f44e6063151fdaf35f7f5cfc1 n_dagitty=8836",1435.109375
+"symbolic","sparse",21,0,10460353203,"compat",0.015,1430.7,"ok",655,NA,"mas_dyads=8.9033479884906967e+18 ident_dyads=1.09418989121052e+20 sim_rate=0.502802343364",1435.109375
+"symbolic","sparse",21,0,10460353203,"crux",179.934,1437.5,"ok",655,370010451,"candidates=21 mas_s=179.855 mas_top=C0029:0.080540 identified_s=0.071 identified_top=C0015:0.000000 crux_digest=84e6e171535263e00f7ab498d7ca7447",1435.109375
+"symbolic","sparse",22,0,31381059609,"counts",0.007,80.7,"ok",2,81,"sym_memo=81 class_digest=c5a08c8dd5a061e7915ea6db9b09ffed n_dagitty=1",81.17578125
+"symbolic","sparse",22,0,31381059609,"compat",0.001,81.4,"ok",2,NA,"mas_dyads=9.8477090215223021e+20 ident_dyads=9.3809147050938941e+19 sim_rate=0.49405634201",81.17578125
+"symbolic","sparse",22,0,31381059609,"crux",0.012,82.4,"ok",2,4698,"candidates=22 mas_s=0.004 mas_top=C0015:0.000000 identified_s=0.001 identified_top=C0015:0.091449 crux_digest=1292180da4441ab46396895eaa4b5320",81.17578125
+"symbolic","sparse",23,0,94143178827,"counts",0.007,80.7,"ok",2,9,"sym_memo=9 class_digest=998d8be1d50631fa324d9f2a09368306 n_dagitty=1",79.3984375
+"symbolic","sparse",23,0,94143178827,"compat",0.001,81.4,"ok",2,NA,"mas_dyads=8.8629381195583581e+21 ident_dyads=2.7354747282355074e+21 sim_rate=0.498472007781",79.3984375
+"symbolic","sparse",23,0,94143178827,"crux",0.012,82.4,"ok",2,585,"candidates=23 mas_s=0.002 mas_top=C0016:0.000000 identified_s=0.002 identified_top=C0018:0.296296 crux_digest=97b10bee2a4f65811ff9bed8778d9cc8",79.3984375
+"symbolic","sparse",24,0,282429536481,"counts",0.01,81,"ok",1,5433,"sym_memo=5433 class_digest=ce2683de1f34e9ea977f66e1af59d92e n_dagitty=88",81.6796875
+"symbolic","sparse",24,0,282429536481,"compat",0.002,82,"ok",1,NA,"mas_dyads=7.9766443076590087e+22 ident_dyads=7.9766443076590087e+22 sim_rate=0.490516863765",81.6796875
+"symbolic","sparse",24,0,282429536481,"crux",0.077,83,"ok",1,298364,"candidates=24 mas_s=0.068 mas_top=C0016:0.000000 identified_s=0.001 identified_top=C0016:0.000000 crux_digest=d604acdf9ee2d0cd5103546f8f9b5172",81.6796875
+"symbolic","sparse",25,0,847288609443,"counts",0.007,80.7,"ok",2,171,"sym_memo=171 class_digest=f19c0daf75016f5486c8bba54723a9b2 n_dagitty=5",81.01171875
+"symbolic","sparse",25,0,847288609443,"compat",0.001,81.4,"ok",2,NA,"mas_dyads=7.1789798769100526e+23 ident_dyads=2.2157345299084182e+23 sim_rate=0.494778633919",81.01171875
+"symbolic","sparse",25,0,847288609443,"crux",0.013,82.4,"ok",2,11151,"candidates=25 mas_s=0.004 mas_top=C0017:0.000000 identified_s=0.001 identified_top=C0017:0.296296 crux_digest=16a7861943ed36175e35c8351d02b865",81.01171875
+"symbolic","sparse",26,0,2541865828329,"counts",0.009,80.8,"ok",5,1413,"sym_memo=1413 class_digest=53b723f0149daf41fef1989f8c22152e n_dagitty=68",80.7734375
+"symbolic","sparse",26,0,2541865828329,"compat",0.001,81.5,"ok",5,NA,"mas_dyads=3.2083835993123225e+24 ident_dyads=6.4610818892241314e+24 sim_rate=0.48748525622",80.7734375
+"symbolic","sparse",26,0,2541865828329,"crux",0.032,82.5,"ok",5,90810,"candidates=26 mas_s=0.022 mas_top=C0035:0.230452 identified_s=0.001 identified_top=C0017:0.000000 crux_digest=27f245444b87ec9e350759fd24dfcd78",80.7734375
+"symbolic","sparse",27,0,7625597484987,"counts",0.089,96.8,"ok",25,139377,"sym_memo=139377 class_digest=aae56e1db657632e1d614599a32fdb9c n_dagitty=654",97.17578125
+"symbolic","sparse",27,0,7625597484987,"compat",0.001,97.8,"ok",25,NA,"mas_dyads=1.4952567156293549e+25 ident_dyads=5.8149737003032436e+25 sim_rate=0.491591354051",97.17578125
+"symbolic","sparse",27,0,7625597484987,"crux",2.107,98,"ok",25,8068521,"candidates=27 mas_s=2.100 mas_top=C0030:0.311763 identified_s=0.001 identified_top=C0018:0.000000 crux_digest=df3dd50c1dc608eab825fe95590632d1",97.17578125
+"symbolic","sparse",28,0,22876792454961,"counts",0.007,80.7,"ok",3,21,"sym_memo=21 class_digest=f3420368f5b65f0a2c5b21e149c803d5 n_dagitty=6",80.6796875
+"symbolic","sparse",28,0,22876792454961,"compat",0.001,81.4,"ok",3,NA,"mas_dyads=2.5987907154443368e+26 ident_dyads=5.2334763302733768e+26 sim_rate=0.48485955447",80.6796875
+"symbolic","sparse",28,0,22876792454961,"crux",0.011,82.4,"ok",3,1644,"candidates=28 mas_s=0.002 mas_top=C0020:0.230452 identified_s=0.001 identified_top=C0018:0.000000 crux_digest=04b87813ed85d050dca9fbc8aec1de24",80.6796875
+"symbolic","sparse",29,0,68630377364883,"counts",0.008,80.6,"ok",1,45,"sym_memo=45 class_digest=6d3b98dcbaf5284d084407f5697c74c7 n_dagitty=8",78.94921875
+"symbolic","sparse",29,0,68630377364883,"compat",0.001,81.4,"ok",1,NA,"mas_dyads=4.7101286972461762e+27 ident_dyads=4.7101286972461762e+27 sim_rate=0.488812842942",78.94921875
+"symbolic","sparse",29,0,68630377364883,"crux",0.012,82.4,"ok",1,3579,"candidates=29 mas_s=0.003 mas_top=C0019:0.000000 identified_s=0.001 identified_top=C0019:0.000000 crux_digest=ba34dd28650371a366fb58d97cd1b409",78.94921875
+"symbolic","sparse",30,0,205891132094649,"counts",0.01,80.7,"ok",9,1539,"sym_memo=1539 class_digest=f65f2c91c22ee27ccff71250a644ea61 n_dagitty=80",81.6796875
+"symbolic","sparse",30,0,205891132094649,"compat",0.002,81.5,"ok",9,NA,"mas_dyads=6.7568558601556144e+27 ident_dyads=4.2391158275216001e+28 sim_rate=0.482563370652",81.6796875
+"symbolic","sparse",30,0,205891132094649,"crux",0.039,82.5,"ok",9,117288,"candidates=30 mas_s=0.029 mas_top=C0031:0.147132 identified_s=0.002 identified_top=C0019:0.000000 crux_digest=f1cfec74def68a54606045fe8810c8b4",81.6796875
+"symbolic","sparse",31,0,617673396283947,"counts",0.051,89.3,"ok",15,67725,"sym_memo=67725 class_digest=b08d3452d3f460a9a3eefcc45f04dcf5 n_dagitty=588",89.6796875
+"symbolic","sparse",31,0,617673396283947,"compat",0.001,90.4,"ok",15,NA,"mas_dyads=4.0041110951372985e+28 ident_dyads=3.8152042447694522e+29 sim_rate=0.486369221093",89.6796875
+"symbolic","sparse",31,0,617673396283947,"crux",1.143,90.5,"ok",15,4874193,"candidates=31 mas_s=1.136 mas_top=C0024:0.096879 identified_s=0.002 identified_top=C0020:0.000000 crux_digest=672fc4e53ea48da55539df33c05040c6",89.6796875
+"symbolic","sparse",32,0,1853020188851841,"counts",10.971,1399.8,"ok",187,10039599,"sym_memo=10039599 class_digest=1c76ef4cc71c472dedf7f3e60c998339 n_dagitty=6096",1397.6328125
+"symbolic","sparse",32,0,1853020188851841,"compat",0.003,1399.8,"ok",187,NA,"mas_dyads=3.5283453052015676e+29 ident_dyads=3.4336838202925108e+30 sim_rate=0.480538349068",1397.6328125
+"symbolic","sparse",32,0,1853020188851841,"crux",297.163,1401.6,"ok",187,646288494,"candidates=32 mas_s=297.149 mas_top=C0031:0.132414 identified_s=0.009 identified_top=C0020:0.000000 crux_digest=4129e9a1dda2c93d3acbeb9644a8920d",1397.6328125
+"symbolic","sparse",33,0,5559060566555523,"counts",2.617,381,"ok",1,2274091,"sym_memo=2274091 class_digest=63ee06a1ac7b2809562206466fa8fe3a n_dagitty=2539",381.43359375
+"symbolic","sparse",33,0,5559060566555523,"compat",0.001,382,"ok",1,NA,"mas_dyads=3.0903154382632607e+31 ident_dyads=3.0903154382632607e+31 sim_rate=0.484203397195",381.43359375
+"symbolic","sparse",33,0,5559060566555523,"crux",76.88,383.1,"ok",1,159754699,"candidates=33 mas_s=76.870 mas_top=C0021:0.000000 identified_s=0.001 identified_top=C0021:0.000000 crux_digest=fa83d78faf2b78e507db9b70b898014c",381.43359375
+"symbolic","sparse",34,0,16677181699666568,"counts",0.007,80.6,"ok",2,9,"sym_memo=9 class_digest=45209d2a379aba0ad1bac9bfe4c23b50 n_dagitty=1",81.84375
+"symbolic","sparse",34,0,16677181699666568,"compat",0.002,81.4,"ok",2,NA,"mas_dyads=2.7812838944369348e+32 ident_dyads=8.5842095507312801e+31 sim_rate=0.478739142793",81.84375
+"symbolic","sparse",34,0,16677181699666568,"crux",0.01,82.3,"ok",2,882,"candidates=34 mas_s=0.002 mas_top=C0021:0.000000 identified_s=0.001 identified_top=C0021:0.296296 crux_digest=0e7deb84667a65182abdd20ddf5d6564",81.84375
+"symbolic","sparse",35,0,50031545098999704,"counts",0.007,80.9,"ok",2,27,"sym_memo=27 class_digest=8a21e030241f8a6dca941111c4c6d032 n_dagitty=2",81.5703125
+"symbolic","sparse",35,0,50031545098999704,"compat",0.001,81.6,"ok",2,NA,"mas_dyads=2.5031555049932416e+33 ident_dyads=7.7257885956581523e+32 sim_rate=0.482270556761",81.5703125
+"symbolic","sparse",35,0,50031545098999704,"crux",0.011,82.5,"ok",2,2673,"candidates=35 mas_s=0.002 mas_top=C0022:0.000000 identified_s=0.001 identified_top=C0022:0.296296 crux_digest=b652cdabe27ac680134391d9d6c76d45",81.5703125
+"symbolic","sparse",36,0,150094635296999136,"counts",0.008,80.9,"ok",1,133,"sym_memo=133 class_digest=e878266037e9fc8cb2280db525da1d3f n_dagitty=15",81.6796875
+"symbolic","sparse",36,0,150094635296999136,"compat",0.002,81.6,"ok",1,NA,"mas_dyads=2.2528399544939172e+34 ident_dyads=2.2528399544939172e+34 sim_rate=0.477129980679",81.6796875
+"symbolic","sparse",36,0,150094635296999136,"crux",0.014,82.6,"ok",1,13100,"candidates=36 mas_s=0.005 mas_top=C0022:0.000000 identified_s=0.001 identified_top=C0022:0.000000 crux_digest=2e914b34c72c2a35a243aa36e3eacc72",81.6796875
+"symbolic","sparse",37,0,450283905890997376,"counts",0.008,80.8,"ok",1,3,"sym_memo=3 class_digest=dde3c34510d7772302b8077674edb591 n_dagitty=2",81.1796875
+"symbolic","sparse",37,0,450283905890997376,"compat",0.001,81.5,"ok",1,NA,"mas_dyads=2.0275559590445257e+35 ident_dyads=2.0275559590445257e+35 sim_rate=0.480535031075",81.1796875
+"symbolic","sparse",37,0,450283905890997376,"crux",0.012,82.5,"ok",1,327,"candidates=37 mas_s=0.002 mas_top=C0023:0.000000 identified_s=0.001 identified_top=C0023:0.000000 crux_digest=10d3c27b76b57028b57c86cc73e9d9d9",81.1796875
+"symbolic","sparse",38,0,1350851717672992000,"counts",0.008,80.8,"ok",1,127,"sym_memo=127 class_digest=a3401b52696dc3e074883e710945851e n_dagitty=13",80.80859375
+"symbolic","sparse",38,0,1350851717672992000,"compat",0.001,81.6,"ok",1,NA,"mas_dyads=1.8248003631400732e+36 ident_dyads=1.8248003631400732e+36 sim_rate=0.475682266855",80.80859375
+"symbolic","sparse",38,0,1350851717672992000,"crux",0.015,82.5,"ok",1,13252,"candidates=38 mas_s=0.006 mas_top=C0023:0.000000 identified_s=0.001 identified_top=C0023:0.000000 crux_digest=1e93ac1058522bd1c6285543fb108be4",80.80859375
+"symbolic","sparse",39,0,4052555153018976256,"counts",0.103,99.7,"ok",10,146853,"sym_memo=146853 class_digest=2b0b83fa3a6f056dd97e5d995e354b87 n_dagitty=180",100.1796875
+"symbolic","sparse",39,0,4052555153018976256,"compat",0.001,100.7,"ok",10,NA,"mas_dyads=1.2382832154812122e+37 ident_dyads=5.068889897611314e+36 sim_rate=0.478968077719",100.1796875
+"symbolic","sparse",39,0,4052555153018976256,"crux",4.578,101.8,"ok",10,13766193,"candidates=39 mas_s=4.570 mas_top=C0028:0.118681 identified_s=0.001 identified_top=C0024:0.296296 crux_digest=8b5f72860e65747f2fa34a6c0dccde0f",100.1796875
+"symbolic","sparse",40,0,12157665459056928768,"counts",0.007,80.8,"ok",1,9,"sym_memo=9 class_digest=8960bd9c2138e7d4c4d84fb8d103933b n_dagitty=4",81.6796875
+"symbolic","sparse",40,0,12157665459056928768,"compat",0.001,81.6,"ok",1,NA,"mas_dyads=1.4780882941434593e+38 ident_dyads=1.4780882941434593e+38 sim_rate=0.47437286778",81.6796875
+"symbolic","sparse",40,0,12157665459056928768,"crux",0.012,82.5,"ok",1,1044,"candidates=40 mas_s=0.003 mas_top=C0024:0.000000 identified_s=0.001 identified_top=C0024:0.000000 crux_digest=e91f06d437b88242b9bb511c74c57afd",81.6796875
+"symbolic","sparse",14,1,4782969,"counts",0.008,80.6,"ok",2,27,"sym_memo=27 class_digest=3d0974a88e579b2449d74f267aea6d54 n_dagitty=2",81.26171875
+"symbolic","sparse",14,1,4782969,"compat",0.001,81.3,"ok",2,NA,"mas_dyads=22876787671992 ident_dyads=7060735754820 sim_rate=0.517127721771",81.26171875
+"symbolic","sparse",14,1,4782969,"crux",0.013,82.3,"ok",2,972,"candidates=14 mas_s=0.003 mas_top=C0011:0.000000 identified_s=0.001 identified_top=C0012:0.296296 crux_digest=fb960fd313e76c82f524f64dc68fb26e",81.26171875
+"symbolic","sparse",15,1,14348907,"counts",0.008,80.7,"ok",1,15,"sym_memo=15 class_digest=cd0652bb65471ecce02ec5061195492b n_dagitty=4",80.1796875
+"symbolic","sparse",15,1,14348907,"compat",0.001,81.4,"ok",1,NA,"mas_dyads=205891117745742 ident_dyads=205891117745742 sim_rate=0.521835740481",80.1796875
+"symbolic","sparse",15,1,14348907,"crux",0.011,82.4,"ok",1,593,"candidates=15 mas_s=0.003 mas_top=C0012:0.000000 identified_s=0.001 identified_top=C0012:0.000000 crux_digest=d53950f9a772066713acad65a5e79c0a",80.1796875
+"symbolic","sparse",16,1,43046721,"counts",0.012,80.7,"ok",5,189,"sym_memo=189 class_digest=6adf7d2673432fc85758533eb3eb02b8 n_dagitty=24",81.67578125
+"symbolic","sparse",16,1,43046721,"compat",0.002,81.4,"ok",5,NA,"mas_dyads=295358511782268 ident_dyads=1853020145805120 sim_rate=0.509425253596",81.67578125
+"symbolic","sparse",16,1,43046721,"crux",0.013,82.4,"ok",5,7236,"candidates=16 mas_s=0.004 mas_top=C0025:0.147132 identified_s=0.001 identified_top=C0012:0.000000 crux_digest=b3ebc35b133e2e0d61ac8c5d71c16b25",81.67578125
+"symbolic","sparse",17,1,129140163,"counts",18.674,2125.7,"ok",1,17380083,"sym_memo=17380083 class_digest=020deaa946c6038569dc6846d72c99bc n_dagitty=5646",2122.75
+"symbolic","sparse",17,1,129140163,"compat",0.002,2126.7,"ok",1,NA,"mas_dyads=16677181570526406 ident_dyads=16677181570526406 sim_rate=0.514169750865",2122.75
+"symbolic","sparse",17,1,129140163,"crux",183.875,2127.7,"ok",1,306734247,"candidates=17 mas_s=183.867 mas_top=C0013:0.000000 identified_s=0.001 identified_top=C0013:0.000000 crux_digest=bd5902bc86c5caeccc1459168191e706",2122.75
+"symbolic","sparse",18,1,387420489,"counts",0.008,80.7,"ok",1,357,"sym_memo=357 class_digest=f1b7c939eb4b5a91758ebeba42e1b743 n_dagitty=24",81.1796875
+"symbolic","sparse",18,1,387420489,"compat",0.001,81.4,"ok",1,NA,"mas_dyads=1.5009463490957862e+17 ident_dyads=1.5009463490957862e+17 sim_rate=0.503271751781",81.1796875
+"symbolic","sparse",18,1,387420489,"crux",0.014,82.4,"ok",1,15166,"candidates=18 mas_s=0.006 mas_top=C0013:0.000000 identified_s=0.001 identified_top=C0013:0.000000 crux_digest=d3216be3c32aabcdad1d3c670642129b",81.1796875
+"symbolic","sparse",19,1,1162261467,"counts",0.114,104.3,"ok",1,197505,"sym_memo=197505 class_digest=86e7929cf9c4aef719f42d226da55549 n_dagitty=1080",102.28515625
+"symbolic","sparse",19,1,1162261467,"compat",0.001,105.3,"ok",1,NA,"mas_dyads=1.3508517165107305e+18 ident_dyads=1.3508517165107305e+18 sim_rate=0.507949853246",102.28515625
+"symbolic","sparse",19,1,1162261467,"crux",1.836,106.3,"ok",1,6637221,"candidates=19 mas_s=1.825 mas_top=C0014:0.000000 identified_s=0.001 identified_top=C0014:0.000000 crux_digest=05237f7a65d01cb7f39884a101798cda",102.28515625
+"symbolic","sparse",20,1,3486784401,"counts",0.008,80.7,"ok",1,7,"sym_memo=7 class_digest=3251fb637e9631e8a4e710b07d3f071b n_dagitty=3",80.6796875
+"symbolic","sparse",20,1,3486784401,"compat",0.002,81.4,"ok",1,NA,"mas_dyads=1.2157665455570145e+19 ident_dyads=1.2157665455570145e+19 sim_rate=0.498242909802",80.6796875
+"symbolic","sparse",20,1,3486784401,"crux",0.01,82.4,"ok",1,394,"candidates=20 mas_s=0.002 mas_top=C0014:0.000000 identified_s=0.001 identified_top=C0014:0.000000 crux_digest=1f8409056c441d1c7f2b1acf4c432d8a",80.6796875
+"symbolic","sparse",21,1,10460353203,"counts",0.008,80.7,"ok",3,21,"sym_memo=21 class_digest=1fb1b930460c9c2eba9fc238d8db24fd n_dagitty=6",80.078125
+"symbolic","sparse",21,1,10460353203,"compat",0.001,81.4,"ok",3,NA,"mas_dyads=5.433425796976527e+19 ident_dyads=1.09418989121052e+20 sim_rate=0.502802343364",80.078125
+"symbolic","sparse",21,1,10460353203,"crux",0.011,82.4,"ok",3,1203,"candidates=21 mas_s=0.002 mas_top=C0018:0.230452 identified_s=0.001 identified_top=C0015:0.000000 crux_digest=78f2204efcf6ef1a5dd50786dd077dd1",80.078125
+"symbolic","sparse",22,1,31381059609,"counts",0.008,80.7,"ok",1,3,"sym_memo=3 class_digest=7de0bc632332aa7a6445fdf07145c22d n_dagitty=2",81.09765625
+"symbolic","sparse",22,1,31381059609,"compat",0.001,81.4,"ok",1,NA,"mas_dyads=9.8477090215223021e+20 ident_dyads=9.8477090215223021e+20 sim_rate=0.49405634201",81.09765625
+"symbolic","sparse",22,1,31381059609,"crux",0.011,82.3,"ok",1,192,"candidates=22 mas_s=0.002 mas_top=C0015:0.000000 identified_s=0.001 identified_top=C0015:0.000000 crux_digest=002c0ca02c0a0339742e0cb5f8fa0157",81.09765625
+"symbolic","sparse",23,1,94143178827,"counts",0.008,80.7,"ok",3,189,"sym_memo=189 class_digest=ae4cffade9f33c3718ae6c457e213e50 n_dagitty=24",81.33203125
+"symbolic","sparse",23,1,94143178827,"compat",0.001,81.4,"ok",3,NA,"mas_dyads=4.4010748961088728e+21 ident_dyads=8.8629381195583581e+21 sim_rate=0.498472007781",81.33203125
+"symbolic","sparse",23,1,94143178827,"crux",0.014,82.4,"ok",3,11205,"candidates=23 mas_s=0.004 mas_top=C0024:0.230452 identified_s=0.001 identified_top=C0016:0.000000 crux_digest=9bc4fa9246ef710d9d016efbf03a1719",81.33203125
+"symbolic","sparse",24,1,282429536481,"counts",0.009,80.7,"ok",2,3429,"sym_memo=3429 class_digest=23d41dccbadcc0e22e62129cf73716a4 n_dagitty=26",81.1796875
+"symbolic","sparse",24,1,282429536481,"compat",0.001,81.7,"ok",2,NA,"mas_dyads=7.9766443076590087e+22 ident_dyads=2.4619272554433374e+22 sim_rate=0.490516863765",81.1796875
+"symbolic","sparse",24,1,282429536481,"crux",0.052,82.7,"ok",2,193212,"candidates=24 mas_s=0.042 mas_top=C0016:0.000000 identified_s=0.001 identified_top=C0017:0.296296 crux_digest=c3334fe1ad4da5e79281ec0f9d7eac2b",81.1796875
+"symbolic","sparse",25,1,847288609443,"counts",0.036,86.9,"ok",11,56601,"sym_memo=56601 class_digest=1d0d937aa3be38f7db9694236c2ec82a n_dagitty=380",87.6796875
+"symbolic","sparse",25,1,847288609443,"compat",0.001,88,"ok",11,NA,"mas_dyads=5.412835815673934e+23 ident_dyads=7.1789798769100526e+23 sim_rate=0.494778633919",87.6796875
+"symbolic","sparse",25,1,847288609443,"crux",0.763,88.7,"ok",11,3019635,"candidates=25 mas_s=0.756 mas_top=C0027:0.118681 identified_s=0.001 identified_top=C0017:0.000000 crux_digest=c96e8fa4a6a35894a099317e8ded4f32",87.6796875
+"symbolic","sparse",26,1,NA,"counts",NA,32829.203125,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","sparse",26,1,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","sparse",26,1,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","sparse",27,1,7625597484987,"counts",0.418,136.3,"ok",44,469353,"sym_memo=469353 class_digest=0ec67680b9ff42bdb307d0f45559979d n_dagitty=1114",135.375
+"symbolic","sparse",27,1,7625597484987,"compat",0.001,136.9,"ok",44,NA,"mas_dyads=1.0615383758787946e+25 ident_dyads=5.8149737003032436e+25 sim_rate=0.491591354051",135.375
+"symbolic","sparse",27,1,7625597484987,"crux",8.821,137.1,"ok",44,25881969,"candidates=27 mas_s=8.812 mas_top=C0039:0.239653 identified_s=0.003 identified_top=C0018:0.000000 crux_digest=48647865278baebdda5df730d9d09719",135.375
+"symbolic","sparse",28,1,22876792454961,"counts",98.663,8988.5,"ok",2,76140351,"sym_memo=76140351 class_digest=a7d4544d67c242a63347440f3a9e8f5b n_dagitty=5286",NA
+"symbolic","sparse",28,1,22876792454961,"compat",0.001,8989.5,"ok",2,NA,"mas_dyads=5.2334763302733768e+26 ident_dyads=1.6152704723065413e+26 sim_rate=0.48485955447",NA
+"symbolic","sparse",28,1,NA,"crux",600,NA,"timeout",NA,NA,"limit 600 s",NA
+"symbolic","sparse",29,1,68630377364883,"counts",150.046,16818.2,"ok",379,141916329,"sym_memo=141916329 class_digest=7e9a6501c090b5f69cdcb2cd53e057c2 n_dagitty=26164",NA
+"symbolic","sparse",29,1,68630377364883,"compat",0.004,16819.2,"ok",379,NA,"mas_dyads=2.2628321830809096e+27 ident_dyads=4.7101286972461762e+27 sim_rate=0.488812842942",NA
+"symbolic","sparse",29,1,NA,"crux",600,NA,"timeout",NA,NA,"limit 600 s",NA
+"symbolic","sparse",14,2,4782969,"counts",0.008,80.7,"ok",2,27,"sym_memo=27 class_digest=3d0974a88e579b2449d74f267aea6d54 n_dagitty=2",78.6796875
+"symbolic","sparse",14,2,4782969,"compat",0.002,81.4,"ok",2,NA,"mas_dyads=22876787671992 ident_dyads=7060735754820 sim_rate=0.517127721771",78.6796875
+"symbolic","sparse",14,2,4782969,"crux",0.012,82.4,"ok",2,972,"candidates=14 mas_s=0.002 mas_top=C0011:0.000000 identified_s=0.001 identified_top=C0011:0.296296 crux_digest=b8a65af09029df828bb42b10e10fcd6b",78.6796875
+"symbolic","sparse",15,2,14348907,"counts",0.009,80.6,"ok",5,2187,"sym_memo=2187 class_digest=72798ba6959a7176e5da777203d001ff n_dagitty=56",80.296875
+"symbolic","sparse",15,2,14348907,"compat",0.001,81.5,"ok",5,NA,"mas_dyads=50391296099298 ident_dyads=205891117745742 sim_rate=0.521835740481",80.296875
+"symbolic","sparse",15,2,14348907,"crux",0.023,82.4,"ok",5,64773,"candidates=15 mas_s=0.014 mas_top=C0016:0.317210 identified_s=0.001 identified_top=C0012:0.000000 crux_digest=7260e9cfd21a138f88df74c1e0825b54",80.296875
+"symbolic","sparse",16,2,43046721,"counts",0.11,103.5,"ok",1,190665,"sym_memo=190665 class_digest=fba3a841b88a2cb7f5c40e922a36ebe2 n_dagitty=920",104.3671875
+"symbolic","sparse",16,2,43046721,"compat",0.002,104.5,"ok",1,NA,"mas_dyads=1853020145805120 ident_dyads=1853020145805120 sim_rate=0.509425253596",104.3671875
+"symbolic","sparse",16,2,43046721,"crux",1.307,105.6,"ok",1,4705296,"candidates=16 mas_s=1.294 mas_top=C0012:0.000000 identified_s=0.001 identified_top=C0012:0.000000 crux_digest=83d93ea491cee21b5d5f3d409f1da496",104.3671875
+"symbolic","sparse",17,2,129140163,"counts",0.008,80.7,"ok",2,81,"sym_memo=81 class_digest=7b2b0add8a2a645dbb383d34ed699ebc n_dagitty=1",81.18359375
+"symbolic","sparse",17,2,129140163,"compat",0.002,81.4,"ok",2,NA,"mas_dyads=16677181570526406 ident_dyads=1588666102847550 sim_rate=0.514169750865",81.18359375
+"symbolic","sparse",17,2,129140163,"crux",0.01,82.4,"ok",2,3483,"candidates=17 mas_s=0.003 mas_top=C0013:0.000000 identified_s=0.001 identified_top=C0013:0.091449 crux_digest=00224ed7be187af5cbe117d69828cd3f",81.18359375
+"symbolic","sparse",18,2,387420489,"counts",0.027,85.9,"ok",1,46683,"sym_memo=46683 class_digest=f1b7c939eb4b5a91758ebeba42e1b743 n_dagitty=360",86.515625
+"symbolic","sparse",18,2,387420489,"compat",0.002,86.9,"ok",1,NA,"mas_dyads=1.5009463490957862e+17 ident_dyads=1.5009463490957862e+17 sim_rate=0.503271751781",86.515625
+"symbolic","sparse",18,2,387420489,"crux",0.301,87.9,"ok",1,1533780,"candidates=18 mas_s=0.291 mas_top=C0013:0.000000 identified_s=0.002 identified_top=C0013:0.000000 crux_digest=d3216be3c32aabcdad1d3c670642129b",86.515625
+"symbolic","sparse",19,2,1162261467,"counts",0.008,80.6,"ok",1,63,"sym_memo=63 class_digest=86e7929cf9c4aef719f42d226da55549 n_dagitty=12",79.58984375
+"symbolic","sparse",19,2,1162261467,"compat",0.002,81.3,"ok",1,NA,"mas_dyads=1.3508517165107305e+18 ident_dyads=1.3508517165107305e+18 sim_rate=0.507949853246",79.58984375
+"symbolic","sparse",19,2,1162261467,"crux",0.011,82.3,"ok",1,3105,"candidates=19 mas_s=0.002 mas_top=C0014:0.000000 identified_s=0.001 identified_top=C0014:0.000000 crux_digest=05237f7a65d01cb7f39884a101798cda",79.58984375
+"symbolic","sparse",20,2,3486784401,"counts",0.008,80.7,"ok",4,423,"sym_memo=423 class_digest=2212958023e5ab3fdef7db5b804afbfc n_dagitty=32",80.71875
+"symbolic","sparse",20,2,3486784401,"compat",0.001,81.4,"ok",4,NA,"mas_dyads=2.7610000793230003e+18 ident_dyads=1.2157665455570145e+19 sim_rate=0.498242909802",80.71875
+"symbolic","sparse",20,2,3486784401,"crux",0.016,82.4,"ok",4,20550,"candidates=20 mas_s=0.008 mas_top=C0029:0.321902 identified_s=0.002 identified_top=C0014:0.000000 crux_digest=8b88c164109ecc8e93e247d689d6a038",80.71875
+"symbolic","sparse",21,2,10460353203,"counts",0.008,80.7,"ok",3,513,"sym_memo=513 class_digest=42d464f4f56299148a03e4f460b23067 n_dagitty=40",81.1796875
+"symbolic","sparse",21,2,10460353203,"compat",0.002,81.4,"ok",3,NA,"mas_dyads=3.5122144652524225e+19 ident_dyads=1.09418989121052e+20 sim_rate=0.502802343364",81.1796875
+"symbolic","sparse",21,2,10460353203,"crux",0.016,82.4,"ok",3,26271,"candidates=21 mas_s=0.008 mas_top=C0023:0.296296 identified_s=0.001 identified_top=C0015:0.000000 crux_digest=3a55baa32334ceffdf4220b649421fd0",81.1796875
+"symbolic","sparse",22,2,31381059609,"counts",0.007,80.5,"ok",1,1,"sym_memo=1 class_digest=7de0bc632332aa7a6445fdf07145c22d n_dagitty=1",81.17578125
+"symbolic","sparse",22,2,31381059609,"compat",0.001,81.2,"ok",1,NA,"mas_dyads=9.8477090215223021e+20 ident_dyads=9.8477090215223021e+20 sim_rate=0.49405634201",81.17578125
+"symbolic","sparse",22,2,31381059609,"crux",0.01,82.2,"ok",1,66,"candidates=22 mas_s=0.002 mas_top=C0015:0.000000 identified_s=0.001 identified_top=C0015:0.000000 crux_digest=002c0ca02c0a0339742e0cb5f8fa0157",81.17578125
+"symbolic","sparse",23,2,94143178827,"counts",0.008,80.6,"ok",2,243,"sym_memo=243 class_digest=998d8be1d50631fa324d9f2a09368306 n_dagitty=8",80.78515625
+"symbolic","sparse",23,2,94143178827,"compat",0.001,81.3,"ok",2,NA,"mas_dyads=8.8629381195583581e+21 ident_dyads=2.7354747282355074e+21 sim_rate=0.498472007781",80.78515625
+"symbolic","sparse",23,2,94143178827,"crux",0.013,82.2,"ok",2,14337,"candidates=23 mas_s=0.005 mas_top=C0016:0.000000 identified_s=0.001 identified_top=C0016:0.296296 crux_digest=968c08e9373d99d8980982de1ef8ac5f",80.78515625
+"symbolic","sparse",24,2,282429536481,"counts",0.11,105.3,"ok",1,208183,"sym_memo=208183 class_digest=ce2683de1f34e9ea977f66e1af59d92e n_dagitty=925",105.67578125
+"symbolic","sparse",24,2,282429536481,"compat",0.001,106.3,"ok",1,NA,"mas_dyads=7.9766443076590087e+22 ident_dyads=7.9766443076590087e+22 sim_rate=0.490516863765",105.67578125
+"symbolic","sparse",24,2,282429536481,"crux",2.923,107.3,"ok",1,10066290,"candidates=24 mas_s=2.913 mas_top=C0016:0.000000 identified_s=0.001 identified_top=C0016:0.000000 crux_digest=d604acdf9ee2d0cd5103546f8f9b5172",105.67578125
+"symbolic","sparse",25,2,847288609443,"counts",0.039,88.2,"ok",1,68727,"sym_memo=68727 class_digest=eaffe506e0d1ef6dcd802686cab95bc1 n_dagitty=450",89.1796875
+"symbolic","sparse",25,2,847288609443,"compat",0.001,89.2,"ok",1,NA,"mas_dyads=7.1789798769100526e+23 ident_dyads=7.1789798769100526e+23 sim_rate=0.494778633919",89.1796875
+"symbolic","sparse",25,2,847288609443,"crux",0.802,90.2,"ok",1,3665439,"candidates=25 mas_s=0.793 mas_top=C0017:0.000000 identified_s=0.001 identified_top=C0017:0.000000 crux_digest=a315d697813d966c3029fdac3fb17c1d",89.1796875
+"symbolic","sparse",26,2,2541865828329,"counts",0.008,80.5,"ok",2,9,"sym_memo=9 class_digest=fc5ea8dbf7ddcdf665c6feb993d3d075 n_dagitty=1",81.17578125
+"symbolic","sparse",26,2,2541865828329,"compat",0.001,81.3,"ok",2,NA,"mas_dyads=6.4610818892241314e+24 ident_dyads=1.9941610769204006e+24 sim_rate=0.48748525622",81.17578125
+"symbolic","sparse",26,2,2541865828329,"crux",0.01,82.2,"ok",2,666,"candidates=26 mas_s=0.002 mas_top=C0017:0.000000 identified_s=0.001 identified_top=C0018:0.296296 crux_digest=7740060bb9461075b4b26a7f95d34361",81.17578125
+"symbolic","sparse",27,2,7625597484987,"counts",0.008,80.6,"ok",1,7,"sym_memo=7 class_digest=a0d21a73ffdefc47ada05cc92af73762 n_dagitty=3",80.171875
+"symbolic","sparse",27,2,7625597484987,"compat",0.001,81.3,"ok",1,NA,"mas_dyads=5.8149737003032436e+25 ident_dyads=5.8149737003032436e+25 sim_rate=0.491591354051",80.171875
+"symbolic","sparse",27,2,7625597484987,"crux",0.011,82.2,"ok",1,541,"candidates=27 mas_s=0.002 mas_top=C0018:0.000000 identified_s=0.001 identified_top=C0018:0.000000 crux_digest=28029b4cfd8e92a9495f18ead0accfa8",80.171875
+"symbolic","sparse",28,2,22876792454961,"counts",0.007,80.6,"ok",1,7,"sym_memo=7 class_digest=97f31e16d1c42934377c37434936da1f n_dagitty=3",80.23828125
+"symbolic","sparse",28,2,22876792454961,"compat",0.001,81.3,"ok",1,NA,"mas_dyads=5.2334763302733768e+26 ident_dyads=5.2334763302733768e+26 sim_rate=0.48485955447",80.23828125
+"symbolic","sparse",28,2,22876792454961,"crux",0.011,82.3,"ok",1,562,"candidates=28 mas_s=0.002 mas_top=C0018:0.000000 identified_s=0.001 identified_top=C0018:0.000000 crux_digest=e6a7fd3c224c7ac7d769d3e0bade6bf9",80.23828125
+"symbolic","sparse",29,2,68630377364883,"counts",0.021,83.1,"ok",1,24003,"sym_memo=24003 class_digest=6d3b98dcbaf5284d084407f5697c74c7 n_dagitty=312",83.21875
+"symbolic","sparse",29,2,68630377364883,"compat",0.001,84.1,"ok",1,NA,"mas_dyads=4.7101286972461762e+27 ident_dyads=4.7101286972461762e+27 sim_rate=0.488812842942",83.21875
+"symbolic","sparse",29,2,68630377364883,"crux",0.391,85.1,"ok",1,1628415,"candidates=29 mas_s=0.380 mas_top=C0019:0.000000 identified_s=0.001 identified_top=C0019:0.000000 crux_digest=ba34dd28650371a366fb58d97cd1b409",83.21875
+"symbolic","sparse",30,2,205891132094649,"counts",0.008,80.7,"ok",1,2709,"sym_memo=2709 class_digest=321a05f3768d676afde2a2ebfdc277b6 n_dagitty=84",81.17578125
+"symbolic","sparse",30,2,205891132094649,"compat",0.001,81.6,"ok",1,NA,"mas_dyads=4.2391158275216001e+28 ident_dyads=4.2391158275216001e+28 sim_rate=0.482563370652",81.17578125
+"symbolic","sparse",30,2,205891132094649,"crux",0.06,82.6,"ok",1,202374,"candidates=30 mas_s=0.052 mas_top=C0019:0.000000 identified_s=0.001 identified_top=C0019:0.000000 crux_digest=6668ded3ea8cbecab0099e6ec9ebf8c1",81.17578125
+"symbolic","sparse",31,2,617673396283947,"counts",0.008,80.7,"ok",3,441,"sym_memo=441 class_digest=1141c1302631eb2ee9e0048d8dd970fe n_dagitty=36",81.1796875
+"symbolic","sparse",31,2,617673396283947,"compat",0.001,81.4,"ok",3,NA,"mas_dyads=1.2246334612840196e+29 ident_dyads=3.8152042447694522e+29 sim_rate=0.486369221093",81.1796875
+"symbolic","sparse",31,2,617673396283947,"crux",0.02,82.4,"ok",3,35973,"candidates=31 mas_s=0.010 mas_top=C0046:0.296296 identified_s=0.001 identified_top=C0020:0.000000 crux_digest=6246adb7b13e3b563c131f4b9f881794",81.1796875
+"symbolic","sparse",32,2,1853020188851841,"counts",0.018,83.6,"ok",1,23085,"sym_memo=23085 class_digest=effb28254e0640c7425e08770aecbacb n_dagitty=320",84.1796875
+"symbolic","sparse",32,2,1853020188851841,"compat",0.001,84.6,"ok",1,NA,"mas_dyads=3.4336838202925108e+30 ident_dyads=3.4336838202925108e+30 sim_rate=0.480538349068",84.1796875
+"symbolic","sparse",32,2,1853020188851841,"crux",0.391,85.6,"ok",1,1774872,"candidates=32 mas_s=0.381 mas_top=C0020:0.000000 identified_s=0.001 identified_top=C0020:0.000000 crux_digest=3c5f141e9224724e2c269c6ec7b4f25e",84.1796875
+"symbolic","sparse",33,2,5559060566555523,"counts",0.008,80.7,"ok",1,1197,"sym_memo=1197 class_digest=63ee06a1ac7b2809562206466fa8fe3a n_dagitty=60",81.43359375
+"symbolic","sparse",33,2,5559060566555523,"compat",0.001,81.5,"ok",1,NA,"mas_dyads=3.0903154382632607e+31 ident_dyads=3.0903154382632607e+31 sim_rate=0.484203397195",81.43359375
+"symbolic","sparse",33,2,5559060566555523,"crux",0.033,82.6,"ok",1,102507,"candidates=33 mas_s=0.024 mas_top=C0021:0.000000 identified_s=0.001 identified_top=C0021:0.000000 crux_digest=fa83d78faf2b78e507db9b70b898014c",81.43359375
+"symbolic","sparse",34,2,16677181699666568,"counts",0.008,80.7,"ok",1,189,"sym_memo=189 class_digest=2a30c72fd61748cc22fb409b0460d7cb n_dagitty=24",80.87109375
+"symbolic","sparse",34,2,16677181699666568,"compat",0.001,81.4,"ok",1,NA,"mas_dyads=2.7812838944369348e+32 ident_dyads=2.7812838944369348e+32 sim_rate=0.478739142793",80.87109375
+"symbolic","sparse",34,2,16677181699666568,"crux",0.014,82.4,"ok",1,17442,"candidates=34 mas_s=0.006 mas_top=C0021:0.000000 identified_s=0.001 identified_top=C0021:0.000000 crux_digest=6f96e59e737f2317ebf50e0a03c7ca4c",80.87109375
+"symbolic","sparse",35,2,50031545098999704,"counts",0.031,85.8,"ok",1,41169,"sym_memo=41169 class_digest=46e99a11f313c7b9e7268621118f14b6 n_dagitty=214",86.4296875
+"symbolic","sparse",35,2,50031545098999704,"compat",0.002,86.8,"ok",1,NA,"mas_dyads=2.5031555049932416e+33 ident_dyads=2.5031555049932416e+33 sim_rate=0.482270556761",86.4296875
+"symbolic","sparse",35,2,50031545098999704,"crux",0.871,87.8,"ok",1,3431589,"candidates=35 mas_s=0.862 mas_top=C0022:0.000000 identified_s=0.002 identified_top=C0022:0.000000 crux_digest=7ff8e9a605cffe705c07ff64143e0fcc",86.4296875
+"symbolic","sparse",36,2,150094635296999136,"counts",0.011,81.3,"ok",6,6555,"sym_memo=6555 class_digest=e29a9674598a925ee6d05646511120ca n_dagitty=110",81.1796875
+"symbolic","sparse",36,2,150094635296999136,"compat",0.001,82.3,"ok",6,NA,"mas_dyads=1.1988455066666005e+34 ident_dyads=2.2528399544939172e+34 sim_rate=0.477129980679",81.1796875
+"symbolic","sparse",36,2,150094635296999136,"crux",0.148,83.3,"ok",6,593154,"candidates=36 mas_s=0.140 mas_top=C0022:0.215735 identified_s=0.001 identified_top=C0022:0.000000 crux_digest=d05ede9e74c08a6372bf7582c289a035",81.1796875
+"symbolic","sparse",37,2,450283905890997376,"counts",0.016,82.7,"ok",1,17157,"sym_memo=17157 class_digest=dde3c34510d7772302b8077674edb591 n_dagitty=210",84.1796875
+"symbolic","sparse",37,2,450283905890997376,"compat",0.002,83.7,"ok",1,NA,"mas_dyads=2.0275559590445257e+35 ident_dyads=2.0275559590445257e+35 sim_rate=0.480535031075",84.1796875
+"symbolic","sparse",37,2,450283905890997376,"crux",0.37,84.8,"ok",1,1576983,"candidates=37 mas_s=0.361 mas_top=C0023:0.000000 identified_s=0.001 identified_top=C0023:0.000000 crux_digest=10d3c27b76b57028b57c86cc73e9d9d9",84.1796875
+"symbolic","sparse",38,2,1350851717672992000,"counts",0.008,80.7,"ok",2,243,"sym_memo=243 class_digest=7af90b610a2f4b586999c3f9a8c272fe n_dagitty=2",80.77734375
+"symbolic","sparse",38,2,1350851717672992000,"compat",0.001,81.4,"ok",2,NA,"mas_dyads=1.8248003631400732e+36 ident_dyads=1.7383024340230845e+35 sim_rate=0.475682266855",80.77734375
+"symbolic","sparse",38,2,1350851717672992000,"crux",0.018,82.4,"ok",2,25272,"candidates=38 mas_s=0.010 mas_top=C0023:0.000000 identified_s=0.001 identified_top=C0023:0.091449 crux_digest=8cc35b4d7b4731e2cb90e692821ec1bd",80.77734375
+"symbolic","sparse",39,2,4052555153018976256,"counts",7.331,945.2,"ok",1,6284649,"sym_memo=6284649 class_digest=81e14243a92b79f9a32a1fa697b973af n_dagitty=5070",945.1796875
+"symbolic","sparse",39,2,4052555153018976256,"compat",0.001,945.2,"ok",1,NA,"mas_dyads=1.6423203268260657e+37 ident_dyads=1.6423203268260657e+37 sim_rate=0.478968077719",945.1796875
+"symbolic","sparse",39,2,4052555153018976256,"crux",248.662,945.2,"ok",1,542970885,"candidates=39 mas_s=248.653 mas_top=C0024:0.000000 identified_s=0.002 identified_top=C0024:0.000000 crux_digest=1073ea283924506c073ca5658df5f80c",945.1796875
+"symbolic","sparse",40,2,12157665459056928768,"counts",31.42,3032.2,"ok",24,22618449,"sym_memo=22618449 class_digest=380dbf902b96635476ea1cd8930700f5 n_dagitty=11196",NA
+"symbolic","sparse",40,2,12157665459056928768,"compat",0.001,3033.2,"ok",24,NA,"mas_dyads=5.2599711296131733e+37 ident_dyads=1.4780882941434593e+38 sim_rate=0.47437286778",NA
+"symbolic","sparse",40,2,NA,"crux",600,NA,"timeout",NA,NA,"limit 600 s",NA

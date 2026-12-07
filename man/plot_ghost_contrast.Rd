@@ -2,48 +2,38 @@
 % Please edit documentation in R/plot_ghost_contrast.R
 \name{plot_ghost_contrast}
 \alias{plot_ghost_contrast}
-\title{Plot ghost cluster contrast (internal vs prior compatibility)}
+\title{Plot the ghost-cluster contrast}
 \usage{
 plot_ghost_contrast(
-  result,
+  clusters,
   internal_threshold = NULL,
   prior_threshold = NULL,
-  label_clusters = TRUE,
-  ...
+  label_clusters = TRUE
 )
 }
 \arguments{
-\item{result}{A simulation result list from
-\code{run_simulation("ghost_discovery")}.  Uses
-\code{result$results$ghost_clusters}.}
+\item{clusters}{A `theory_clusters` object from `detect_ghost_clusters()`
+(uses `ghost_clusters`).}
 
-\item{internal_threshold}{Optional numeric threshold for internal
-compatibility.  When supplied, a horizontal dashed line is drawn.}
+\item{internal_threshold, prior_threshold}{Optional thresholds drawn as
+dashed lines.}
 
-\item{prior_threshold}{Optional numeric threshold for prior compatibility.
-When supplied, a vertical dashed line is drawn.}
-
-\item{label_clusters}{Logical.  When \code{TRUE} (default), annotate
-cluster points with their \code{cluster_id}.}
-
-\item{...}{Additional arguments passed to \code{\link[ggplot2]{ggplot}}.}
+\item{label_clusters}{Logical; label points with the cluster id.}
 }
 \value{
-A \code{ggplot} object.
+A `ggplot` object.
 }
 \description{
-Creates a bubble chart showing where each detected cluster falls in the
-internal-compatibility vs prior-compatibility plane.  Ghost clusters
-appear in the upper-left region (high internal, low prior) while
-mainstream clusters occupy the upper-right.
+Scatter of ghost clusters: prior compatibility (x) against internal
+compatibility (y), sized by the number of models.
 }
 \examples{
-\dontrun{
-start_theory_engine()
-ghost <- run_simulation("ghost_discovery", n_models = 150)
-plot_ghost_contrast(ghost)
-plot_ghost_contrast(ghost, internal_threshold = 0.6,
-  prior_threshold = 0.4)
-}
+cl <- structure(list(
+  cluster_assignments = data.frame(model_id = "M1", cluster_id = 1),
+  ghost_clusters = data.frame(cluster_id = c(1, 2), model_count = c(10, 25),
+    internal_compatibility = c(0.8, 0.7), prior_compatibility = c(0.2, 0.5),
+    label = "ghost")),
+  class = "theory_clusters")
+plot_ghost_contrast(cl, internal_threshold = 0.6, prior_threshold = 0.4)
 
 }

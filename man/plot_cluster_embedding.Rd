@@ -2,56 +2,41 @@
 % Please edit documentation in R/plot_cluster_embedding.R
 \name{plot_cluster_embedding}
 \alias{plot_cluster_embedding}
-\title{Plot a UMAP cluster embedding}
+\title{Plot the 2-D embedding of model clusters}
 \usage{
 plot_cluster_embedding(
-  cluster_result,
+  clusters,
   show_labels = FALSE,
   highlight_prior = FALSE,
-  prior_model_id = NULL,
-  ...
+  prior_model_id = NULL
 )
 }
 \arguments{
-\item{cluster_result}{A list returned by
-\code{\link{detect_ghost_clusters}}, containing \code{embedding_2d}
-(data frame with \code{model_id}, \code{x}, \code{y}) and
-\code{cluster_assignments} (data frame with \code{model_id},
-\code{cluster_id}). May also contain \code{ghost_clusters} with a
-\code{label} column.}
+\item{clusters}{A `theory_clusters` object from `detect_ghost_clusters()`.}
 
-\item{show_labels}{Logical. When \code{TRUE}, annotate cluster centroids
-with their cluster ID and label. Defaults to \code{FALSE}.}
+\item{show_labels}{Logical; label cluster centroids.}
 
-\item{highlight_prior}{Logical. When \code{TRUE}, mark the prior model
-with a diamond marker. Requires \code{prior_model_id} to be supplied
-or discoverable on \code{cluster_result}.}
+\item{highlight_prior}{Logical; mark the prior model.}
 
-\item{prior_model_id}{Optional model ID (e.g. \code{"M0001"}) to mark as
-the user prior. Falls back to \code{cluster_result$prior_model_id}
-when available.}
-
-\item{...}{Additional arguments passed to \code{\link[ggplot2]{ggplot}}.}
+\item{prior_model_id}{Id of the prior model; defaults to the one stored in
+`clusters`.}
 }
 \value{
-A \code{ggplot} object.
+A `ggplot` object.
 }
 \description{
-Creates a 2D scatter plot of model embeddings produced by
-\code{\link{detect_ghost_clusters}}, with points colored by cluster label
-(ghost, mainstream, fragmented, or noise). Optionally highlights a user
-prior model.
+Scatter of the embedding returned by `detect_ghost_clusters()`, coloured by
+cluster label (`ghost`, `mainstream`, `fragmented`, from `cluster_contrast`,
+which has every cluster when a prior model was given). Clusters without a
+label (no prior model) are `other`; models in no cluster are `noise`.
 }
 \examples{
-\dontrun{
-start_theory_engine()
-reg <- build_component_registry(c("X", "Y", "Z"), timing = c(1, 2, 3))
-states <- expand_model_states(reg, mode = "sampled", n_models = 100)
-dyads <- build_dyad_matrix(reg, states, mode = "basic")
-ghosts <- detect_ghost_clusters(dyads, prior_model = "M0001")
-plot_cluster_embedding(ghosts)
-plot_cluster_embedding(ghosts, show_labels = TRUE,
-  highlight_prior = TRUE, prior_model_id = "M0001")
-}
+cl <- structure(list(
+  cluster_assignments = data.frame(model_id = paste0("M", 1:6), cluster_id = c(1, 1, 1, 2, 2, NA)),
+  cluster_contrast = data.frame(cluster_id = c(1, 2), label = c("mainstream", "ghost")),
+  embedding_2d = data.frame(model_id = paste0("M", 1:6), x = c(0, 0.1, 0.2, 3, 3.1, 1.5),
+                            y = c(0, 0.2, 0.1, 3, 3.2, 1.5))),
+  class = "theory_clusters")
+plot_cluster_embedding(cl, show_labels = TRUE)
 
 }

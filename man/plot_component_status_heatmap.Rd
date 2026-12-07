@@ -2,72 +2,38 @@
 % Please edit documentation in R/plot_component_status_heatmap.R
 \name{plot_component_status_heatmap}
 \alias{plot_component_status_heatmap}
-\title{Plot a component-status heatmap (models x components)}
+\title{Heatmap of component status across models}
 \usage{
 plot_component_status_heatmap(
-  result = NULL,
-  states = NULL,
-  registry = NULL,
+  mv,
   component_type = c("edge", "all", "node"),
-  max_models = 100L,
-  max_components = 80L,
-  highlight_components = NULL,
-  order_models_by = c("input", "status", "cluster"),
-  order_components_by = c("type", "unknown_rate", "input"),
-  ...
+  max_models = 100,
+  max_components = 80
 )
 }
 \arguments{
-\item{result}{Optional simulation result list from
-\code{\link{run_simulation}}.  When supplied, \code{state_data} and
-\code{registry_data} are extracted from \code{result$artifacts}.}
+\item{mv}{A `theory_multiverse` with model matrices.}
 
-\item{states}{Optional data frame of model-state records.  Must contain
-columns \code{model_id}, \code{comp_id}, and \code{status}.  Used when
-\code{result} is not supplied.}
+\item{component_type}{`"edge"` (default), `"node"` or `"all"`.}
 
-\item{registry}{Optional data frame of component registry records.
-Used to determine component type for filtering.}
+\item{max_models}{Maximum number of models drawn.}
 
-\item{component_type}{Which components to show: \code{"edge"},
-\code{"node"}, or \code{"all"} (default: \code{"edge"}).}
-
-\item{max_models}{Maximum number of models to display (default 100).
-When exceeded, models are sampled deterministically.}
-
-\item{max_components}{Maximum number of components to display (default 80).
-Components with the highest unknown rate are preferred.}
-
-\item{highlight_components}{Optional character vector of component IDs
-to highlight with a border or marker.}
-
-\item{order_models_by}{How to order model columns. \code{"input"}
-(default) preserves the order in \code{model_ids}.  \code{"status"}
-groups by dominant status.  \code{"cluster"} uses cluster assignment
-if available.}
-
-\item{order_components_by}{How to order component rows. \code{"type"}
-(default) groups by type then orders by unknown rate descending.
-\code{"unknown_rate"} orders all components by unknown rate.
-\code{"input"} preserves registry order.}
-
-\item{...}{Additional arguments passed to \code{\link[ggplot2]{ggplot}}.}
+\item{max_components}{Maximum number of components drawn.}
 }
 \value{
-A \code{ggplot} object.
+A `ggplot` object.
 }
 \description{
-Displays the full model-by-component state matrix as a heatmap, making
-it easy to see which components are shared, unresolved (unknown), or
-structurally divergent across the model multiverse.
+Models (rows) by components (columns), filled by status: causal /
+non-causal / unknown for edges, present / absent for nodes, and `n/a` for
+edges that do not apply in a model (an endpoint is absent). Models above
+`max_models` are subsampled evenly (deterministic); components above
+`max_components` keep those whose status varies most across models.
 }
 \examples{
-\dontrun{
-start_theory_engine()
-consensus <- run_simulation("consensus_illusion", n_models = 100)
-plot_component_status_heatmap(consensus)
-
-plot_component_status_heatmap(consensus, component_type = "all")
-}
+reg <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
+                                exposure = "X", outcome = "Y")
+mv <- build_multiverse(reg)
+plot_component_status_heatmap(mv)
 
 }

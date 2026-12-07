@@ -1,0 +1,97 @@
+{
+ "name": "allow_bidir_cross_time",
+ "inputs": {
+  "nodes": [
+   "X",
+   "A",
+   "Y"
+  ],
+  "timing": [
+   1,
+   2,
+   3
+  ],
+  "exposure": "X",
+  "outcome": "Y",
+  "constraints": [
+   {
+    "source": "Y",
+    "target": "A",
+    "direction": "<->",
+    "rule": "allow"
+   }
+  ]
+ },
+ "expected": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "X",
+   "target": null,
+   "direction": null,
+   "description": "X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "A",
+   "target": null,
+   "direction": null,
+   "description": "A",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "Y",
+   "target": null,
+   "direction": null,
+   "description": "Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "edge",
+   "source": "X",
+   "target": "A",
+   "direction": "->",
+   "description": "X -> A",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "edge",
+   "source": "X",
+   "target": "Y",
+   "direction": "->",
+   "description": "X -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "edge",
+   "source": "A",
+   "target": "Y",
+   "direction": "->",
+   "description": "A -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0007",
+   "type": "edge",
+   "source": "A",
+   "target": "Y",
+   "direction": "<->",
+   "description": "A <-> Y",
+   "fixed_status": null,
+   "observed": true
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+"engine","family","k","rep","n_models","stage","seconds","peak_rss_mb","status","n_classes","terminals","detail","case_rss_mb"
+"symbolic","realistic",9,0,19683,"counts",0.012,81.7,"ok",7,12717,"sym_memo=12717 class_digest=3f6ebc81ca9d6021846019b5a1a47ade n_dagitty=228",82.671875
+"symbolic","realistic",9,0,19683,"compat",0.001,82.7,"ok",7,NA,"mas_dyads=70408674 ident_dyads=387400806 sim_rate=0.506551383541",82.671875
+"symbolic","realistic",9,0,19683,"crux",0.035,83.8,"ok",7,117855,"candidates=9 mas_s=0.026 mas_top=C0009:0.330519 identified_s=0.001 identified_top=C0007:0.000000 crux_digest=56aabef88084211d2d084f54c10da138",82.671875
+"symbolic","realistic",14,0,4782969,"counts",2.888,413,"ok",72,2889837,"sym_memo=2889837 class_digest=27cee3905ac2b755409b9e57a1f1488f n_dagitty=6460",409.7265625
+"symbolic","realistic",14,0,4782969,"compat",0.001,413.3,"ok",72,NA,"mas_dyads=697572826210 ident_dyads=22876787671992 sim_rate=0.452952361913",409.7265625
+"symbolic","realistic",14,0,4782969,"crux",23.895,413.4,"ok",72,40887342,"candidates=14 mas_s=23.887 mas_top=C0010:0.055186 identified_s=0.003 identified_top=C0008:0.000000 crux_digest=32f25daeaece095f96ead2f2f3ef1c2f",409.7265625
+"symbolic","realistic",20,0,NA,"counts",NA,32834.27734375,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",20,0,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",20,0,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,0,NA,"counts",NA,32845.015625,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",27,0,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,0,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",5,1,243,"counts",0.008,80.7,"ok",4,189,"sym_memo=189 class_digest=dfbec5f702051e0685bc1eb298f59b7d n_dagitty=20",81.80859375
+"symbolic","realistic",5,1,243,"compat",0.001,81.4,"ok",4,NA,"mas_dyads=13266 ident_dyads=58806 sim_rate=0.586801363865",81.80859375
+"symbolic","realistic",5,1,243,"crux",0.011,82.4,"ok",4,999,"candidates=5 mas_s=0.003 mas_top=C0007:0.322110 identified_s=0.001 identified_top=C0006:0.000000 crux_digest=749a5e27935b94dfe02cfc1a0f97cb51",81.80859375
+"symbolic","realistic",9,1,19683,"counts",0.013,81.9,"ok",17,13473,"sym_memo=13473 class_digest=e9894281e8b0ea5c8f06dfa146b437db n_dagitty=268",83.3046875
+"symbolic","realistic",9,1,19683,"compat",0.001,82.9,"ok",17,NA,"mas_dyads=15912268 ident_dyads=387400806 sim_rate=0.506551383541",83.3046875
+"symbolic","realistic",9,1,19683,"crux",0.038,83.9,"ok",17,124335,"candidates=9 mas_s=0.026 mas_top=C0008:0.059613 identified_s=0.001 identified_top=C0007:0.000000 crux_digest=73e2f8bf79b00e4ba8a5f29294ace5c0",83.3046875
+"symbolic","realistic",14,1,4782969,"counts",3.185,459.4,"ok",106,3109941,"sym_memo=3109941 class_digest=088327ac900575cb6bd689c802a11bdd n_dagitty=7572",459.00390625
+"symbolic","realistic",14,1,4782969,"compat",0.001,459.4,"ok",106,NA,"mas_dyads=158415059596 ident_dyads=22876787671992 sim_rate=0.452952361913",459.00390625
+"symbolic","realistic",14,1,4782969,"crux",22.757,459.5,"ok",106,43931214,"candidates=14 mas_s=22.746 mas_top=C0018:0.010184 identified_s=0.004 identified_top=C0008:0.000000 crux_digest=ed67c462054c6c76d58d60b2c1f0e756",459.00390625
+"symbolic","realistic",20,1,NA,"counts",NA,32851.671875,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",20,1,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",20,1,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,1,NA,"counts",NA,32795.94921875,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",27,1,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,1,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",14,2,4782969,"counts",2.201,407.1,"ok",20,2838969,"sym_memo=2838969 class_digest=182b4f622ce67a5347fefbbb10a806e0 n_dagitty=6004",405.70703125
+"symbolic","realistic",14,2,4782969,"compat",0.002,408.2,"ok",20,NA,"mas_dyads=3783696546834 ident_dyads=22876787671992 sim_rate=0.452952361913",405.70703125
+"symbolic","realistic",14,2,4782969,"crux",20.901,408.3,"ok",20,40203378,"candidates=14 mas_s=20.894 mas_top=C0011:0.332749 identified_s=0.001 identified_top=C0008:0.000000 crux_digest=97493cbf2057570b3e2a52efb2ae7f90",405.70703125
+"symbolic","realistic",20,2,NA,"counts",NA,32817.19140625,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",20,2,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",20,2,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,2,NA,"counts",NA,32798.8125,"oom",NA,NA,"limit 32 GB",NA
+"symbolic","realistic",27,2,NA,"compat",NA,NA,"skipped",NA,NA,"earlier stage failed",NA
+"symbolic","realistic",27,2,NA,"crux",NA,NA,"skipped",NA,NA,"earlier stage failed",NA

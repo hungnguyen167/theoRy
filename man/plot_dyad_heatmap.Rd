@@ -2,47 +2,39 @@
 % Please edit documentation in R/plot_dyad_heatmap.R
 \name{plot_dyad_heatmap}
 \alias{plot_dyad_heatmap}
-\title{Plot a dyad similarity heatmap}
+\title{Heatmap of pairwise model compatibility}
 \usage{
 plot_dyad_heatmap(
-  dyads,
-  score_field = "similarity_rate",
-  show_labels = TRUE,
-  ...
+  mv,
+  metric = c("similarity", "mas", "identified"),
+  max_models = 200,
+  profiles = NULL
 )
 }
 \arguments{
-\item{dyads}{A data frame returned by \code{\link{build_dyad_matrix}}.}
+\item{mv}{A `theory_multiverse` with model matrices.}
 
-\item{score_field}{Character. Column name to use for the heatmap color. Must
-be exactly one of \code{"similarity_rate"}, \code{"mas_compatible"}, or
-\code{"identified_compatible"}. Defaults to \code{"similarity_rate"}.}
+\item{metric}{`"similarity"`, `"mas"` or `"identified"`.}
 
-\item{show_labels}{Logical. Whether to show model ID labels on axes.
-Defaults to \code{TRUE}. Automatically set to \code{FALSE} when
-the multiverse has more than 100 models.}
+\item{max_models}{Maximum number of models drawn.}
 
-\item{...}{Additional arguments passed to \code{\link[ggplot2]{ggplot}}.}
+\item{profiles}{Optional result of `profile_models(mv)` (for `"mas"` and
+`"identified"`).}
 }
 \value{
-A \code{ggplot} object.
+A `ggplot` object.
 }
 \description{
-Creates an M x M heatmap of dyadic comparison scores from a dyad matrix
-returned by \code{\link{build_dyad_matrix}}. The heatmap is colored by the
-chosen score field (default \code{similarity_rate}) and can be used to
-quickly identify clusters of similar or compatible theories.
+Ego-by-alter heatmap of a compatibility metric. Multiverses with more than
+`max_models` models are subsampled evenly (deterministic). `"similarity"` is
+the structural similarity, `"mas"` whether two models share a minimal
+adjustment set, `"identified"` whether both are identified with the same
+adjustment variables. The diagonal is grey.
 }
 \examples{
-\dontrun{
-start_theory_engine()
-reg <- build_component_registry(c("X", "Y", "Z"), timing = c(1, 2, 3))
-states <- expand_model_states(reg, mode = "exhaustive",
-  edge_statuses = c("causal", "unknown"))
-dyads <- build_dyad_matrix(reg, states, mode = "full",
-  exposure = "X", outcome = "Z")
-plot_dyad_heatmap(dyads)
-plot_dyad_heatmap(dyads, score_field = "identified_compatible")
-}
+reg <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
+                                exposure = "X", outcome = "Y")
+mv <- build_multiverse(reg)
+plot_dyad_heatmap(mv, "similarity")
 
 }

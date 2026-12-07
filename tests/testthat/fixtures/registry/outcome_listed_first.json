@@ -1,0 +1,80 @@
+{
+ "name": "outcome_listed_first",
+ "inputs": {
+  "nodes": [
+   "Y",
+   "M",
+   "X"
+  ],
+  "timing": [
+   3,
+   2,
+   1
+  ],
+  "exposure": "X",
+  "outcome": "Y",
+  "include_bidirectional": true
+ },
+ "expected": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "Y",
+   "target": null,
+   "direction": null,
+   "description": "Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "M",
+   "target": null,
+   "direction": null,
+   "description": "M",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "X",
+   "target": null,
+   "direction": null,
+   "description": "X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "edge",
+   "source": "M",
+   "target": "Y",
+   "direction": "->",
+   "description": "M -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "edge",
+   "source": "X",
+   "target": "Y",
+   "direction": "->",
+   "description": "X -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "edge",
+   "source": "X",
+   "target": "M",
+   "direction": "->",
+   "description": "X -> M",
+   "fixed_status": null,
+   "observed": true
+  }
+ ]
+}

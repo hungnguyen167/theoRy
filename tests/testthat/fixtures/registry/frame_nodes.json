@@ -1,0 +1,86 @@
+{
+ "name": "frame_nodes",
+ "inputs": {
+  "nodes": {
+   "name": [
+    "A",
+    "B",
+    "C"
+   ],
+   "timing": [
+    1,
+    2,
+    3
+   ],
+   "description": [
+    "alpha",
+    "beta",
+    "gamma"
+   ]
+  },
+  "exposure": "A",
+  "outcome": "C"
+ },
+ "expected": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "A",
+   "target": null,
+   "direction": null,
+   "description": "alpha",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "B",
+   "target": null,
+   "direction": null,
+   "description": "beta",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "C",
+   "target": null,
+   "direction": null,
+   "description": "gamma",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "edge",
+   "source": "A",
+   "target": "B",
+   "direction": "->",
+   "description": "A -> B",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "edge",
+   "source": "A",
+   "target": "C",
+   "direction": "->",
+   "description": "A -> C",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "edge",
+   "source": "B",
+   "target": "C",
+   "direction": "->",
+   "description": "B -> C",
+   "fixed_status": null,
+   "observed": true
+  }
+ ]
+}

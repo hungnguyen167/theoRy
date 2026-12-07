@@ -4,14 +4,9 @@
 \alias{build_component_registry_interactive}
 \title{Build a component registry through a guided questionnaire}
 \usage{
-build_component_registry_interactive(
-  url = getOption("theoRy.engine_url", "http://localhost:8000"),
-  input = readline
-)
+build_component_registry_interactive(input = readline)
 }
 \arguments{
-\item{url}{Base URL of the theoRy Python backend.}
-
 \item{input}{Function used to collect one answer. Defaults to
 \code{readline()} and can be replaced for automated use.}
 }
@@ -24,5 +19,5 @@ chronological positions (integers >= 1), theory constraints, required or
 possible latent confounding, and optional nodes. The answers are validated and
 delegated to
 \code{build_component_registry()}, so interactive and programmatic results
-share the same backend contract.
+share the same contract.
 }

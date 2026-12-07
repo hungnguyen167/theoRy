@@ -1,136 +1,110 @@
-#' Plot a dyad similarity heatmap
+# Pairwise compatibility matrix of the models `idx` (diagonal NA). Uses
+# similarity_matrix() on the sub-collection and the profile classes for
+# "mas" / "identified"; no dagitty calls beyond profile_models().
+.dyad_matrix <- function(mv, idx, metric, profiles = NULL) {
+  ids <- mv$model_ids[idx]
+  if (metric == "similarity") {
+    sub <- list(model_ids = ids, nodes = mv$nodes, present = mv$present[idx, , drop = FALSE],
+                timing = mv$timing[idx, , drop = FALSE], status = mv$status[idx, , drop = FALSE])
+    M <- similarity_matrix(sub)
+  } else {
+    if (is.null(profiles)) profiles <- profile_models(mv)
+    if (!is.null(profiles$classes) && !is.null(profiles$class_of)) {
+      cls <- profiles$class_of[idx]
+      mk <- profiles$classes$mas_key[cls]; idf <- profiles$classes$identified[cls]
+      zk <- profiles$classes$z_key[cls]
+    } else {
+      if (is.null(profiles$models)) {
+        stop("the profiles carry neither the per-model table nor the class assignment; ",
+             "recompute them with profile_models().", call. = FALSE)
+      }
+      j <- match(ids, profiles$models$model_id)
+      mk <- profiles$models$mas_key[j]; idf <- profiles$models$identified[j]
+      zk <- profiles$models$z_key[j]
+    }
+    if (metric == "mas") {
+      sets <- lapply(mk, .split_mas_key)
+      u <- unique(unlist(sets))
+      B <- matrix(0, length(ids), length(u))
+      for (i in seq_along(sets)) B[i, match(sets[[i]], u)] <- 1
+      M <- (tcrossprod(B) > 0) * 1
+    } else {
+      M <- outer(idf, idf, "&") * outer(zk, zk, "==")
+    }
+    dimnames(M) <- list(ids, ids)
+  }
+  diag(M) <- NA_real_
+  M
+}
+
+.dyad_long <- function(M, pos, levels_id) {
+  n <- nrow(M)
+  data.table(x = rep(pos, each = n), y = rep(pos, times = n), value = as.vector(M))
+}
+
+.dyad_scale <- function(p, metric, d) {
+  if (metric == "similarity") {
+    p + ggplot2::scale_fill_gradient(low = "#d6604d", high = "#4393c3", na.value = "grey90",
+                                     limits = c(0, 1))
+  } else {
+    p + ggplot2::scale_fill_manual(values = c(`TRUE` = "#4393c3", `FALSE` = "#d6604d"),
+                                   na.value = "grey90", drop = FALSE)
+  }
+}
+
+.dyad_prepare <- function(d, metric) {
+  if (metric != "similarity") d[, value := factor(as.logical(value), levels = c(TRUE, FALSE))]
+  d
+}
+
+.dyad_check <- function(max_models) {
+  if (!is.numeric(max_models) || length(max_models) != 1L || is.na(max_models) || max_models < 2) {
+    stop("max_models must be a number >= 2.", call. = FALSE)
+  }
+  as.integer(max_models)
+}
+
+#' Heatmap of pairwise model compatibility
 #'
-#' Creates an M x M heatmap of dyadic comparison scores from a dyad matrix
-#' returned by \code{\link{build_dyad_matrix}}. The heatmap is colored by the
-#' chosen score field (default \code{similarity_rate}) and can be used to
-#' quickly identify clusters of similar or compatible theories.
+#' Ego-by-alter heatmap of a compatibility metric. Multiverses with more than
+#' `max_models` models are subsampled evenly (deterministic). `"similarity"` is
+#' the structural similarity, `"mas"` whether two models share a minimal
+#' adjustment set, `"identified"` whether both are identified with the same
+#' adjustment variables. The diagonal is grey.
 #'
-#' @param dyads A data frame returned by \code{\link{build_dyad_matrix}}.
-#' @param score_field Character. Column name to use for the heatmap color. Must
-#'   be exactly one of \code{"similarity_rate"}, \code{"mas_compatible"}, or
-#'   \code{"identified_compatible"}. Defaults to \code{"similarity_rate"}.
-#' @param show_labels Logical. Whether to show model ID labels on axes.
-#'   Defaults to \code{TRUE}. Automatically set to \code{FALSE} when
-#'   the multiverse has more than 100 models.
-#' @param ... Additional arguments passed to \code{\link[ggplot2]{ggplot}}.
+#' @param mv A `theory_multiverse` with model matrices.
+#' @param metric `"similarity"`, `"mas"` or `"identified"`.
+#' @param max_models Maximum number of models drawn.
+#' @param profiles Optional result of `profile_models(mv)` (for `"mas"` and
+#'   `"identified"`).
 #'
-#' @return A \code{ggplot} object.
+#' @return A `ggplot` object.
 #'
 #' @examples
-#' \dontrun{
-#' start_theory_engine()
-#' reg <- build_component_registry(c("X", "Y", "Z"), timing = c(1, 2, 3))
-#' states <- expand_model_states(reg, mode = "exhaustive",
-#'   edge_statuses = c("causal", "unknown"))
-#' dyads <- build_dyad_matrix(reg, states, mode = "full",
-#'   exposure = "X", outcome = "Z")
-#' plot_dyad_heatmap(dyads)
-#' plot_dyad_heatmap(dyads, score_field = "identified_compatible")
-#' }
+#' reg <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
+#'                                 exposure = "X", outcome = "Y")
+#' mv <- build_multiverse(reg)
+#' plot_dyad_heatmap(mv, "similarity")
 #'
 #' @export
-plot_dyad_heatmap <- function(dyads,
-                               score_field = "similarity_rate",
-                               show_labels = TRUE,
-                               ...) {
-  if (!is.data.frame(dyads)) {
-    stop("dyads must be a data frame returned by build_dyad_matrix().",
-         call. = FALSE)
-  }
-
-  valid_score_fields <- c(
-    "similarity_rate", "mas_compatible", "identified_compatible"
-  )
-  if (!is.character(score_field) || length(score_field) != 1L ||
-      is.na(score_field) || !score_field %in% valid_score_fields) {
-    stop(
-      "score_field must be one of: ",
-      paste(valid_score_fields, collapse = ", "), ".",
-      call. = FALSE
-    )
-  }
-
-  required <- c("ego_id", "alter_id", score_field)
-  missing_cols <- setdiff(required, names(dyads))
-  if (length(missing_cols) > 0) {
-    stop("dyads is missing required column(s): ",
-         paste(missing_cols, collapse = ", "), call. = FALSE)
-  }
-
-  model_ids <- sort(unique(c(as.character(dyads$ego_id),
-                             as.character(dyads$alter_id))))
-  n_models <- length(model_ids)
-
-  if (n_models < 2) {
-    stop("At least two models are required to build a heatmap.",
-         call. = FALSE)
-  }
-
-  # Auto-hide labels for large multiverses unless explicitly requested
-  labels_explicit <- !missing(show_labels)
-  if (n_models > 100 && (!labels_explicit || !isTRUE(show_labels))) {
-    show_labels <- FALSE
-    message("Multiverse has ", n_models,
-            " models; hiding axis labels. Set show_labels = TRUE to override.")
-  }
-
-  # Build long-format data frame for geom_tile()
-  # Diagonal (self-pairs) are NA and will be rendered grey.
-  long_df <- data.frame(
-    ego_id = factor(as.character(dyads$ego_id), levels = model_ids),
-    alter_id = factor(as.character(dyads$alter_id), levels = model_ids),
-    score = dyads[[score_field]],
-    stringsAsFactors = FALSE
-  )
-
-  # Determine if score field is boolean-valued -> discrete scale
-  vals <- long_df$score
-  is_boolean <- is.logical(vals) ||
-    (is.numeric(vals) && all(vals %in% c(0, 1, NA, TRUE, FALSE)))
-
-  p <- ggplot2::ggplot(long_df,
-                       ggplot2::aes(x = alter_id, y = ego_id, fill = score))
-
-  if (is_boolean) {
-    # Normalize to logical for consistent scale
-    if (is.numeric(vals)) {
-      long_df$score <- as.logical(long_df$score)
-    }
-    p <- ggplot2::ggplot(long_df,
-                         ggplot2::aes(x = alter_id, y = ego_id, fill = score))
-    p <- p + ggplot2::geom_tile(na.rm = FALSE) +
-      ggplot2::scale_fill_manual(
-        values = c("TRUE" = "#4393c3", "FALSE" = "#d6604d"),
-        na.value = "grey90",
-        labels = c("TRUE" = "TRUE", "FALSE" = "FALSE"),
-        drop = FALSE
-      )
-  } else {
-    p <- p + ggplot2::geom_tile(na.rm = FALSE) +
-      ggplot2::scale_fill_gradient(
-        low = "#d6604d", high = "#4393c3", na.value = "grey90"
-      )
-  }
-
-  p <- p + ggplot2::theme_minimal() +
-    ggplot2::labs(
-      x = "Alter Model", y = "Ego Model",
-      fill = score_field
-    )
-
-  if (!show_labels) {
-    p <- p + ggplot2::theme(
-      axis.text = ggplot2::element_blank(),
-      axis.ticks = ggplot2::element_blank()
-    )
-  } else {
-    p <- p + ggplot2::theme(
-      axis.text.x = ggplot2::element_text(angle = 90, vjust = 0.5, hjust = 1)
-    )
-  }
-
-  # Fix aspect ratio so the heatmap is square
-  p <- p + ggplot2::coord_fixed()
-
+plot_dyad_heatmap <- function(mv, metric = c("similarity", "mas", "identified"),
+                              max_models = 200, profiles = NULL) {
+  metric <- match.arg(metric)
+  .plot_check_mv(mv)
+  max_models <- .dyad_check(max_models)
+  N <- length(mv$model_ids)
+  if (N < 2L) stop("At least two models are required.", call. = FALSE)
+  idx <- .plot_idx(N, max_models)
+  M <- .dyad_matrix(mv, idx, metric, profiles)
+  d <- .dyad_prepare(.dyad_long(M, seq_along(idx)), metric)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x = x, y = y, fill = value)) +
+    ggplot2::geom_raster()
+  p <- .dyad_scale(p, metric, d) +
+    ggplot2::scale_y_reverse(expand = c(0, 0)) + ggplot2::scale_x_continuous(expand = c(0, 0)) +
+    ggplot2::coord_fixed() + ggplot2::theme_minimal() +
+    ggplot2::theme(axis.text = ggplot2::element_blank(), axis.ticks = ggplot2::element_blank(),
+                   panel.grid = ggplot2::element_blank()) +
+    ggplot2::labs(x = "Alter model", y = "Ego model", fill = metric,
+                  subtitle = if (length(idx) < N) paste("Showing", length(idx), "of", N, "models") else NULL)
   p
 }

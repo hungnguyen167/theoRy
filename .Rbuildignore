@@ -44,3 +44,12 @@
 ^src/.*\.o$
 ^src/.*\.so$
 ^src/.*\.dll$
+
+# Local test data, not part of the R package payload.
+^tests/mverse_3node\.RData$
+^tests/mverse_4node\.RData$
+^tests/mverse_4node_head\.csv$
+^tests/states\.RDS$
+
+# Local R Journal drafts (also git-ignored).
+^rjournal(/|$)

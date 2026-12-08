@@ -25,7 +25,7 @@ Encoding: UTF-8
 LazyData: true
 URL: https://github.com/hungnguyen167/theoRy
 BugReports: https://github.com/hungnguyen167/theoRy/issues
-Depends: R (>= 4.2.2)
+Depends: R (>= 4.2.0)
 LinkingTo: 
     cpp11
 Imports: 

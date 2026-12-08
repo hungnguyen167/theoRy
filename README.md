@@ -32,7 +32,7 @@ counts.
 
 ## Installation
 
-theoRy needs R 4.2.2 or later and a C++17 compiler.
+theoRy needs R 4.2.0 or later and a C++17 compiler.
 
 ```r
 # install.packages("remotes")
@@ -203,3 +203,10 @@ paper (Table 1 and Simulations 1 to 3).
 Version 0.2.0 used a Python backend reached over HTTP. It remains on the
 `main` branch and the `v0.2.0-asta` tag, where it serves as the test oracle of
 the new engine.
+
+## Funding
+
+This package was developed within the project
+"[The Role of Theory in Understanding (and Resolving) the Reproducibility Crisis](https://gepris.dfg.de/project/464546557)".
+Nate Breznau, Principal Investigator. Deutsche Forschungsgemeinschaft (German
+Research Foundation), Project Number 464546557.

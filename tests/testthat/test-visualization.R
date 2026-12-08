@@ -1,696 +1,149 @@
-test_that("plot_dyad_heatmap returns a ggplot object", {
-  dyads <- data.frame(
-    dyad_id = c("M0001__M0002", "M0001__M0003", "M0002__M0003",
-                "M0002__M0001", "M0003__M0001", "M0003__M0002"),
-    ego_id = c("M0001", "M0001", "M0002", "M0002", "M0003", "M0003"),
-    alter_id = c("M0002", "M0003", "M0003", "M0001", "M0001", "M0002"),
-    similarity_rate = c(0.75, 0.50, 0.80, 0.75, 0.50, 0.80),
-    timing_compatible = c(TRUE, TRUE, TRUE, TRUE, TRUE, TRUE),
-    existence_conflict = c(FALSE, TRUE, FALSE, FALSE, TRUE, FALSE),
-    repair_cost = c(1L, 3L, 1L, 1L, 3L, 1L),
-    stringsAsFactors = FALSE
-  )
+# Plot functions on the new engine objects. Fast: tiny multiverses.
 
-  p <- plot_dyad_heatmap(dyads)
+skip_if_not_installed("ggplot2")
+skip_if_not_installed("dagitty")
+
+viz_mv <- function() {
+  p <- .rmv_assemble(
+    nodes = c("X1", "W", "Y"), time = c(X1 = 2L, W = 1L, Y = 3L),
+    directed = data.frame(from = c("X1", "W", "W"), to = c("Y", "X1", "Y"),
+                          fixed = c(TRUE, FALSE, FALSE)),
+    bidirected = data.frame(from = "W", to = "Y"))
+  new_multiverse(p$registry, p$records, "X1", "Y")
+}
+
+viz_clusters <- function(ids) {
+  n <- length(ids)
+  structure(list(
+    cluster_assignments = data.frame(model_id = ids, cluster_id = c(rep(1L, n %/% 2), rep(2L, n - n %/% 2 - 1L), NA)),
+    cluster_summaries = data.frame(cluster_id = 1:2, model_count = c(n %/% 2, n - n %/% 2 - 1L),
+                                   internal_compatibility = c(0.9, 0.7), n_classes = 1:2,
+                                   top_class_share = c(1, 0.5)),
+    ghost_clusters = data.frame(cluster_id = 2L, model_count = 5L, internal_compatibility = 0.7,
+                                prior_compatibility = 0.2, prior_distance = 0.8, label = "ghost",
+                                representative_models = I(list(ids[1]))),
+    embedding_2d = data.frame(model_id = ids, x = seq_len(n) %% 5, y = seq_len(n) %/% 5),
+    cluster_by_class = data.frame(cluster_id = 1L, class_id = 1L, n = 3L),
+    diagnostics = list(prior_model_id = ids[1])),
+    class = "theory_clusters")
+}
+
+built <- function(p) ggplot2::ggplot_build(p)
+
+test_that("plot_dag_models returns one ggplot per model", {
+  mv <- viz_mv()
+  pl <- suppressMessages(plot_dag_models(mv, max_models = 3))
+  expect_length(pl, 3L)
+  expect_named(pl, mv$model_ids[1:3])
+  for (p in pl) { expect_s3_class(p, "ggplot"); expect_no_error(built(p)) }
+  expect_match(pl[[1]]$labels$subtitle, "^MAS:")
+  sel <- plot_dag_models(mv, model_ids = mv$model_ids[c(2, 5)], show_mas = FALSE)
+  expect_named(sel, mv$model_ids[c(2, 5)])
+  expect_null(sel[[1]]$labels$subtitle)
+  prof <- profile_models(mv)
+  expect_no_error(plot_dag_models(mv, model_ids = mv$model_ids[1], profiles = prof))
+  expect_error(plot_dag_models(mv, model_ids = "nope"), "not found")
+  expect_error(plot_dag_models(list()), "theory_multiverse")
+})
+
+test_that("plot_component_status_heatmap builds and caps size", {
+  mv <- viz_mv()
+  p <- plot_component_status_heatmap(mv)
   expect_s3_class(p, "ggplot")
+  d <- built(p)$data[[1]]
+  expect_equal(nrow(d), length(mv$model_ids) * nrow(mv$edges))
+  p2 <- plot_component_status_heatmap(mv, "all", max_models = 5, max_components = 4)
+  d2 <- built(p2)$data[[1]]
+  expect_equal(nrow(d2), 5L * 4L)
+  p3 <- plot_component_status_heatmap(mv, "node")
+  expect_equal(nrow(built(p3)$data[[1]]), length(mv$model_ids) * 3L)
+  # deterministic
+  expect_equal(built(p2)$data[[1]]$fill, built(plot_component_status_heatmap(
+    mv, "all", max_models = 5, max_components = 4))$data[[1]]$fill)
 })
 
-test_that("plot_dyad_heatmap handles boolean score field", {
-  dyads <- data.frame(
-    dyad_id = c("M0001__M0002", "M0002__M0001"),
-    ego_id = c("M0001", "M0002"),
-    alter_id = c("M0002", "M0001"),
-    mas_compatible = c(TRUE, FALSE),
-    similarity_rate = c(0.5, 0.5),
-    timing_compatible = c(TRUE, TRUE),
-    existence_conflict = c(FALSE, FALSE),
-    repair_cost = c(1L, 1L),
-    stringsAsFactors = FALSE
-  )
-
-  p <- plot_dyad_heatmap(dyads, score_field = "mas_compatible")
-  expect_s3_class(p, "ggplot")
+test_that("plot_crux_ranking handles single, joint and sampled results", {
+  mv <- viz_mv()
+  cr <- find_crux(mv)
+  p <- plot_crux_ranking(cr)
+  expect_s3_class(p, "ggplot"); expect_no_error(built(p))
+  expect_equal(nrow(p$data), nrow(cr))
+  expect_match(as.character(p$data$label[1]), "->")
+  expect_equal(nrow(plot_crux_ranking(cr, top_n = 1)$data), 1L)
+  expect_error(plot_crux_ranking(cr, top_n = 0), "top_n")
+  expect_error(plot_crux_ranking(data.frame(a = 1)), "lacks")
+  cj <- find_crux(mv, set_size = 2L)
+  pj <- plot_crux_ranking(cj)
+  expect_no_error(built(pj))
+  # error bars when intervals are present
+  cs <- as.data.frame(cr); cs$ci_low <- cs$delta_u - 0.01; cs$ci_high <- cs$delta_u + 0.01
+  pe <- plot_crux_ranking(cs)
+  expect_true(any(vapply(pe$layers, function(l) inherits(l$geom, "GeomErrorbar"), NA)))
+  expect_no_error(built(pe))
 })
 
-test_that("plot_dyad_heatmap errors on non-data-frame", {
-  expect_error(plot_dyad_heatmap(list()), "data frame")
+test_that("cluster plots work on a theory_clusters object", {
+  mv <- viz_mv()
+  cl <- viz_clusters(mv$model_ids)
+  p <- plot_cluster_embedding(cl, show_labels = TRUE, highlight_prior = TRUE)
+  expect_s3_class(p, "ggplot"); expect_no_error(built(p))
+  expect_equal(nrow(p$data), length(mv$model_ids))
+  expect_setequal(unique(p$data$type), c("other", "ghost", "noise"))
+  expect_gte(length(p$layers), 3L)
+  expect_error(plot_cluster_embedding(list()), "detect_ghost_clusters")
+
+  g <- plot_ghost_contrast(cl, internal_threshold = 0.6, prior_threshold = 0.4)
+  expect_s3_class(g, "ggplot"); expect_no_error(built(g))
+  expect_equal(nrow(g$data), 1L)
+  cl0 <- cl; cl0$ghost_clusters <- cl0$ghost_clusters[0, ]
+  expect_error(plot_ghost_contrast(cl0), "no ghost")
 })
 
-test_that("plot_dyad_heatmap accepts exactly three score fields", {
-  dyads <- data.frame(
-    ego_id = "M0001", alter_id = "M0002",
-    similarity_rate = 0.5,
-    stringsAsFactors = FALSE
-  )
-  expect_error(
-    plot_dyad_heatmap(dyads, score_field = "nonexistent"),
-    paste0(
-      "score_field must be one of: similarity_rate, mas_compatible, ",
-      "identified_compatible"
-    )
-  )
-  expect_error(
-    plot_dyad_heatmap(dyads, score_field = "mas_compatible"),
-    "missing required column"
-  )
-})
-
-test_that("plot_dyad_heatmap auto-hides labels for large multiverse", {
-  n <- 101
-  ids <- sprintf("M%04d", seq_len(n))
-  pairs <- expand.grid(ego_id = ids, alter_id = ids, stringsAsFactors = FALSE)
-  pairs <- pairs[pairs$ego_id != pairs$alter_id, ]
-  pairs$dyad_id <- paste(pairs$ego_id, pairs$alter_id, sep = "__")
-  pairs$similarity_rate <- runif(nrow(pairs))
-  pairs$timing_compatible <- TRUE
-  pairs$existence_conflict <- FALSE
-  pairs$repair_cost <- 1L
-
-  expect_message(
-    {
-      p <- plot_dyad_heatmap(pairs)
-      expect_s3_class(p, "ggplot")
-    },
-    "hiding"
-  )
-})
-
-
-test_that("plot_lynchpin_ranking returns a ggplot object", {
-  rankings <- data.frame(
-    rank = 1:3,
-    component_id = c("C0001", "C0002", "C0003"),
-    type = c("edge", "edge", "node"),
-    source = c("X1", "X2", "X3"),
-    target = c("X2", "X3", NA),
-    delta_u = c(0.15, 0.08, -0.02),
-    best_resolution = c("positive", "positive", "negative"),
-    dyads_improved = c(10L, 5L, 0L),
-    dyads_worsened = c(2L, 1L, 3L),
-    stringsAsFactors = FALSE
-  )
-
-  p <- plot_lynchpin_ranking(rankings)
-  expect_s3_class(p, "ggplot")
-})
-
-
-test_that("plot_lynchpin_ranking accepts global rankings", {
-  rankings <- data.frame(
-    rank = 1L,
-    component_id = "C0001",
-    type = "edge",
-    source = "X",
-    target = "Y",
-    direction = "->",
-    delta_u = 0.20,
-    delta_u_causal = 0.20,
-    delta_u_non_causal = 0.05,
-    best_resolution = "causal",
-    dyads_improved = 2L,
-    dyads_worsened = 0L,
-    crux_mode = "global",
-    stringsAsFactors = FALSE
-  )
-
-  expect_s3_class(plot_lynchpin_ranking(rankings), "ggplot")
-})
-
-test_that("plot_lynchpin_ranking respects top_n", {
-  rankings <- data.frame(
-    rank = 1:25,
-    component_id = sprintf("C%04d", 1:25),
-    type = rep("edge", 25),
-    source = rep("X1", 25),
-    target = rep("X2", 25),
-    delta_u = seq(0.2, 0.01, length.out = 25),
-    best_resolution = rep("positive", 25),
-    dyads_improved = rep(10L, 25),
-    dyads_worsened = rep(2L, 25),
-    stringsAsFactors = FALSE
-  )
-
-  expect_message(
-    {
-      p <- plot_lynchpin_ranking(rankings)
-      expect_s3_class(p, "ggplot")
-    },
-    "top 20"
-  )
-
-  p5 <- plot_lynchpin_ranking(rankings, top_n = 5)
-  expect_s3_class(p5, "ggplot")
-})
-
-test_that("plot_lynchpin_ranking errors on empty rankings", {
-  rankings <- data.frame(
-    rank = integer(0), component_id = character(0),
-    delta_u = numeric(0), best_resolution = character(0),
-    stringsAsFactors = FALSE
-  )
-  expect_error(plot_lynchpin_ranking(rankings), "no rows")
-})
-
-test_that("plot_lynchpin_ranking handles synergistic_sets", {
-  rankings <- data.frame(
-    rank = 1:2,
-    component_id = c("C0001", "C0002"),
-    type = c("edge", "edge"),
-    source = c("X1", "X2"),
-    target = c("X2", "X3"),
-    delta_u = c(0.15, 0.08),
-    best_resolution = c("positive", "positive"),
-    dyads_improved = c(10L, 5L),
-    dyads_worsened = c(2L, 1L),
-    stringsAsFactors = FALSE
-  )
-
-  syn <- data.frame(
-    rank = 1L,
-    components = I(list(c("C0001", "C0002"))),
-    delta_u_combined = 0.30,
-    delta_u_individual_sum = 0.23,
-    synergy_score = 0.07,
-    label = "C0001 + C0002",
-    stringsAsFactors = FALSE
-  )
-
-  p <- plot_lynchpin_ranking(rankings, synergistic_sets = syn)
-  expect_s3_class(p, "ggplot")
-})
-
-
-test_that("plot_compatibility_timeline accepts a bare data frame", {
-  df <- data.frame(
-    step = c("baseline", "resolve_C0003", "post"),
-    compatibility = c(0.42, 0.61, 0.88),
-    stringsAsFactors = FALSE
-  )
-
-  p <- plot_compatibility_timeline(df)
-  expect_s3_class(p, "ggplot")
-})
-
-test_that("plot_compatibility_timeline accepts a simulation result", {
-  result <- list(
-    results = list(
-      compatibility_timeline = data.frame(
-        step = c("baseline", "resolve_C0003", "post"),
-        compatibility = c(0.42, 0.61, 0.88),
-        stringsAsFactors = FALSE
-      ),
-      phase_transition_score = 0.46
-    )
-  )
-
-  p <- plot_compatibility_timeline(result)
-  expect_s3_class(p, "ggplot")
-})
-
-test_that("plot_compatibility_timeline errors on invalid input", {
-  expect_error(plot_compatibility_timeline(42), "data frame")
-  expect_error(plot_compatibility_timeline(list()), "compatibility_timeline")
-})
-
-
-test_that("plot_cluster_embedding returns a ggplot object", {
-  cluster_result <- list(
-    embedding_2d = data.frame(
-      model_id = c("M0001", "M0002", "M0003", "M0004"),
-      x = c(0.1, 0.2, 0.8, 0.9),
-      y = c(0.1, 0.2, 0.8, 0.9),
-      stringsAsFactors = FALSE
-    ),
-    cluster_assignments = data.frame(
-      model_id = c("M0001", "M0002", "M0003", "M0004"),
-      cluster_id = c("Cluster_01", "Cluster_01", "Cluster_02", "Cluster_02"),
-      stringsAsFactors = FALSE
-    ),
-    ghost_clusters = data.frame(
-      cluster_id = c("Cluster_01", "Cluster_02"),
-      model_count = c(2L, 2L),
-      internal_compatibility = c(0.8, 0.7),
-      prior_compatibility = c(0.3, 0.6),
-      prior_distance = c(0.5, 0.1),
-      label = c("ghost", "mainstream"),
-      representative_models = I(list(c("M0001", "M0002"), c("M0003", "M0004"))),
-      stringsAsFactors = FALSE
-    )
-  )
-
-  p <- plot_cluster_embedding(cluster_result)
-  expect_s3_class(p, "ggplot")
-})
-
-test_that("plot_cluster_embedding highlights prior model", {
-  cluster_result <- list(
-    embedding_2d = data.frame(
-      model_id = c("M0001", "M0002"),
-      x = c(0.1, 0.8),
-      y = c(0.1, 0.8),
-      stringsAsFactors = FALSE
-    ),
-    cluster_assignments = data.frame(
-      model_id = c("M0001", "M0002"),
-      cluster_id = c("Cluster_01", "Cluster_02"),
-      stringsAsFactors = FALSE
-    )
-  )
-
-  p <- plot_cluster_embedding(cluster_result,
-                               highlight_prior = TRUE,
-                               prior_model_id = "M0001")
-  expect_s3_class(p, "ggplot")
-})
-
-test_that("plot_cluster_embedding errors on missing embedding", {
-  expect_error(
-    plot_cluster_embedding(list(cluster_assignments = data.frame())),
-    "embedding"
-  )
-})
-
-test_that("plot_cluster_embedding handles all-noise case", {
-  cluster_result <- list(
-    embedding_2d = data.frame(
-      model_id = c("M0001", "M0002"),
-      x = c(0.1, 0.8),
-      y = c(0.1, 0.8),
-      stringsAsFactors = FALSE
-    ),
-    cluster_assignments = data.frame(
-      model_id = c("M0001", "M0002"),
-      cluster_id = c(NA_character_, NA_character_),
-      stringsAsFactors = FALSE
-    )
-  )
-
-  expect_message(
-    {
-      p <- plot_cluster_embedding(cluster_result)
-      expect_s3_class(p, "ggplot")
-    },
-    "noise"
-  )
-})
-
-
-test_that("plot_dag_models returns a list of ggplot objects", {
-  registry <- data.frame(
-    comp_id = c("C0001", "C0002", "C0003", "C0004", "C0005"),
-    type = c("node", "node", "node", "edge", "edge"),
-    source = c("X1", "X2", "Y", "X1", "X2"),
-    target = c(NA, NA, NA, "Y", "Y"),
-    direction = c(NA, NA, NA, "->", "->"),
-    description = c("X1", "X2", "Y", "X1->Y", "X2->Y"),
-    stringsAsFactors = FALSE
-  )
-  attr(registry, "node_timing") <- c(X1 = 1L, X2 = 2L, Y = 3L)
-  attr(registry, "exposure") <- "X1"
-  attr(registry, "outcome") <- "Y"
-
-  states <- data.frame(
-    model_id = c("M0001", "M0001", "M0001", "M0001", "M0001",
-                 "M0002", "M0002", "M0002", "M0002", "M0002"),
-    comp_id = c("C0001", "C0002", "C0003", "C0004", "C0005",
-                "C0001", "C0002", "C0003", "C0004", "C0005"),
-    status = c("causal", "causal", "causal", "causal", "unknown",
-               "causal", "causal", "causal", "unknown", "causal"),
-    stringsAsFactors = FALSE
-  )
-
-  plots <- plot_dag_models(registry, states, model_ids = c("M0001", "M0002"))
-  expect_type(plots, "list")
-  expect_length(plots, 2)
-  expect_named(plots, c("M0001", "M0002"))
-  for (p in plots) {
-    expect_s3_class(p, "ggplot")
+test_that("dyad heatmaps build for every metric", {
+  mv <- viz_mv()
+  N <- length(mv$model_ids)
+  for (m in c("similarity", "mas", "identified")) {
+    p <- plot_dyad_heatmap(mv, m)
+    expect_no_error(built(p))
+    expect_equal(nrow(p$data), N * N)
+    expect_equal(sum(is.na(p$data$value)), N)
   }
+  p <- plot_dyad_heatmap(mv, "mas", max_models = 10)
+  expect_equal(nrow(p$data), 100L)
+  # matrix agrees with the brute-force dyad table
+  idx <- seq_len(N)
+  M <- .dyad_matrix(mv, idx, "similarity")
+  dt <- dyad_table(mv)
+  v <- M[cbind(match(dt$ego, mv$model_ids), match(dt$alter, mv$model_ids))]
+  expect_equal(v, dt$similarity)
+  Mm <- .dyad_matrix(mv, idx, "mas")
+  expect_equal(as.logical(Mm[cbind(match(dt$ego, mv$model_ids), match(dt$alter, mv$model_ids))]),
+               dt$mas_compatible)
+  Mi <- .dyad_matrix(mv, idx, "identified")
+  expect_equal(as.logical(Mi[cbind(match(dt$ego, mv$model_ids), match(dt$alter, mv$model_ids))]),
+               dt$identified_compatible)
+
+  cl <- viz_clusters(mv$model_ids)
+  pc <- plot_clustered_dyad_heatmap(mv, cl, "similarity")
+  expect_no_error(built(pc))
+  expect_equal(nrow(pc$data), (N - 0L)^2)
+  pc2 <- plot_clustered_dyad_heatmap(mv, cl, "identified", max_models = 6)
+  expect_equal(nrow(pc2$data), 36L)
+  expect_error(plot_clustered_dyad_heatmap(mv, list()), "detect_ghost_clusters")
 })
 
-test_that("plot_dag_models errors on missing model", {
-  registry <- data.frame(
-    comp_id = "C0001", type = "node", source = "X1", target = NA,
-    direction = NA, description = "X1",
-    stringsAsFactors = FALSE
-  )
-  attr(registry, "node_timing") <- c(X1 = 1L)
-
-  states <- data.frame(
-    model_id = "M0001", comp_id = "C0001", status = "causal",
-    stringsAsFactors = FALSE
-  )
-
-  expect_error(
-    plot_dag_models(registry, states, model_ids = "M9999"),
-    "not found"
-  )
-})
-
-test_that("plot_dag_models infers timing from X-numbered node names", {
-  registry <- data.frame(
-    comp_id = c("C0001", "C0002", "C0003"),
-    type = c("node", "node", "node"),
-    source = c("X1", "X2", "X3"),
-    target = c(NA, NA, NA),
-    direction = c(NA, NA, NA),
-    description = c("X1", "X2", "X3"),
-    stringsAsFactors = FALSE
-  )
-  # No node_timing attribute - should infer from X1, X2, X3
-
-  states <- data.frame(
-    model_id = "M0001",
-    comp_id = c("C0001", "C0002", "C0003"),
-    status = c("causal", "causal", "causal"),
-    stringsAsFactors = FALSE
-  )
-
-  plots <- plot_dag_models(registry, states, model_ids = "M0001")
-  expect_s3_class(plots[[1]], "ggplot")
-})
-
-test_that("plot_dag_models selects first 6 models when model_ids is NULL", {
-  registry <- data.frame(
-    comp_id = c("C0001", "C0002", "C0003", "C0004"),
-    type = c("node", "node", "node", "edge"),
-    source = c("X1", "X2", "Y", "X1"),
-    target = c(NA, NA, NA, "Y"),
-    direction = c(NA, NA, NA, "->"),
-    description = c("X1", "X2", "Y", "X1->Y"),
-    stringsAsFactors = FALSE
-  )
-  attr(registry, "node_timing") <- c(X1 = 1L, X2 = 2L, Y = 3L)
-
-  states <- data.frame(
-    model_id = rep(c("M0001", "M0002", "M0003"), each = 4),
-    comp_id = rep(c("C0001", "C0002", "C0003", "C0004"), 3),
-    status = rep(c("causal", "causal", "causal", "causal"), 3),
-    stringsAsFactors = FALSE
-  )
-
-  plots <- plot_dag_models(registry, states)
-  expect_length(plots, 3)
-  expect_named(plots, c("M0001", "M0002", "M0003"))
-  for (p in plots) {
-    expect_s3_class(p, "ggplot")
-  }
-})
-
-test_that("plot_dag_models annotates MAS when show_mas = TRUE", {
-  registry <- data.frame(
-    comp_id = c("C0001", "C0002", "C0003", "C0004", "C0005"),
-    type = c("node", "node", "node", "edge", "edge"),
-    source = c("X1", "X2", "Y", "X1", "X2"),
-    target = c(NA, NA, NA, "Y", "Y"),
-    direction = c(NA, NA, NA, "->", "->"),
-    description = c("X1", "X2", "Y", "X1->Y", "X2->Y"),
-    stringsAsFactors = FALSE
-  )
-  attr(registry, "node_timing") <- c(X1 = 1L, X2 = 2L, Y = 3L)
-  attr(registry, "exposure") <- "X1"
-  attr(registry, "outcome") <- "Y"
-
-  states <- data.frame(
-    model_id = "M0001",
-    comp_id = c("C0001", "C0002", "C0003", "C0004", "C0005"),
-    status = c("causal", "causal", "causal", "causal", "unknown"),
-    stringsAsFactors = FALSE
-  )
-
-  plots <- plot_dag_models(registry, states, model_ids = "M0001",
-                           show_mas = TRUE)
-  expect_s3_class(plots[[1]], "ggplot")
-})
-
-test_that("plot_dag_models skips MAS message without exposure/outcome", {
-  registry <- data.frame(
-    comp_id = c("C0001", "C0002", "C0003", "C0004"),
-    type = c("node", "node", "node", "edge"),
-    source = c("X1", "X2", "Y", "X1"),
-    target = c(NA, NA, NA, "Y"),
-    direction = c(NA, NA, NA, "->"),
-    description = c("X1", "X2", "Y", "X1->Y"),
-    stringsAsFactors = FALSE
-  )
-  attr(registry, "node_timing") <- c(X1 = 1L, X2 = 2L, Y = 3L)
-
-  states <- data.frame(
-    model_id = c("M0001", "M0001", "M0001", "M0001",
-                 "M0002", "M0002", "M0002", "M0002"),
-    comp_id = rep(c("C0001", "C0002", "C0003", "C0004"), 2),
-    status = rep(c("causal", "causal", "causal", "causal"), 2),
-    stringsAsFactors = FALSE
-  )
-
-  expect_message(
-    plots <- plot_dag_models(registry, states, show_mas = TRUE),
-    "MAS annotation skipped"
-  )
-  expect_length(plots, 2)
-})
-
-
-test_that("plot_simulation dispatches consensus_illusion", {
-  result <- list(
-    scenario = "consensus_illusion",
-    results = list(
-      mean_similarity_rate = 0.82,
-      compatibility_metric = "mas_compatible",
-      compatibility_rate = 0.45,
-      consensus_illusion_gap = 0.37
-    )
-  )
-
-  plots <- plot_simulation(result)
-  expect_type(plots, "list")
-  expect_named(plots, "consensus_comparison")
-  expect_identical(
-    plots$consensus_comparison$data$metric,
-    c("Mean Structural Similarity", "MAS Compatibility")
-  )
-  expect_identical(plots$consensus_comparison$labels$y, "Rate")
-  for (p in plots) expect_s3_class(p, "ggplot")
-})
-
-test_that("plot_simulation dispatches lynchpin_of_certainty", {
-  result <- list(
-    scenario = "lynchpin_of_certainty",
-    results = list(
-      baseline_compatibility = 0.42,
-      post_resolution_compatibility = 0.88,
-      phase_transition_score = 0.46,
-      lynchpin_component_id = "C0003",
-      lynchpin_rank = 1L,
-      compatibility_timeline = data.frame(
-        step = c("baseline", "resolve_C0003", "post"),
-        compatibility = c(0.42, 0.61, 0.88),
-        stringsAsFactors = FALSE
-      )
-    )
-  )
-
-  plots <- plot_simulation(result)
-  expect_type(plots, "list")
-  expect_true("compatibility_timeline" %in% names(plots))
-  expect_true("lynchpin_ranking" %in% names(plots))
-  for (p in plots) expect_s3_class(p, "ggplot")
-})
-
-test_that("plot_simulation dispatches ghost_discovery", {
-  result <- list(
-    scenario = "ghost_discovery",
-    results = list(
-      ghost_cluster_found = TRUE,
-      clusters_detected = 2L,
-      noise_count = 0L,
-      ghost_clusters = data.frame(
-        cluster_id = c("Cluster_01", "Cluster_02"),
-        model_count = c(20L, 80L),
-        internal_compatibility = c(0.8, 0.7),
-        prior_compatibility = c(0.2, 0.65),
-        prior_distance = c(0.6, 0.05),
-        label = c("ghost", "mainstream"),
-        representative_models = I(list(c("M0001", "M0002"), c("M0003", "M0004"))),
-        stringsAsFactors = FALSE
-      )
-    ),
-    artifacts = list(
-      registry_data = data.frame(),
-      state_data = data.frame(),
-      model_ids = c("M0001", "M0002")
-    )
-  )
-
-  plots <- plot_simulation(result)
-  expect_type(plots, "list")
-  expect_true("cluster_sizes" %in% names(plots))
-  expect_s3_class(plots$cluster_sizes, "ggplot")
-})
-
-test_that("plot_simulation errors on unrecognized scenario", {
-  expect_error(
-    plot_simulation(list(scenario = "unknown")),
-    "Unrecognized"
-  )
-})
-
-test_that("simulation plots use generic compatibility metric labels", {
-  consensus <- list(
-    scenario = "consensus_illusion",
-    results = list(
-      mean_similarity_rate = 0.8,
-      compatibility_metric = "identified_compatible",
-      compatibility_rate = 0.5,
-      consensus_illusion_gap = 0.3
-    ),
-    artifacts = list(
-      plot_data = list(
-        model_metrics = data.frame(
-          model_id = c("M0001", "M0002"),
-          mean_similarity_rate = c(0.8, 0.7),
-          compatibility_rate = c(0.5, 0.4),
-          consensus_illusion_gap = c(0.3, 0.3),
-          compatibility_metric = "identified_compatible",
-          stringsAsFactors = FALSE
-        )
-      )
-    )
-  )
-
-  plots <- plot_simulation(consensus)
-  expect_identical(
-    plots$consensus_comparison$data$metric,
-    c("Mean Structural Similarity", "Identified Compatibility")
-  )
-
-  contrast <- plot_consensus_contrast(consensus, label_outliers = FALSE)
-  expect_identical(contrast$labels$x, "Mean Structural Similarity")
-  expect_identical(contrast$labels$y, "Identified Compatibility Rate")
-  expect_identical(contrast$labels$colour, "Consensus Illusion Gap")
-
-  crux <- list(
-    scenario = "crux_of_certainty",
-    results = list(
-      compatibility_metric = "mas_compatible",
-      lynchpin_component_id = "C0003",
-      phase_transition_score = 0.4
-    ),
-    artifacts = list(
-      plot_data = list(
-        pairwise_shift = data.frame(
-          ego_id = c("M0001", "M0002"),
-          alter_id = c("M0002", "M0001"),
-          baseline_score = c(0.2, 0.3),
-          post_score = c(0.7, 0.8),
-          delta = c(0.5, 0.5),
-          stringsAsFactors = FALSE
-        )
-      )
-    )
-  )
-  shift <- plot_compatibility_shift(crux, geom = "density", show_delta = FALSE)
-  expect_identical(shift$labels$x, "mas compatible score")
-})
-
-test_that("consensus contrast labels the largest consensus gaps", {
-  metrics <- data.frame(
-    model_id = sprintf("M%04d", 1:20),
-    mean_similarity_rate = seq(0.6, 0.98, length.out = 20),
-    compatibility_rate = seq(0.59, 0.40, length.out = 20),
-    consensus_illusion_gap = seq(0.01, 0.58, length.out = 20),
-    compatibility_metric = "mas_compatible",
-    stringsAsFactors = FALSE
-  )
-
-  contrast <- plot_consensus_contrast(metrics)
-  label_data <- contrast$layers[[3]]$data
-  expect_true(all(label_data$model_id %in% c("M0019", "M0020")))
-  expect_identical(label_data$model_id[[1]], "M0020")
-  expect_identical(
-    rlang::as_name(contrast$mapping$x), "mean_similarity_rate"
-  )
-  expect_identical(
-    rlang::as_name(contrast$mapping$colour), "consensus_illusion_gap"
-  )
-})
-
-test_that("Crux aliases dispatch through simulation plot wrappers", {
-  result <- list(
-    scenario = "crux_of_certainty",
-    results = list(
-      compatibility_metric = "similarity_rate",
-      baseline_compatibility = 0.42,
-      post_resolution_compatibility = 0.88,
-      phase_transition_score = 0.46,
-      lynchpin_component_id = "C0003",
-      lynchpin_rank = 1L,
-      compatibility_timeline = data.frame(
-        step = c("baseline", "post"),
-        compatibility = c(0.42, 0.88),
-        stringsAsFactors = FALSE
-      )
-    ),
-    artifacts = list(
-      registry_data = data.frame(
-        comp_id = "C0003", type = "edge", source = "X", target = "Y",
-        direction = "->", description = "X->Y",
-        stringsAsFactors = FALSE
-      ),
-      state_data = data.frame(
-        model_id = rep(c("M0001", "M0002"), each = 1),
-        comp_id = "C0003", status = c("unknown", "causal"),
-        stringsAsFactors = FALSE
-      ),
-      model_ids = c("M0001", "M0002"),
-      plot_data = list()
-    )
-  )
-
-  plots <- plot_simulation(result)
-  expect_named(plots, c("compatibility_timeline", "lynchpin_ranking"))
-
-  expect_message(
-    showcase <- plot_simulation_showcase(result),
-    "Optional showcase plot 'compatibility_shift'"
-  )
-  expect_named(showcase, "component_status_heatmap")
-  expect_s3_class(showcase$component_status_heatmap, "ggplot")
-})
-
-test_that("Crux simulation plots use complete rankings when available", {
-  result <- list(
-    scenario = "crux_of_certainty",
-    results = list(
-      baseline_compatibility = 0.30,
-      post_resolution_compatibility = 0.50,
-      phase_transition_score = 0.20,
-      lynchpin_component_id = "C0008",
-      compatibility_timeline = data.frame(
-        step = c("baseline", "post"),
-        compatibility = c(0.30, 0.50)
-      )
-    ),
-    artifacts = list(
-      rankings = data.frame(
-        rank = 1:2,
-        component_id = c("C0008", "C0010"),
-        type = "edge",
-        source = c("X2", "X3"),
-        target = c("X1", "X6"),
-        delta_u = c(0.20, 0.05),
-        best_resolution = c("positive", "negative"),
-        dyads_improved = c(12L, 4L),
-        dyads_worsened = c(0L, 0L)
-      )
-    )
-  )
-
-  plots <- plot_simulation(result)
-
-  expect_equal(nrow(plots$lynchpin_ranking$data), 2L)
-  expect_setequal(
-    plots$lynchpin_ranking$data$component_id,
-    c("C0008", "C0010")
-  )
+test_that("cluster plots colour every cluster by its label (real clusters)", {
+  skip_if_not_installed("uwot")
+  skip_if_not_installed("dbscan")
+  skip_on_cran()
+  cl <- suppressMessages(detect_ghost_clusters(sim3, prior_model = "M0001", eps = 0.35, min_samples = 4))
+  expect_gt(nrow(cl$cluster_contrast), 0L)
+  p <- plot_cluster_embedding(cl, show_labels = TRUE, highlight_prior = TRUE)
+  expect_no_error(built(p))
+  labs <- unique(cl$cluster_contrast$label)
+  expect_true(all(labs %in% p$data$type))
+  expect_true("mainstream" %in% p$data$type)
+  expect_output(print(cl), "theory_clusters")
+  pc <- plot_clustered_dyad_heatmap(sim3, cl, "similarity", max_models = 50)
+  expect_no_error(built(pc))
 })

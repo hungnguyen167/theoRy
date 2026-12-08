@@ -1,0 +1,125 @@
+{
+ "name": "mixed_k04",
+ "family": "mixed",
+ "k": 4,
+ "seed": 20261203,
+ "exposure": "X",
+ "outcome": "Y",
+ "registry": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "X",
+   "target": null,
+   "direction": null,
+   "description": "X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "Y",
+   "target": null,
+   "direction": null,
+   "description": "Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "W1",
+   "target": null,
+   "direction": null,
+   "description": "W1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "node",
+   "source": "O1",
+   "target": null,
+   "direction": null,
+   "description": "O1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "edge",
+   "source": "X",
+   "target": "Y",
+   "direction": "->",
+   "description": "X -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "edge",
+   "source": "X",
+   "target": "W1",
+   "direction": "->",
+   "description": "X -> W1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0007",
+   "type": "edge",
+   "source": "W1",
+   "target": "Y",
+   "direction": "->",
+   "description": "W1 -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0008",
+   "type": "edge",
+   "source": "O1",
+   "target": "Y",
+   "direction": "->",
+   "description": "O1 -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0009",
+   "type": "edge",
+   "source": "W1",
+   "target": "X",
+   "direction": "<->",
+   "description": "W1 <-> X",
+   "fixed_status": null,
+   "observed": true
+  }
+ ],
+ "timing": {
+  "X": [
+   2
+  ],
+  "W1": [
+   4,
+   7
+  ],
+  "O1": [
+   6
+  ],
+  "Y": [
+   8
+  ]
+ },
+ "optional_nodes": [
+  "O1"
+ ],
+ "n_nodes": 4,
+ "n_free_directed": 3,
+ "n_free_bidirected": 1,
+ "n_eligible_pairs": 5,
+ "n_models_spec": 144,
+ "n_models_python": 144,
+ "flex_node": "W1"
+}

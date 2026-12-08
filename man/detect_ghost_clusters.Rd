@@ -2,156 +2,111 @@
 % Please edit documentation in R/detect_ghost_clusters.R
 \name{detect_ghost_clusters}
 \alias{detect_ghost_clusters}
-\title{Detect ghost clusters via compatibility profile clustering}
+\title{Detect ghost clusters in a multiverse}
 \usage{
 detect_ghost_clusters(
-  dyads,
+  mv,
   prior_model = NULL,
+  score = c("similarity", "mas", "identified"),
+  n_neighbors = 15L,
   eps = 0.5,
   min_samples = 5L,
   umap_components = 2L,
-  umap_n_neighbors = 15L,
   umap_min_dist = 0.1,
-  umap_metric = "euclidean",
   random_state = 42L,
   internal_threshold = 0.6,
   prior_threshold = 0.4,
-  score_field = "similarity_rate",
-  url = getOption("theoRy.engine_url", "http://localhost:8000")
+  max_models = 20000L,
+  verbose = FALSE
 )
 }
 \arguments{
-\item{dyads}{A dyad matrix data frame returned by
-\code{\link{build_dyad_matrix}}. The object must include its
-\code{theory_context} attribute, which is added automatically by
-\code{build_dyad_matrix()}.}
+\item{mv}{A \code{theory_multiverse} (exact or sampled; a symbolic
+multiverse is refused, build one with \code{mode = "sampled"}).}
 
-\item{prior_model}{Optional model ID (e.g. \code{"M0001"}) for ghost
-detection contrast analysis. When \code{NULL} (default), only clustering
-is performed without ghost identification.}
+\item{prior_model}{Optional model id for the ghost contrast. For a sampled
+multiverse the ids are \code{"S0001"}, \code{"S0002"}, ... (draw order).
+When \code{NULL}, clusters are found but not labelled.}
 
-\item{eps}{DBSCAN eps parameter controlling neighborhood radius. Must be
-positive. Defaults to 0.5.}
+\item{score}{Compatibility score for the cluster statistics: \code{"similarity"}
+(structural similarity), \code{"mas"} or \code{"identified"} (class counts
+within the cluster, spec 6.2). The neighbour graph always uses similarity.}
 
-\item{min_samples}{DBSCAN min_samples parameter. Must be at least 2.
-Defaults to 5.}
+\item{n_neighbors}{UMAP neighbourhood size (including the model itself).}
 
-\item{umap_components}{Number of dimensions for UMAP reduction (2 or 3).
-Defaults to 2.}
+\item{eps}{DBSCAN radius in the embedding. The embedding has an arbitrary
+scale: treat \code{eps} as a sensitivity parameter and sweep it.}
 
-\item{umap_n_neighbors}{UMAP n_neighbors parameter. Defaults to 15.}
+\item{min_samples}{DBSCAN \code{minPts}; at least 2.}
 
-\item{umap_min_dist}{UMAP min_dist parameter. Must be in [0, 1].
-Defaults to 0.1.}
+\item{umap_components}{2 or 3.}
 
-\item{umap_metric}{Distance metric for UMAP. Defaults to "euclidean".}
+\item{umap_min_dist}{UMAP \code{min_dist}, in [0, 1].}
 
-\item{random_state}{Random seed for reproducibility. Defaults to 42.
-Use \code{NULL} for non-deterministic results.}
+\item{random_state}{Seed (\code{set.seed()}, restored afterwards) for UMAP
+and for subsampling; \code{NULL} for no seeding.}
 
-\item{internal_threshold}{Minimum internal_compatibility for a cluster to be
-considered internally consistent. Must be in [0, 1]. Defaults to 0.6.}
+\item{internal_threshold, prior_threshold}{Label rules: a cluster is
+\code{"fragmented"} if its internal compatibility is below
+\code{internal_threshold}, else \code{"ghost"} if its prior compatibility
+is below \code{prior_threshold}, else \code{"mainstream"}.}
 
-\item{prior_threshold}{Minimum prior_compatibility for a cluster to be
-considered mainstream (aligned with prior). Must be in [0, 1].
-Defaults to 0.4.}
+\item{max_models}{Largest number of models clustered. A larger exact
+multiverse is subsampled uniformly without replacement (and said so in
+\code{diagnostics}); a sampled multiverse is clustered on its draws. The
+prior model is always part of the clustered set (it replaces one random
+draw when the multiverse is subsampled), and models of an exact multiverse
+keep their \code{"M..."} ids.}
 
-\item{score_field}{Dyad column to use as the compatibility score. Must be
-exactly one of \code{"similarity_rate"}, \code{"mas_compatible"}, or
-\code{"identified_compatible"}. Defaults to \code{"similarity_rate"}.}
-
-\item{url}{Base URL of the theoRy Python backend API. Defaults to
-\code{getOption("theoRy.engine_url", "http://localhost:8000")}.}
+\item{verbose}{If `TRUE`, print a one-line message about the ghost clusters
+found (default `FALSE`).}
 }
 \value{
-A list with components:
-  \item{cluster_assignments}{Data frame with columns \code{model_id} and
-    \code{cluster_id}. Noise models have \code{NA} for \code{cluster_id}.}
-  \item{cluster_summaries}{Data frame with columns \code{cluster_id},
-    \code{model_count}, and \code{internal_compatibility}.}
-  \item{ghost_clusters}{Data frame with columns \code{cluster_id},
-    \code{model_count}, \code{internal_compatibility},
-    \code{prior_compatibility}, \code{prior_distance}, \code{label}, and
-    \code{representative_models} (list-column). Empty when no prior is
-    supplied or no ghosts are detected.}
-  \item{embedding_2d}{Data frame with columns \code{model_id}, \code{x},
-    and \code{y} for visualization.}
+An object of class \code{"theory_clusters"} (a list):
+  \item{cluster_assignments}{\code{model_id}, \code{cluster_id} (\code{NA} = noise).}
+  \item{cluster_summaries}{\code{cluster_id}, \code{model_count},
+    \code{internal_compatibility}, \code{n_classes}, \code{top_class_share}
+    (share of the largest causal-equivalence class: close to 1 means one
+    class, small means a tight cluster spread over many classes).}
+  \item{ghost_clusters}{Clusters labelled \code{"ghost"}:
+    \code{cluster_id}, \code{model_count}, \code{internal_compatibility},
+    \code{prior_compatibility}, \code{prior_distance}, \code{label},
+    \code{representative_models} (list column). Empty without a prior.}
+  \item{cluster_contrast}{The same columns for every cluster (all labels).}
+  \item{embedding_2d}{\code{model_id}, \code{x}, \code{y} (and \code{z}).}
+  \item{cluster_by_class}{\code{cluster_id}, \code{class_id}, \code{n}.}
+  \item{diagnostics}{\code{n_models}, \code{n_clustered}, \code{sampled},
+    \code{cluster_count}, \code{noise_count}, \code{degenerate_metric},
+    \code{reason} (why no clusters, or \code{NA}), \code{parameters}.}
+  \item{prior_model_id}{The prior model id, or \code{NULL}.}
 }
 \description{
-Discovers internally consistent but "invisible" theoretical traditions by
-clustering compatibility profiles and contrasting them against a user prior
-model. Uses UMAP for dimensionality reduction and DBSCAN for clustering.
+Finds internally consistent but "invisible" theoretical traditions: groups of
+models that are structurally alike and far from a prior model. The
+neighbour graph is the exact k-nearest-neighbour graph under the Jaccard
+distance \eqn{1 - s} of the structural similarity (spec 4.2) between claim
+tables; it is built without an N x N matrix. The graph is embedded with
+\code{uwot::umap()} and the embedding is clustered with
+\code{dbscan::dbscan()}. Clusters are then qualified by their internal
+compatibility and their compatibility with the prior model.
 }
 \details{
-Ghost cluster detection works by:
-\enumerate{
-  \item Building compatibility profile vectors from dyad records
-  \item Reducing dimensionality with UMAP
-  \item Clustering with DBSCAN
-  \item Contrasting each cluster against the user's prior model
-}
-
-Clusters are labeled as:
-\itemize{
-  \item \code{"ghost"}: High internal compatibility but low prior
-    compatibility (invisible from the prior's perspective)
-  \item \code{"mainstream"}: High prior compatibility (aligned with prior)
-  \item \code{"fragmented"}: Low internal compatibility
-}
-
-When ghost clusters are detected, a summary message is printed showing
-the number of ghost clusters, total models, and the top ghost cluster
-with representative models.
-
-DBSCAN's \code{eps} is a sensitivity parameter rather than a fixed
-substantive threshold, especially after UMAP because UMAP coordinates have
-arbitrary scale. For small synthetic simulations, use
-\code{min_samples = 2} and consider a sweep over plausible \code{eps}
-values. A robust ghost-cluster result should appear across a stable plateau
-of \code{eps} values, not only at one narrow setting. A practical default
-reporting rule is to choose the smallest \code{eps} in the plateau that
-gives the expected number of clusters with no noise points and the same
-ghost-cluster count.
+Cost: O(N^2) similarity evaluations in C++ (bit operations), O(N k)
+  memory. A model's class (spec 5) is its MAS / identified / adjustment-set
+  profile; \code{cluster_by_class} shows how many classes a cluster spans.
 }
 \examples{
-\dontrun{
-start_theory_engine()
-
-reg <- build_component_registry(c("X", "Y", "Z"), timing = c(1, 2, 3))
-states <- expand_model_states(reg, mode = "exhaustive",
-  edge_statuses = c("causal", "unknown"))
-dyads <- build_dyad_matrix(reg, states, mode = "basic")
-
-# Clustering with ghost detection
-result <- detect_ghost_clusters(dyads, prior_model = "M0001")
-result$ghost_clusters
-
-# Clustering without prior
-result_no_prior <- detect_ghost_clusters(dyads)
-result_no_prior$cluster_summaries
-
-# Sensitivity check for DBSCAN eps
-eps_grid <- seq(0.1, 2.0, by = 0.1)
-eps_check <- lapply(eps_grid, function(e) {
-  res <- suppressMessages(detect_ghost_clusters(
-    dyads,
-    prior_model = "M0001",
-    eps = e,
-    min_samples = 2,
-    umap_n_neighbors = 2
-  ))
-  data.frame(
-    eps = e,
-    clusters = length(unique(na.omit(res$cluster_assignments$cluster_id))),
-    noise = sum(is.na(res$cluster_assignments$cluster_id)),
-    ghosts = nrow(res$ghost_clusters)
-  )
-})
-eps_check <- do.call(rbind, eps_check)
-valid_eps <- subset(eps_check, clusters == 2 & noise == 0 & ghosts == 1)
-chosen_eps <- min(valid_eps$eps)
-
-stop_theory_engine()
+\donttest{
+if (requireNamespace("uwot", quietly = TRUE) && requireNamespace("dbscan", quietly = TRUE)) {
+  reg <- build_component_registry(c("X", "M", "Y", "Z"), timing = c(1, 2, 3, 1),
+                                  exposure = "X", outcome = "Y")
+  mv <- build_multiverse(reg)
+  cl <- detect_ghost_clusters(mv, prior_model = "M0001", min_samples = 3)
+  cl
+  cl$cluster_contrast
 }
-
+}
+}
+\seealso{
+[plot_cluster_embedding()], [plot_ghost_contrast()]
 }

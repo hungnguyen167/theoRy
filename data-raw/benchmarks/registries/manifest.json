@@ -1,0 +1,522 @@
+[
+ {
+  "name": "sparse_k01",
+  "family": "sparse",
+  "k": 1,
+  "n_nodes": 3,
+  "n_free_directed": 1,
+  "n_free_bidirected": 0,
+  "n_models_spec": 3,
+  "n_models_python": 3
+ },
+ {
+  "name": "sparse_k02",
+  "family": "sparse",
+  "k": 2,
+  "n_nodes": 3,
+  "n_free_directed": 2,
+  "n_free_bidirected": 0,
+  "n_models_spec": 9,
+  "n_models_python": 9
+ },
+ {
+  "name": "sparse_k03",
+  "family": "sparse",
+  "k": 3,
+  "n_nodes": 4,
+  "n_free_directed": 3,
+  "n_free_bidirected": 0,
+  "n_models_spec": 27,
+  "n_models_python": 27
+ },
+ {
+  "name": "sparse_k04",
+  "family": "sparse",
+  "k": 4,
+  "n_nodes": 4,
+  "n_free_directed": 4,
+  "n_free_bidirected": 0,
+  "n_models_spec": 81,
+  "n_models_python": 81
+ },
+ {
+  "name": "sparse_k05",
+  "family": "sparse",
+  "k": 5,
+  "n_nodes": 5,
+  "n_free_directed": 5,
+  "n_free_bidirected": 0,
+  "n_models_spec": 243,
+  "n_models_python": 243
+ },
+ {
+  "name": "sparse_k06",
+  "family": "sparse",
+  "k": 6,
+  "n_nodes": 5,
+  "n_free_directed": 6,
+  "n_free_bidirected": 0,
+  "n_models_spec": 729,
+  "n_models_python": 729
+ },
+ {
+  "name": "sparse_k07",
+  "family": "sparse",
+  "k": 7,
+  "n_nodes": 6,
+  "n_free_directed": 7,
+  "n_free_bidirected": 0,
+  "n_models_spec": 2187,
+  "n_models_python": 2187
+ },
+ {
+  "name": "sparse_k08",
+  "family": "sparse",
+  "k": 8,
+  "n_nodes": 6,
+  "n_free_directed": 8,
+  "n_free_bidirected": 0,
+  "n_models_spec": 6561,
+  "n_models_python": 6561
+ },
+ {
+  "name": "sparse_k09",
+  "family": "sparse",
+  "k": 9,
+  "n_nodes": 7,
+  "n_free_directed": 9,
+  "n_free_bidirected": 0,
+  "n_models_spec": 19683,
+  "n_models_python": 19683
+ },
+ {
+  "name": "sparse_k10",
+  "family": "sparse",
+  "k": 10,
+  "n_nodes": 7,
+  "n_free_directed": 10,
+  "n_free_bidirected": 0,
+  "n_models_spec": 59049,
+  "n_models_python": 59049
+ },
+ {
+  "name": "sparse_k11",
+  "family": "sparse",
+  "k": 11,
+  "n_nodes": 8,
+  "n_free_directed": 11,
+  "n_free_bidirected": 0,
+  "n_models_spec": 177147,
+  "n_models_python": 177147
+ },
+ {
+  "name": "sparse_k12",
+  "family": "sparse",
+  "k": 12,
+  "n_nodes": 8,
+  "n_free_directed": 12,
+  "n_free_bidirected": 0,
+  "n_models_spec": 531441,
+  "n_models_python": 531441
+ },
+ {
+  "name": "sparse_k13",
+  "family": "sparse",
+  "k": 13,
+  "n_nodes": 9,
+  "n_free_directed": 13,
+  "n_free_bidirected": 0,
+  "n_models_spec": 1594323,
+  "n_models_python": 1594323
+ },
+ {
+  "name": "sparse_k14",
+  "family": "sparse",
+  "k": 14,
+  "n_nodes": 9,
+  "n_free_directed": 14,
+  "n_free_bidirected": 0,
+  "n_models_spec": 4782969,
+  "n_models_python": 4782969
+ },
+ {
+  "name": "sparse_k15",
+  "family": "sparse",
+  "k": 15,
+  "n_nodes": 10,
+  "n_free_directed": 15,
+  "n_free_bidirected": 0,
+  "n_models_spec": 14348907,
+  "n_models_python": 14348907
+ },
+ {
+  "name": "sparse_k16",
+  "family": "sparse",
+  "k": 16,
+  "n_nodes": 10,
+  "n_free_directed": 16,
+  "n_free_bidirected": 0,
+  "n_models_spec": 43046721,
+  "n_models_python": 43046721
+ },
+ {
+  "name": "sparse_k17",
+  "family": "sparse",
+  "k": 17,
+  "n_nodes": 11,
+  "n_free_directed": 17,
+  "n_free_bidirected": 0,
+  "n_models_spec": 129140163,
+  "n_models_python": 129140163
+ },
+ {
+  "name": "sparse_k18",
+  "family": "sparse",
+  "k": 18,
+  "n_nodes": 11,
+  "n_free_directed": 18,
+  "n_free_bidirected": 0,
+  "n_models_spec": 387420489,
+  "n_models_python": 387420489
+ },
+ {
+  "name": "sparse_k19",
+  "family": "sparse",
+  "k": 19,
+  "n_nodes": 12,
+  "n_free_directed": 19,
+  "n_free_bidirected": 0,
+  "n_models_spec": 1162261467,
+  "n_models_python": 1162261467
+ },
+ {
+  "name": "sparse_k20",
+  "family": "sparse",
+  "k": 20,
+  "n_nodes": 12,
+  "n_free_directed": 20,
+  "n_free_bidirected": 0,
+  "n_models_spec": 3486784401,
+  "n_models_python": 3486784401
+ },
+ {
+  "name": "dense_k01",
+  "family": "dense",
+  "k": 1,
+  "n_nodes": 3,
+  "n_free_directed": 1,
+  "n_free_bidirected": 0,
+  "n_models_spec": 3,
+  "n_models_python": 3
+ },
+ {
+  "name": "dense_k02",
+  "family": "dense",
+  "k": 2,
+  "n_nodes": 3,
+  "n_free_directed": 2,
+  "n_free_bidirected": 0,
+  "n_models_spec": 9,
+  "n_models_python": 9
+ },
+ {
+  "name": "dense_k03",
+  "family": "dense",
+  "k": 3,
+  "n_nodes": 4,
+  "n_free_directed": 3,
+  "n_free_bidirected": 0,
+  "n_models_spec": 27,
+  "n_models_python": 27
+ },
+ {
+  "name": "dense_k04",
+  "family": "dense",
+  "k": 4,
+  "n_nodes": 4,
+  "n_free_directed": 4,
+  "n_free_bidirected": 0,
+  "n_models_spec": 81,
+  "n_models_python": 81
+ },
+ {
+  "name": "dense_k05",
+  "family": "dense",
+  "k": 5,
+  "n_nodes": 4,
+  "n_free_directed": 5,
+  "n_free_bidirected": 0,
+  "n_models_spec": 243,
+  "n_models_python": 243
+ },
+ {
+  "name": "dense_k06",
+  "family": "dense",
+  "k": 6,
+  "n_nodes": 5,
+  "n_free_directed": 6,
+  "n_free_bidirected": 0,
+  "n_models_spec": 729,
+  "n_models_python": 729
+ },
+ {
+  "name": "dense_k07",
+  "family": "dense",
+  "k": 7,
+  "n_nodes": 5,
+  "n_free_directed": 7,
+  "n_free_bidirected": 0,
+  "n_models_spec": 2187,
+  "n_models_python": 2187
+ },
+ {
+  "name": "dense_k08",
+  "family": "dense",
+  "k": 8,
+  "n_nodes": 5,
+  "n_free_directed": 8,
+  "n_free_bidirected": 0,
+  "n_models_spec": 6561,
+  "n_models_python": 6561
+ },
+ {
+  "name": "dense_k09",
+  "family": "dense",
+  "k": 9,
+  "n_nodes": 5,
+  "n_free_directed": 9,
+  "n_free_bidirected": 0,
+  "n_models_spec": 19683,
+  "n_models_python": 19683
+ },
+ {
+  "name": "dense_k10",
+  "family": "dense",
+  "k": 10,
+  "n_nodes": 6,
+  "n_free_directed": 10,
+  "n_free_bidirected": 0,
+  "n_models_spec": 59049,
+  "n_models_python": 59049
+ },
+ {
+  "name": "dense_k11",
+  "family": "dense",
+  "k": 11,
+  "n_nodes": 6,
+  "n_free_directed": 11,
+  "n_free_bidirected": 0,
+  "n_models_spec": 177147,
+  "n_models_python": 177147
+ },
+ {
+  "name": "dense_k12",
+  "family": "dense",
+  "k": 12,
+  "n_nodes": 6,
+  "n_free_directed": 12,
+  "n_free_bidirected": 0,
+  "n_models_spec": 531441,
+  "n_models_python": 531441
+ },
+ {
+  "name": "dense_k13",
+  "family": "dense",
+  "k": 13,
+  "n_nodes": 6,
+  "n_free_directed": 13,
+  "n_free_bidirected": 0,
+  "n_models_spec": 1594323,
+  "n_models_python": 1594323
+ },
+ {
+  "name": "dense_k14",
+  "family": "dense",
+  "k": 14,
+  "n_nodes": 6,
+  "n_free_directed": 14,
+  "n_free_bidirected": 0,
+  "n_models_spec": 4782969,
+  "n_models_python": 4782969
+ },
+ {
+  "name": "dense_k15",
+  "family": "dense",
+  "k": 15,
+  "n_nodes": 7,
+  "n_free_directed": 15,
+  "n_free_bidirected": 0,
+  "n_models_spec": 14348907,
+  "n_models_python": 14348907
+ },
+ {
+  "name": "dense_k16",
+  "family": "dense",
+  "k": 16,
+  "n_nodes": 7,
+  "n_free_directed": 16,
+  "n_free_bidirected": 0,
+  "n_models_spec": 43046721,
+  "n_models_python": 43046721
+ },
+ {
+  "name": "dense_k17",
+  "family": "dense",
+  "k": 17,
+  "n_nodes": 7,
+  "n_free_directed": 17,
+  "n_free_bidirected": 0,
+  "n_models_spec": 129140163,
+  "n_models_python": 129140163
+ },
+ {
+  "name": "dense_k18",
+  "family": "dense",
+  "k": 18,
+  "n_nodes": 7,
+  "n_free_directed": 18,
+  "n_free_bidirected": 0,
+  "n_models_spec": 387420489,
+  "n_models_python": 387420489
+ },
+ {
+  "name": "dense_k19",
+  "family": "dense",
+  "k": 19,
+  "n_nodes": 7,
+  "n_free_directed": 19,
+  "n_free_bidirected": 0,
+  "n_models_spec": 1162261467,
+  "n_models_python": 1162261467
+ },
+ {
+  "name": "dense_k20",
+  "family": "dense",
+  "k": 20,
+  "n_nodes": 7,
+  "n_free_directed": 20,
+  "n_free_bidirected": 0,
+  "n_models_spec": 3486784401,
+  "n_models_python": 3486784401
+ },
+ {
+  "name": "mixed_k01",
+  "family": "mixed",
+  "k": 1,
+  "n_nodes": 3,
+  "n_free_directed": 1,
+  "n_free_bidirected": 0,
+  "n_models_spec": 4,
+  "n_models_python": 5
+ },
+ {
+  "name": "mixed_k02",
+  "family": "mixed",
+  "k": 2,
+  "n_nodes": 3,
+  "n_free_directed": 1,
+  "n_free_bidirected": 1,
+  "n_models_spec": 12,
+  "n_models_python": 12
+ },
+ {
+  "name": "mixed_k03",
+  "family": "mixed",
+  "k": 3,
+  "n_nodes": 4,
+  "n_free_directed": 2,
+  "n_free_bidirected": 1,
+  "n_models_spec": 48,
+  "n_models_python": 48
+ },
+ {
+  "name": "mixed_k04",
+  "family": "mixed",
+  "k": 4,
+  "n_nodes": 4,
+  "n_free_directed": 3,
+  "n_free_bidirected": 1,
+  "n_models_spec": 144,
+  "n_models_python": 144
+ },
+ {
+  "name": "mixed_k05",
+  "family": "mixed",
+  "k": 5,
+  "n_nodes": 5,
+  "n_free_directed": 4,
+  "n_free_bidirected": 1,
+  "n_models_spec": 240,
+  "n_models_python": 312
+ },
+ {
+  "name": "mixed_k06",
+  "family": "mixed",
+  "k": 6,
+  "n_nodes": 5,
+  "n_free_directed": 4,
+  "n_free_bidirected": 2,
+  "n_models_spec": 720,
+  "n_models_python": 900
+ },
+ {
+  "name": "mixed_k07",
+  "family": "mixed",
+  "k": 7,
+  "n_nodes": 6,
+  "n_free_directed": 5,
+  "n_free_bidirected": 2,
+  "n_models_spec": 1920,
+  "n_models_python": 2496
+ },
+ {
+  "name": "mixed_k08",
+  "family": "mixed",
+  "k": 8,
+  "n_nodes": 6,
+  "n_free_directed": 6,
+  "n_free_bidirected": 2,
+  "n_models_spec": 7776,
+  "n_models_python": 9072
+ },
+ {
+  "name": "mixed_k09",
+  "family": "mixed",
+  "k": 9,
+  "n_nodes": 7,
+  "n_free_directed": 7,
+  "n_free_bidirected": 2,
+  "n_models_spec": 23328,
+  "n_models_python": 27216
+ },
+ {
+  "name": "mixed_k10",
+  "family": "mixed",
+  "k": 10,
+  "n_nodes": 7,
+  "n_free_directed": 8,
+  "n_free_bidirected": 2,
+  "n_models_spec": 93312,
+  "n_models_python": 93312
+ },
+ {
+  "name": "mixed_k11",
+  "family": "mixed",
+  "k": 11,
+  "n_nodes": 8,
+  "n_free_directed": 9,
+  "n_free_bidirected": 2,
+  "n_models_spec": 279936,
+  "n_models_python": 279936
+ },
+ {
+  "name": "mixed_k12",
+  "family": "mixed",
+  "k": 12,
+  "n_nodes": 8,
+  "n_free_directed": 10,
+  "n_free_bidirected": 2,
+  "n_models_spec": 559872,
+  "n_models_python": 699840
+ }
+]

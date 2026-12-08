@@ -1,0 +1,131 @@
+{
+ "name": "dense_k05",
+ "family": "dense",
+ "k": 5,
+ "seed": 20261203,
+ "exposure": "X",
+ "outcome": "Y",
+ "registry": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "X",
+   "target": null,
+   "direction": null,
+   "description": "X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "Y",
+   "target": null,
+   "direction": null,
+   "description": "Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "W1",
+   "target": null,
+   "direction": null,
+   "description": "W1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "node",
+   "source": "W2",
+   "target": null,
+   "direction": null,
+   "description": "W2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "edge",
+   "source": "X",
+   "target": "Y",
+   "direction": "->",
+   "description": "X -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "edge",
+   "source": "X",
+   "target": "W2",
+   "direction": "->",
+   "description": "X -> W2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0007",
+   "type": "edge",
+   "source": "W1",
+   "target": "X",
+   "direction": "->",
+   "description": "W1 -> X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0008",
+   "type": "edge",
+   "source": "W1",
+   "target": "Y",
+   "direction": "->",
+   "description": "W1 -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0009",
+   "type": "edge",
+   "source": "W1",
+   "target": "W2",
+   "direction": "->",
+   "description": "W1 -> W2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0010",
+   "type": "edge",
+   "source": "W2",
+   "target": "Y",
+   "direction": "->",
+   "description": "W2 -> Y",
+   "fixed_status": null,
+   "observed": true
+  }
+ ],
+ "timing": {
+  "W1": [
+   2
+  ],
+  "X": [
+   4
+  ],
+  "W2": [
+   6
+  ],
+  "Y": [
+   8
+  ]
+ },
+ "optional_nodes": [],
+ "n_nodes": 4,
+ "n_free_directed": 5,
+ "n_free_bidirected": 0,
+ "n_eligible_pairs": 5,
+ "n_models_spec": 243,
+ "n_models_python": 243
+}

@@ -2,181 +2,87 @@
 % Please edit documentation in R/analyze_theory.R
 \name{analyze_theory}
 \alias{analyze_theory}
-\title{Run the full theoRy analysis pipeline in one call}
+\title{Analyse a theory in one call}
 \usage{
 analyze_theory(
-  nodes = NULL,
-  timing = NULL,
-  exposure = NULL,
-  outcome = NULL,
+  registry,
+  mode = c("exact", "sampled", "symbolic"),
   prior_model = NULL,
-  mode = c("exhaustive", "sampled", "symbolic"),
-  n_models = 200L,
-  seed = 42L,
-  node_policy = c("all-present", "vary"),
-  top_k = 10L,
+  metric = c("similarity", "mas", "identified"),
   crux_mode = c("marginal", "global"),
-  global_status = NULL,
-  plot = FALSE,
+  set_size = 1L,
+  top_k = 10L,
+  edge_statuses = c("causal", "unknown", "non-causal"),
+  bidirected_statuses = c("present", "absent"),
+  max_models = NULL,
+  n_sample = 1000L,
+  seed = NULL,
   eps = 0.5,
   min_samples = 5L,
-  url = getOption("theoRy.engine_url", "http://localhost:8000"),
-  input_mode = c("programmatic", "interactive"),
-  constraints = NULL,
-  include_bidirectional = FALSE,
-  time_points = NULL,
-  timing_options = NULL,
-  optional_nodes = character(),
-  max_models = 10000L,
-  allow_large = FALSE,
-  causal_backend = c("r", "auto", "native"),
-  compatibility_metric = c("similarity_rate", "mas_compatible", "identified_compatible")
+  plot = FALSE
 )
 }
 \arguments{
-\item{nodes}{Character vector of variable names in \code{"programmatic"}
-input mode. Omit it in \code{"interactive"} mode.}
+\item{registry}{A registry from [build_component_registry()], or an
+existing `theory_multiverse` (then `mode`, `n_sample`, `seed`,
+`edge_statuses`, `bidirected_statuses` and `max_models` are ignored).}
 
-\item{timing}{Integer vector of chronological positions (all values >= 1),
-parallel to \code{nodes}. Use \code{NA} for a non-focal node whose
-possible positions are supplied by \code{time_points}. When \code{NULL}
-and both \code{exposure} and \code{outcome} are supplied, programmatic
-mode requires \code{time_points} for unspecified non-focal nodes.}
+\item{mode}{`"exact"` (default), `"sampled"` or `"symbolic"`; see
+[build_multiverse()]. In sampled mode no profiles are computed and
+compatibility and crux are estimates with standard errors.}
 
-\item{exposure}{Name of the exposure variable. Required in programmatic
-mode and collected in interactive mode.}
+\item{prior_model}{Optional model id for the ghost-cluster contrast
+(`"M0001"`, ...; `"S0001"`, ... in sampled mode). It is validated before
+the analysis starts, and it is always part of the clustered models, even
+when the multiverse has more than 20000 models and is subsampled for
+clustering (see `max_models` of [detect_ghost_clusters()]). `NULL` skips
+clustering.}
 
-\item{outcome}{Name of the outcome variable. Required in programmatic mode
-and collected in interactive mode.}
+\item{metric, crux_mode, set_size}{Passed to [find_crux()].}
 
-\item{prior_model}{Optional model ID (e.g. \code{"M0001"}) for ghost
-cluster detection contrast analysis. When \code{NULL} (default),
-ghost detection is skipped.}
+\item{top_k}{Number of crux rows shown by `print()` and `summary()`.}
 
-\item{mode}{Model expansion mode: \code{"exhaustive"} (default),
-\code{"sampled"}, or \code{"symbolic"}. Concrete marginal/global crux
-analysis requires a resolution-closed multiverse. Sampled expansion is
-therefore suitable only when the resulting sample is resolution-closed;
-otherwise Delta-U reports a completion-coverage error.}
+\item{edge_statuses, bidirected_statuses, max_models}{Passed to
+[build_multiverse()].}
 
-\item{n_models}{Number of models to sample in \code{"sampled"} mode.
-Defaults to 200.}
+\item{n_sample, seed}{Sampled mode: number of draws and seed.}
 
-\item{seed}{Random seed for reproducible sampling. Defaults to 42.}
+\item{eps, min_samples}{Clustering parameters, see [detect_ghost_clusters()].}
 
-\item{node_policy}{Controls node-subset generation: \code{"all-present"}
-(default) includes every node in every model; \code{"vary"} generates
-models with variable node scope. With \code{"vary"}, both
-\code{exposure} and \code{outcome} must be present. Ignored in
-\code{"symbolic"} mode.}
-
-\item{top_k}{Maximum number of components to return in the Delta-U
-ranking. Defaults to 10.}
-
-\item{crux_mode}{Crux semantics forwarded to
-\code{\link{compute_delta_u}}: \code{"marginal"} (default) ranks
-applicable edges that are unknown in at least one model; \code{"global"}
-ranks each non-preset edge after
-evaluating both causal and non-causal global forcing directions across
-every model where that edge is applicable, including unknown and opposite
-resolved statuses. In either concrete mode, only a hypothetical directed
-causal branch can exclude timing-ineligible model slots (missing endpoint
-timing or source timing greater than or equal to target timing); the
-original baseline is not mutated, and non-causal/bidirected branches do
-not timing-prune. Not available in symbolic mode.}
-
-\item{global_status}{Deprecated compatibility argument retained for callers
-of earlier releases. When supplied in global mode it must be
-\code{"causal"} or \code{"non-causal"}, is ignored because both
-directions are evaluated, and is not sent to the backend. It must be
-\code{NULL} in marginal mode.}
-
-\item{plot}{Logical. When \code{TRUE}, generate standard plots
-(dyad heatmap, crux ranking, cluster embedding when available).
-Defaults to \code{FALSE}.}
-
-\item{eps}{DBSCAN eps parameter for ghost detection. Defaults to 0.5.}
-
-\item{min_samples}{DBSCAN min_samples parameter. Defaults to 5.}
-
-\item{url}{Base URL of the theoRy Python backend. Defaults to
-\code{getOption("theoRy.engine_url", "http://localhost:8000")}.}
-
-\item{input_mode}{Either \code{"programmatic"} (default) or
-\code{"interactive"}. Interactive mode runs the guided registry
-questionnaire before the analysis and prints a programmatic call that
-recreates the selected multiverse.}
-
-\item{constraints, include_bidirectional, time_points, timing_options}{Registry
-options forwarded to \code{build_component_registry()} in programmatic
-mode. Values in \code{time_points} and \code{timing_options} must be
-integer positions >= 1.}
-
-\item{optional_nodes}{Character vector of nodes allowed to be absent,
-forwarded to \code{build_component_registry()} in programmatic mode.}
-
-\item{max_models, allow_large}{Expansion safety controls forwarded to
-\code{expand_model_states()}.}
-
-\item{causal_backend}{Causal backend passed to \code{build_dyad_matrix()}.
-Defaults to \code{"r"} for adjustment-set computation through
-Dagitty/CausalEffect. The identified-compatibility predicate uses native
-fixed-direct complete-conditioning d-separation.}
-
-\item{compatibility_metric}{Compatibility metric used to score each dyad:
-\code{"similarity_rate"} (default), \code{"mas_compatible"}, or
-\code{"identified_compatible"}. The two causal metrics require
-\code{exposure} and \code{outcome} in the dyads' theory context. Non-default
-metrics are not available in symbolic mode.}
+\item{plot}{If `TRUE`, also return a list of standard plots (crux ranking,
+component status heatmap, dyad heatmap and, with clusters, the cluster
+embedding); heatmaps need a materialised multiverse.}
 }
 \value{
-A list with components:
-  \item{registry}{Data frame from \code{\link{build_component_registry}}.}
-  \item{states}{Data frame from \code{\link{expand_model_states}}.}
-  \item{dyads}{Data frame from \code{\link{build_dyad_matrix}}.}
-  \item{delta_u_rankings}{Data frame from \code{\link{compute_delta_u}}.}
-  \item{ghost_clusters}{List from \code{\link{detect_ghost_clusters}} or
-    \code{NULL} when no prior model is supplied.}
-  \item{summary}{Character vector of human-readable key findings, including
-    model and non-outcome-node counts, available-dyad compatibility
-    percentages, the most common MAS, the MAS uniquely enabling the most
-    compatible model dyads, a single one-line summary entry (with component
-    descriptions separated by semicolons) containing the selected concrete
-    crux mode heading and up to the top three ranked Delta-U components, and
-    available ghost-cluster counts. Each
-    reported crux includes its component ID, edge direction/source-target,
-    recommended resolution, and Delta-U. With
-    timing-pruned models, the selected best-resolution line also reports a
-    concise branch-specific timing-pruned model count; per-direction model
-    and dyad counts remain available in \code{delta_u_rankings}. With
-    \code{node_policy = "vary"}, the summary also identifies
-    the declared node most often differing between identified-incompatible
-    pairs where both effects and both node-presence sets are available.}
-  \item{plots}{Named list of \code{ggplot} objects or \code{NULL} when
-    \code{plot = FALSE}.}
+An object of class `"theory_analysis"`, a list with
+  \describe{
+  \item{`multiverse`}{The `theory_multiverse`.}
+  \item{`profiles`}{A `theory_profiles` object, or `NULL` (sampled).}
+  \item{`compatibility`}{A `theory_compatibility` table.}
+  \item{`crux`}{A `theory_crux` table.}
+  \item{`disagreement`}{The [component_disagreement()] table.}
+  \item{`zones`}{A `theory_zones` object ([mas_zones()], minimal sets), or
+  `NULL` if it could not be computed.}
+  \item{`clusters`}{A `theory_clusters` object, or `NULL`.}
+  \item{`summary`}{A character vector of key findings.}
+  \item{`plots`}{A named list of `ggplot` objects, or `NULL`.}
+  \item{`settings`}{The arguments used.}
+  }
 }
 \description{
-Chains the five core theoRy pipeline steps - component registry,
-model-state expansion, dyad matrix, Delta-U crux ranking, and
-(optionally) ghost cluster detection - with sensible defaults and
-progress messages. Optionally generates standard visualizations.
+Runs the whole metatheoretical multiverse analysis for a registry: builds the
+multiverse ([build_multiverse()]), profiles the models
+([profile_models()]), measures compatibility ([compatibility()]), finds the
+crux ([find_crux()]), tabulates per-edge disagreement
+([component_disagreement()]) and, if a prior model is given and the `uwot`
+and `dbscan` packages are installed, looks for ghost clusters
+([detect_ghost_clusters()]).
 }
 \examples{
-\dontrun{
-start_theory_engine()
-
-result <- analyze_theory(
-  nodes = c("X1", "X2", "Y"),
-  timing = c(1, 2, 3),
-  exposure = "X1",
-  outcome = "Y",
-  prior_model = "M0001",
-  plot = TRUE
-)
-cat(result$summary, sep = "\n")
-for (p in result$plots) print(p)
-
-stop_theory_engine()
-}
+reg <- build_component_registry(c("X", "M", "Y", "Z"), timing = c(1, 2, 3, 1),
+                                exposure = "X", outcome = "Y")
+res <- analyze_theory(reg)
+res
+res$crux
 
 }

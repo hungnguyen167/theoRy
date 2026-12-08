@@ -1,0 +1,350 @@
+---
+title: "Large theories: exact, sampled and symbolic modes"
+author: "Hung H. V. Nguyen and Nate Breznau"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Large theories: exact, sampled and symbolic modes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 3.6, fig.align = "center", dpi = 90)
+library(theoRy)
+data.table::setDTthreads(2)
+show <- function(x, digits = 4) {
+  x <- as.data.frame(x)
+  num <- vapply(x, is.numeric, NA)
+  x[num] <- lapply(x[num], round, digits)
+  x
+}
+# Run an expression, return its value and store the elapsed seconds.
+timings <- c()
+timed <- function(label, expr) {
+  t <- system.time(val <- expr)[["elapsed"]]
+  timings[label] <<- t
+  val
+}
+```
+
+The number of causal models grows exponentially with the number of uncertain
+edges: with three statuses per edge, $k$ uncertain edges give $3^k$ models. A
+theory with 14 uncertain edges has 4.8 million models, one with 30 has $2
+\times 10^{14}$. This vignette shows what theoRy does at those sizes and which
+mode to use.
+
+## Which mode?
+
+`build_multiverse(registry, mode = )` takes three values. All three give the
+same kinds of results (`compatibility()`, `find_crux()`); they differ in cost
+and exactness.
+
+| Mode | What it does | Output | Use it when |
+|---|---|---|---|
+| `"exact"` | Keeps every model (matrices are stored up to `materialize_limit`, 100,000 models by default). Models are grouped into classes. | Exact counts and rates. Per-model output (`multiverse_models()`, plots, clusters). | Up to about $10^7$ to $10^8$ models, depending on memory. |
+| `"sampled"` | Draws `n_sample` models and estimates the results from the draws. | Estimates with standard errors and confidence intervals. | Too many models to count, or the structure is dense; you accept sampling error. |
+| `"symbolic"` | Never lists models; counts the classes exactly by branching only over edges that can matter. | Exact counts and rates, up to $2^{127}$ models. No per-model output. | The theory is sparse in the sense explained below. |
+
+A short rule: use exact mode if the model count fits (check with
+`length(mv)`, which is cheap); try symbolic mode if it does not and exact
+numbers matter; use sampled mode when neither fits or when you need
+per-model output such as similarities or clusters.
+
+## Exact mode with 14 uncertain edges
+
+The theory has an exposure `X` at time 2, an outcome `Y` at time 3 and seven
+covariates `C1` to `C7` at time 1. Each covariate may affect `X` and `Y`: 14
+uncertain edges.
+
+```{r registry}
+nodes <- c("X", "Y", paste0("C", 1:7))
+reg <- build_component_registry(nodes, timing = c(2, 3, rep(1, 7)),
+                                exposure = "X", outcome = "Y")
+sum(is.na(reg$fixed_status[reg$type == "edge"]))   # free edges
+```
+
+```{r exact}
+mv <- timed("build", build_multiverse(reg))
+mv
+prof <- timed("profiles", profile_models(mv))
+comp <- timed("compatibility", compatibility(mv, prof))
+crux <- timed("crux (marginal, MAS)", find_crux(mv, "marginal", "mas", profiles = prof))
+crux_sim <- timed("crux (global, similarity)",
+                  find_crux(mv, "global", "similarity", profiles = prof))
+```
+
+The multiverse has `r format(length(mv), big.mark = ",")` models in
+`r nrow(prof$classes)` classes. Nothing is listed: `mv` says "not
+materialised". This is the *product representation*: the collection is
+described by blocks, and the models are generated on demand.
+
+```{r exact-times, echo = FALSE}
+data.frame(step = names(timings), seconds = round(timings, 2), row.names = NULL)
+```
+
+The times are for this machine and vary; the point is the order of magnitude.
+Compatibility is computed from class counts, so a class table of
+`r nrow(prof$classes)` rows replaces a matrix with
+$`r format(length(mv)^2, digits = 2, scientific = TRUE)`$ cells.
+
+```{r exact-results}
+show(comp[, c("metric", "rate", "compatible_dyads", "n_dyads")], 5)
+show(head(crux_sim[, c("rank", "source", "target", "delta_u", "best_resolution")], 4), 5)
+```
+
+Two things to note. First, MAS compatibility is very low (0.04%) in this
+multiverse, because most models are partial and have no valid adjustment set
+under the strict rule (`vignette("theoRy")`). Second, the covariates are
+interchangeable in this theory, so all 14 edges tie in the crux (gain
+0.032759 for similarity, tied edges ranked by component id). With real,
+asymmetric theories the ranking is more informative.
+
+Joint crux sets scale with the number of candidate sets: every pair of 14 edges
+is evaluated over four resolutions, and each evaluation recounts the classes.
+That took about 14 s in a test, so `set_size = 2` is left out here. Use it with
+smaller candidate sets or check `choose(k, set_size) * 2^set_size`
+(`max_assignments`, default 100,000, stops runs that are too large).
+
+## Sampled mode
+
+Sampled mode draws models uniformly at random and never enumerates the
+collection.
+
+```{r sampled}
+sm <- timed("sampled build", build_multiverse(reg, mode = "sampled", n_sample = 1000, seed = 1))
+sm
+cs <- timed("sampled compatibility", compatibility(sm))
+show(cs[, c("metric", "rate", "se", "ci_low", "ci_high", "n_sample", "population_n")], 5)
+```
+
+`se` is a jackknife standard error and the interval is `rate` ± 1.96 `se`
+(the `level` argument changes it). Compare with the exact values above:
+similarity `r round(comp$rate[1], 4)`, MAS `r format(signif(comp$rate[2], 3), scientific = FALSE)`.
+
+Crux estimates carry intervals too:
+
+```{r sampled-crux}
+cx <- find_crux(sm, "global", "similarity")
+show(head(cx[, c("rank", "source", "target", "delta_u", "se", "ci_low", "ci_high")], 4), 5)
+```
+
+Compare with the exact gain of `r format(signif(crux_sim$delta_u[1], 3), scientific = FALSE)`.
+
+### How large should the sample be?
+
+A simulation study (500 replications on five test multiverses, in
+`docs/internal` of the source repository) gave these defaults. With uniform sampling
+without replacement, the default, and the jackknife standard error:
+
+* a sample of 200 or more models gives 95% intervals with real coverage of 93%
+  to 95% for compatibility rates, similarity and $\Delta U$;
+* a sample of 50 is too small for intervals (coverage as low as 82%);
+* use 1,000 or more models for $\Delta U$ and for rankings of edges: at that
+  size the typical error of $\Delta U$ is 0.003 to 0.005, and the exact top
+  edge is found about two times in three when edges are close;
+* very small values are the weak spot. For $|\Delta U| < 0.005$ the intervals
+  cover too rarely (about 65%, 86% and 93% for samples of 50, 200 and 1,000),
+  and a rate close to 0 has an unstable standard error at small samples;
+* the normal interval is not bounded: it can run below 0.
+
+The last two points apply to MAS compatibility in this theory. The
+following check repeats the sampling 100 times with 200 and 1,000 models and
+counts how often the interval contains the exact value.
+
+```{r coverage}
+exact_rate <- setNames(comp$rate, comp$metric)
+cover <- function(n, reps = 100) {
+  hit <- matrix(NA, reps, 2, dimnames = list(NULL, c("similarity", "mas")))
+  for (r in seq_len(reps)) {
+    cp <- compatibility(build_multiverse(reg, mode = "sampled", n_sample = n, seed = r),
+                        metrics = c("similarity", "mas"))
+    hit[r, ] <- cp$ci_low <= exact_rate[cp$metric] & exact_rate[cp$metric] <= cp$ci_high
+  }
+  colMeans(hit)
+}
+cov_tab <- timed("coverage study", rbind("n = 200" = cover(200), "n = 1000" = cover(1000)))
+cov_tab
+```
+
+The intervals for similarity contain the exact value in every run (they are
+slightly conservative). The MAS rate is 0.04%, so a sample of 200 models has
+few compatible pairs; its intervals contain the exact value in
+`r round(100 * cov_tab[1, "mas"])`% of runs at 200 models and
+`r round(100 * cov_tab[2, "mas"])`% at 1,000, well below the nominal 95%. For a
+rate this small, increase the sample or use symbolic mode, which has no
+sampling error.
+
+Sampled mode also supports `structural_similarity()`, `component_disagreement()`
+(counts among the draws) and `detect_ghost_clusters()` (on the draws, with ids
+`S0001`, `S0002`, ...). It does not support `profile_models()`, `plot_dag_models()`
+or exclusions. Joint crux sets are not available in sampled mode.
+
+## Symbolic mode
+
+Symbolic mode counts the models of each class exactly without listing them.
+It exploits the fact that many edges cannot change a model's causal profile:
+an edge $u \to w$ is *irrelevant* if $w$ cannot reach the exposure or the
+outcome along edges that are causal or unknown, and $u$ is neither. Such an
+edge changes neither the adjustment sets nor the identification of the effect,
+so the engine does not branch on it; it only multiplies the count by the number
+of statuses the edge can take. The cost depends on the number of distinct
+*canonical* models, the models left after irrelevant edges are collapsed.
+
+An example where this applies. The theory has the exposure and outcome, three
+covariates before them, and nine variables measured after the outcome, in three
+waves of three. We assume that the exposure and the outcome do not affect
+the later variables (those edges are forbidden) but leave open how the covariates
+and the waves relate to each other.
+
+```{r symbolic-registry}
+later <- unlist(lapply(1:3, function(w) paste0("D", w, "_", 1:3)))
+nodes <- c("X", "Y", paste0("C", 1:3), later)
+timing <- c(2, 3, rep(1, 3), rep(4:6, each = 3))
+forbid <- expand.grid(source = c("X", "Y"), target = later, stringsAsFactors = FALSE)
+forbid$direction <- "->"
+forbid$rule <- "forbid"
+reg_sym <- build_component_registry(nodes, timing = timing, exposure = "X",
+                                    outcome = "Y", constraints = forbid)
+sum(is.na(reg_sym$fixed_status[reg_sym$type == "edge"]))   # free edges
+```
+
+Exact mode refuses this theory on purpose (`max_models` caps the count of
+models it will enumerate), and says how to proceed:
+
+```{r symbolic-refuse, error = TRUE}
+build_multiverse(reg_sym)
+```
+
+Symbolic mode counts it:
+
+```{r symbolic}
+sym <- timed("symbolic build", build_multiverse(reg_sym, mode = "symbolic"))
+sym
+psym <- timed("symbolic profiles", profile_models(sym))
+csym <- timed("symbolic compatibility", compatibility(sym, psym))
+xsym <- timed("symbolic crux (marginal, MAS)", find_crux(sym, "marginal", "mas", profiles = psym))
+show(csym[, c("metric", "rate", "compatible_dyads", "n_dyads")], 4)
+show(head(xsym[, c("rank", "source", "target", "delta_u", "best_resolution")], 8))
+```
+
+The result is exact. There are `r format(length(sym), digits = 3)` models in
+`r nrow(psym$classes)` classes, and the counts agree with exact enumeration
+wherever both can run (the package's tests compare them on random theories).
+The crux finds the six edges from the covariates to the exposure and outcome.
+The `r sum(xsym$delta_u == 0)` free edges that run among the covariates and the
+later waves have a gain of exactly 0 (the table is cut to the first eight rows).
+
+```{r symbolic-times, echo = FALSE}
+st <- timings[grepl("symbolic", names(timings))]
+data.frame(step = names(st), seconds = round(st, 2), row.names = NULL)
+```
+
+Symbolic mode has limits:
+
+* Exclusions (`exclude_models()`) are not supported, and there is no per-model
+  output: no `multiverse_models()`, no plots of individual models.
+* Counts are exact up to about $2^{127}$ models (about $3^{80}$); beyond that
+  `build_multiverse()` stops with an error.
+* For `similarity`, the rate is exact but the columns that count improved and
+  worsened pairs (`dyads_improved`, `dyads_worsened`) are `NA`.
+
+## When symbolic mode does not help
+
+The speed-up depends on the structure of the theory, not on the number of edges.
+Edges between covariates that can reach the exposure or the outcome are
+relevant, and so are all edges out of the exposure and the outcome. Dense
+theories, in which many pre-treatment variables can reach `X` or `Y`
+through several paths, have a number of canonical models close to the number
+of models, and symbolic mode then costs more than exact mode.
+
+A theory with the same number of uncertain edges, 12, but all of them
+relevant (two layers of two covariates before the exposure, each pointing to
+the next layer, the exposure and the outcome), shows this:
+
+```{r symbolic-dense}
+dense <- build_component_registry(c("X", "Y", "A1", "A2", "B1", "B2"),
+                                  timing = c(3, 4, 1, 1, 2, 2),
+                                  exposure = "X", outcome = "Y")
+c(free_edges = sum(is.na(dense$fixed_status[dense$type == "edge"])))
+ex <- timed("dense, exact: profiles, compatibility, crux", {
+  m <- build_multiverse(dense); p <- profile_models(m)
+  compatibility(m, p); find_crux(m, "marginal", "mas", profiles = p) })
+sy <- timed("dense, symbolic: profiles, compatibility, crux", {
+  m <- build_multiverse(dense, mode = "symbolic"); p <- profile_models(m)
+  compatibility(m, p); find_crux(m, "marginal", "mas", profiles = p) })
+round(timings[grepl("^dense", names(timings))], 2)
+```
+
+With one more covariate in the first layer (16 uncertain edges) the
+symbolic run did not finish within 100 s in a test, while exact mode handles
+dense registries of that size (3^16 = 43 million models). In the package's benchmarks, dense
+registries were counted symbolically up to 16 to 24 uncertain edges depending
+on the draw, against 18 with exact mode. Sparse registries reached 27 to 38
+edges. The exact figure depends on the random order of the nodes in time,
+as much as on the number of edges.
+
+A practical test: build the registry, count the free edges, and look at
+which nodes can precede the exposure or the outcome. If most uncertain edges
+point into nodes that can reach `X` or `Y`, use exact mode (if it fits) or
+sampled mode.
+
+## Benchmarks
+
+The tables are from the benchmark runs of the package (not recomputed here).
+Each stage ran for at most 600 s with at most 32 GB of memory on one core of
+an AMD Threadripper PRO 7975WX. The old pipeline is version 0.2.0 (Python, dyad
+matrix); the new engine is the C++ engine in exact mode. A multiverse with
+$k$ uncertain edges has $3^k$ models in the "sparse" and "dense" families of
+random registries used in the benchmarks (scripts in `data-raw/benchmarks`
+of the source repository); the "mixed" family has timing options and optional
+nodes and was only generated up to $k = 12$.
+
+**Largest $k$ completed per stage**
+
+| Stage | Old pipeline (sparse / dense / mixed) | New engine, exact (sparse / dense / mixed) |
+|---|---|---|
+| Generate the models | 13 / 13 / 12 (1.6 million models, 18 s) | 20 / 20 / 12 (3.5 billion models, 0.006 s) |
+| Profiles (old: tensor and dyad matrix) | 5 / 5 / 5 (350 to 563 s; $k = 6$ timed out) | 18 / 18 / 12 (3.9 hundred million models, 66 s, 22 GB; $k = 19$ out of memory) |
+| Baseline compatibility | 5 / 5 / 5 | 18 / 18 / 12 (0.001 s given the profiles) |
+| Marginal crux, three measures | 5 (41 to 62 s) | 18 / 18 / 12 (392 and 417 s) |
+| Global crux, three measures | 5 (74 to 99 s) | 17 / 17 / 12 (372 and 390 s; $k = 18$ timed out) |
+| Joint $\Delta U$, set size 2 | not run | 16 / 16 / 12 (186 and 194 s; $k = 17$ timed out) |
+
+**Same theory, $k = 5$ (243 models)**
+
+| Stage | Old (sparse) | New (sparse) |
+|---|---|---|
+| Profiles | 366 s | under 0.01 s |
+| Marginal crux | 46.9 s | 0.008 s |
+| Global crux | 98.7 s | 0.009 s |
+| Total through marginal crux | 413 s | 0.015 s |
+| Peak memory | 1.0 to 1.8 GB | 145 MB |
+
+New times at $k = 5$ are near the timer resolution (1 ms); read the speed-up as
+"more than 10,000 times". The old pipeline grows roughly as the square of the
+number of models; the new one grows about threefold per added edge. Above
+$k = 16$ the limit of the exact engine is memory (about 57 bytes per model
+for the profile table).
+
+**Symbolic mode against exact mode** (sparse, dense and mixed random registries, one draw per row; all
+stages: class counts, compatibility, and the marginal crux for MAS and identified)
+
+| Registry | Exact: largest $k$ | Symbolic: largest $k$ (models) | Symbolic crux time at that $k$ |
+|---|---|---|---|
+| Sparse, draw 0 | 18 | 31 ($6 \times 10^{14}$) | 5 s |
+| Sparse, draw 1 | 18 | 27 ($8 \times 10^{12}$) | 99 s |
+| Sparse, draw 2 | 18 | 38 ($1 \times 10^{18}$) | 0.07 s |
+| Dense, draw 0 | 18 | 16 | crux timed out at $k = 17$ |
+| Dense, draw 1 | 18 | 24 ($3 \times 10^{11}$) | 589 s |
+| Mixed, draw 0 | 17 | 24 ($5 \times 10^{11}$) | 5 s |
+
+Sparse results depend strongly on the random draw, and there were only three
+draws per family, so these figures are an illustration and not an estimate of
+what to expect on a given theory.
+
+## Reproducing the timings in this vignette
+
+All timings above were measured while the vignette was built. The whole
+vignette is designed to run in well under a minute; the largest exact
+multiverse has 4.8 million models.

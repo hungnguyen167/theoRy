@@ -1,0 +1,977 @@
+{
+ "sparse_k02": {
+  "n_models": 9,
+  "n_dyads": 72,
+  "similarity": 0.6933863888888889,
+  "mas_compatible": 20,
+  "identified_compatible": 72,
+  "crux": {
+   "marginal/similarity": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.019577,
+     "dyads_improved": 24,
+     "dyads_worsened": 18
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.019577,
+     "dyads_improved": 24,
+     "dyads_worsened": 18
+    }
+   ],
+   "marginal/mas": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.305555,
+     "dyads_improved": 22,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.305555,
+     "dyads_improved": 22,
+     "dyads_worsened": 0
+    }
+   ],
+   "marginal/identified": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/similarity": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.151852,
+     "dyads_improved": 60,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.151852,
+     "dyads_improved": 60,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/mas": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.722222,
+     "dyads_improved": 52,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.722222,
+     "dyads_improved": 52,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/identified": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ]
+  }
+ },
+ "sparse_k03": {
+  "n_models": 27,
+  "n_dyads": 702,
+  "similarity": 0.6786572877492878,
+  "mas_compatible": 702,
+  "identified_compatible": 210,
+  "crux": {
+   "marginal/similarity": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.014528,
+     "dyads_improved": 234,
+     "dyads_worsened": 162
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.014528,
+     "dyads_improved": 234,
+     "dyads_worsened": 162
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.014528,
+     "dyads_improved": 234,
+     "dyads_worsened": 162
+    }
+   ],
+   "marginal/mas": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "marginal/identified": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.299146,
+     "dyads_improved": 210,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.299146,
+     "dyads_improved": 210,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/similarity": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.105267,
+     "dyads_improved": 558,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.105267,
+     "dyads_improved": 558,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.105267,
+     "dyads_improved": 558,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/mas": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/identified": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.700855,
+     "dyads_improved": 492,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.700855,
+     "dyads_improved": 492,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ]
+  }
+ },
+ "sparse_k04": {
+  "n_models": 81,
+  "n_dyads": 6480,
+  "similarity": 0.6291300074074074,
+  "mas_compatible": 6480,
+  "identified_compatible": 1980,
+  "crux": {
+   "marginal/similarity": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.01438,
+     "dyads_improved": 2160,
+     "dyads_worsened": 1458
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.01438,
+     "dyads_improved": 2160,
+     "dyads_worsened": 1458
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.01438,
+     "dyads_improved": 2160,
+     "dyads_worsened": 1458
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.01438,
+     "dyads_improved": 2160,
+     "dyads_worsened": 1458
+    }
+   ],
+   "marginal/mas": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "marginal/identified": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.297222,
+     "dyads_improved": 1926,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.297222,
+     "dyads_improved": 1926,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/similarity": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.090463,
+     "dyads_improved": 5076,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.090463,
+     "dyads_improved": 5076,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.090463,
+     "dyads_improved": 5076,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.090463,
+     "dyads_improved": 5076,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/mas": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/identified": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.694444,
+     "dyads_improved": 4500,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.694444,
+     "dyads_improved": 4500,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ]
+  }
+ },
+ "dense_k02": {
+  "n_models": 9,
+  "n_dyads": 72,
+  "similarity": 0.6933863888888889,
+  "mas_compatible": 72,
+  "identified_compatible": 20,
+  "crux": {
+   "marginal/similarity": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.019577,
+     "dyads_improved": 24,
+     "dyads_worsened": 18
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.019577,
+     "dyads_improved": 24,
+     "dyads_worsened": 18
+    }
+   ],
+   "marginal/mas": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "marginal/identified": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.305555,
+     "dyads_improved": 22,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.305555,
+     "dyads_improved": 22,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/similarity": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.151852,
+     "dyads_improved": 60,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.151852,
+     "dyads_improved": 60,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/mas": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/identified": [
+    {
+     "component_id": "C0005",
+     "delta_u": 0.722222,
+     "dyads_improved": 52,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.722222,
+     "dyads_improved": 52,
+     "dyads_worsened": 0
+    }
+   ]
+  }
+ },
+ "dense_k03": {
+  "n_models": 27,
+  "n_dyads": 702,
+  "similarity": 0.6786572877492878,
+  "mas_compatible": 702,
+  "identified_compatible": 702,
+  "crux": {
+   "marginal/similarity": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.014528,
+     "dyads_improved": 234,
+     "dyads_worsened": 162
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.014528,
+     "dyads_improved": 234,
+     "dyads_worsened": 162
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.014528,
+     "dyads_improved": 234,
+     "dyads_worsened": 162
+    }
+   ],
+   "marginal/mas": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "marginal/identified": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/similarity": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.105267,
+     "dyads_improved": 558,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.105267,
+     "dyads_improved": 558,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.105267,
+     "dyads_improved": 558,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/mas": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/identified": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ]
+  }
+ },
+ "dense_k04": {
+  "n_models": 81,
+  "n_dyads": 6480,
+  "similarity": 0.6291300074074074,
+  "mas_compatible": 2052,
+  "identified_compatible": 1980,
+  "crux": {
+   "marginal/similarity": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.01438,
+     "dyads_improved": 2160,
+     "dyads_worsened": 1458
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.01438,
+     "dyads_improved": 2160,
+     "dyads_worsened": 1458
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.01438,
+     "dyads_improved": 2160,
+     "dyads_worsened": 1458
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.01438,
+     "dyads_improved": 2160,
+     "dyads_worsened": 1458
+    }
+   ],
+   "marginal/mas": [
+    {
+     "component_id": "C0008",
+     "delta_u": 0.297222,
+     "dyads_improved": 1926,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.297222,
+     "dyads_improved": 1926,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "marginal/identified": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.297222,
+     "dyads_improved": 1926,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.297222,
+     "dyads_improved": 1926,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/similarity": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.090463,
+     "dyads_improved": 5076,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.090463,
+     "dyads_improved": 5076,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.090463,
+     "dyads_improved": 5076,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.090463,
+     "dyads_improved": 5076,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/mas": [
+    {
+     "component_id": "C0008",
+     "delta_u": 0.683333,
+     "dyads_improved": 4428,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.683333,
+     "dyads_improved": 4428,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0006",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/identified": [
+    {
+     "component_id": "C0006",
+     "delta_u": 0.694444,
+     "dyads_improved": 4500,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.694444,
+     "dyads_improved": 4500,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ]
+  }
+ },
+ "sparse_k05": {
+  "n_models": 243,
+  "n_dyads": 58806,
+  "similarity": 0.6222202261673978,
+  "mas_compatible": 29142,
+  "identified_compatible": 58806,
+  "crux": {
+   "marginal/similarity": [
+    {
+     "component_id": "C0007",
+     "delta_u": 0.011765,
+     "dyads_improved": 19602,
+     "dyads_worsened": 13122
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.011765,
+     "dyads_improved": 19602,
+     "dyads_worsened": 13122
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.011765,
+     "dyads_improved": 19602,
+     "dyads_worsened": 13122
+    },
+    {
+     "component_id": "C0010",
+     "delta_u": 0.011765,
+     "dyads_improved": 19602,
+     "dyads_worsened": 13122
+    },
+    {
+     "component_id": "C0011",
+     "delta_u": 0.011765,
+     "dyads_improved": 19602,
+     "dyads_worsened": 13122
+    }
+   ],
+   "marginal/mas": [
+    {
+     "component_id": "C0009",
+     "delta_u": 0.230792,
+     "dyads_improved": 13572,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0010",
+     "delta_u": 0.230792,
+     "dyads_improved": 13572,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0011",
+     "delta_u": 0.230792,
+     "dyads_improved": 13572,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "marginal/identified": [
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0010",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0011",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/similarity": [
+    {
+     "component_id": "C0007",
+     "delta_u": 0.073388,
+     "dyads_improved": 45846,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.073388,
+     "dyads_improved": 45846,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.073388,
+     "dyads_improved": 45846,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0010",
+     "delta_u": 0.073388,
+     "dyads_improved": 45846,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0011",
+     "delta_u": 0.073388,
+     "dyads_improved": 45846,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/mas": [
+    {
+     "component_id": "C0009",
+     "delta_u": 0.504438,
+     "dyads_improved": 29664,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0010",
+     "delta_u": 0.504438,
+     "dyads_improved": 29664,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0011",
+     "delta_u": 0.504438,
+     "dyads_improved": 29664,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ],
+   "global/identified": [
+    {
+     "component_id": "C0007",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0008",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0009",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0010",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    },
+    {
+     "component_id": "C0011",
+     "delta_u": 0.0,
+     "dyads_improved": 0,
+     "dyads_worsened": 0
+    }
+   ]
+  }
+ }
+}

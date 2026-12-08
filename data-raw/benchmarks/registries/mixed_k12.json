@@ -1,0 +1,258 @@
+{
+ "name": "mixed_k12",
+ "family": "mixed",
+ "k": 12,
+ "seed": 20261203,
+ "exposure": "X",
+ "outcome": "Y",
+ "registry": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "X",
+   "target": null,
+   "direction": null,
+   "description": "X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "Y",
+   "target": null,
+   "direction": null,
+   "description": "Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "W1",
+   "target": null,
+   "direction": null,
+   "description": "W1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "node",
+   "source": "W2",
+   "target": null,
+   "direction": null,
+   "description": "W2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "node",
+   "source": "W3",
+   "target": null,
+   "direction": null,
+   "description": "W3",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "node",
+   "source": "W4",
+   "target": null,
+   "direction": null,
+   "description": "W4",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0007",
+   "type": "node",
+   "source": "O1",
+   "target": null,
+   "direction": null,
+   "description": "O1",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0008",
+   "type": "node",
+   "source": "O2",
+   "target": null,
+   "direction": null,
+   "description": "O2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0009",
+   "type": "edge",
+   "source": "X",
+   "target": "Y",
+   "direction": "->",
+   "description": "X -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0010",
+   "type": "edge",
+   "source": "X",
+   "target": "W4",
+   "direction": "->",
+   "description": "X -> W4",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0011",
+   "type": "edge",
+   "source": "X",
+   "target": "O2",
+   "direction": "->",
+   "description": "X -> O2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0012",
+   "type": "edge",
+   "source": "Y",
+   "target": "W4",
+   "direction": "->",
+   "description": "Y -> W4",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0013",
+   "type": "edge",
+   "source": "W1",
+   "target": "X",
+   "direction": "->",
+   "description": "W1 -> X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0014",
+   "type": "edge",
+   "source": "W1",
+   "target": "W2",
+   "direction": "->",
+   "description": "W1 -> W2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0015",
+   "type": "edge",
+   "source": "W1",
+   "target": "W4",
+   "direction": "->",
+   "description": "W1 -> W4",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0016",
+   "type": "edge",
+   "source": "W2",
+   "target": "Y",
+   "direction": "->",
+   "description": "W2 -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0017",
+   "type": "edge",
+   "source": "W3",
+   "target": "Y",
+   "direction": "->",
+   "description": "W3 -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0018",
+   "type": "edge",
+   "source": "W3",
+   "target": "W4",
+   "direction": "->",
+   "description": "W3 -> W4",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0019",
+   "type": "edge",
+   "source": "O1",
+   "target": "W4",
+   "direction": "->",
+   "description": "O1 -> W4",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0020",
+   "type": "edge",
+   "source": "W1",
+   "target": "W2",
+   "direction": "<->",
+   "description": "W1 <-> W2",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0021",
+   "type": "edge",
+   "source": "W4",
+   "target": "Y",
+   "direction": "<->",
+   "description": "W4 <-> Y",
+   "fixed_status": null,
+   "observed": true
+  }
+ ],
+ "timing": {
+  "W1": [
+   2,
+   5
+  ],
+  "X": [
+   4
+  ],
+  "O1": [
+   6
+  ],
+  "O2": [
+   8
+  ],
+  "W3": [
+   10
+  ],
+  "W2": [
+   12
+  ],
+  "Y": [
+   14
+  ],
+  "W4": [
+   16
+  ]
+ },
+ "optional_nodes": [
+  "O1",
+  "O2"
+ ],
+ "n_nodes": 8,
+ "n_free_directed": 10,
+ "n_free_bidirected": 2,
+ "n_eligible_pairs": 27,
+ "n_models_spec": 559872,
+ "n_models_python": 699840,
+ "flex_node": "W1"
+}

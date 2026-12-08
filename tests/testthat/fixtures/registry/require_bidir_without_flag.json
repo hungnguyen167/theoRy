@@ -1,0 +1,139 @@
+{
+ "name": "require_bidir_without_flag",
+ "inputs": {
+  "nodes": [
+   "X",
+   "A",
+   "B",
+   "Y"
+  ],
+  "timing": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "exposure": "X",
+  "outcome": "Y",
+  "constraints": [
+   {
+    "source": "B",
+    "target": "A",
+    "direction": "<->",
+    "rule": "require"
+   }
+  ]
+ },
+ "expected": [
+  {
+   "comp_id": "C0001",
+   "type": "node",
+   "source": "X",
+   "target": null,
+   "direction": null,
+   "description": "X",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0002",
+   "type": "node",
+   "source": "A",
+   "target": null,
+   "direction": null,
+   "description": "A",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0003",
+   "type": "node",
+   "source": "B",
+   "target": null,
+   "direction": null,
+   "description": "B",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0004",
+   "type": "node",
+   "source": "Y",
+   "target": null,
+   "direction": null,
+   "description": "Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0005",
+   "type": "edge",
+   "source": "X",
+   "target": "A",
+   "direction": "->",
+   "description": "X -> A",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0006",
+   "type": "edge",
+   "source": "X",
+   "target": "B",
+   "direction": "->",
+   "description": "X -> B",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0007",
+   "type": "edge",
+   "source": "X",
+   "target": "Y",
+   "direction": "->",
+   "description": "X -> Y",
+   "fixed_status": "causal",
+   "observed": true
+  },
+  {
+   "comp_id": "C0008",
+   "type": "edge",
+   "source": "A",
+   "target": "B",
+   "direction": "->",
+   "description": "A -> B",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0009",
+   "type": "edge",
+   "source": "A",
+   "target": "Y",
+   "direction": "->",
+   "description": "A -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0010",
+   "type": "edge",
+   "source": "B",
+   "target": "Y",
+   "direction": "->",
+   "description": "B -> Y",
+   "fixed_status": null,
+   "observed": true
+  },
+  {
+   "comp_id": "C0011",
+   "type": "edge",
+   "source": "A",
+   "target": "B",
+   "direction": "<->",
+   "description": "A <-> B (required)",
+   "fixed_status": "causal",
+   "observed": true
+  }
+ ]
+}

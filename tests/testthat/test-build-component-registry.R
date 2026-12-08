@@ -1,131 +1,77 @@
-test_that("build_component_registry returns correct structure via mocked HTTP", {
-  mock_body <- '{"status":"success","data":{"registry_data":[{"comp_id":"C0001","type":"node","source":"X","target":null,"direction":null,"description":"X"},{"comp_id":"C0002","type":"node","source":"Y","target":null,"direction":null,"description":"Y"},{"comp_id":"C0003","type":"edge","source":"X","target":"Y","direction":"->","description":"X -> Y"}],"summary":{"total_components":3,"nodes":2,"edges":1,"directed_edges":1,"bidirectional_edges":0}}}'
+# Pure-R build_component_registry(): no backend required.
 
-  httr2::with_mocked_responses(
-    function(req) {
-      httr2::response(
-        status_code = 200L,
-        headers = list("content-type" = "application/json"),
-        body = charToRaw(mock_body)
-      )
-    },
-    {
-      result <- build_component_registry(
-        nodes = c("X", "Y"),
-        timing = c(1, 2),
-        exposure = "X",
-        outcome = "Y",
-        url = "http://localhost:8000"
-      )
-
-      expect_s3_class(result, "data.frame")
-      expect_named(result, c("comp_id", "type", "source", "target", "direction", "description"))
-      expect_equal(nrow(result), 3)
-      expect_equal(result$comp_id, c("C0001", "C0002", "C0003"))
-    }
+test_that("build_component_registry returns the expected structure", {
+  result <- build_component_registry(
+    nodes = c("X", "Y"), timing = c(1, 2), exposure = "X", outcome = "Y"
   )
+  expect_s3_class(result, "data.frame")
+  expect_named(result, c("comp_id", "type", "source", "target", "direction",
+                         "description", "fixed_status", "observed"))
+  expect_equal(nrow(result), 3)
+  expect_equal(result$comp_id, c("C0001", "C0002", "C0003"))
+  expect_equal(result$description, c("X", "Y", "X -> Y"))
+  expect_type(result$observed, "logical")
 })
 
 test_that("build_component_registry accepts data frame nodes input", {
-  mock_body <- '{"status":"success","data":{"registry_data":[{"comp_id":"C0001","type":"node","source":"A","target":null,"direction":null,"description":"A"},{"comp_id":"C0002","type":"node","source":"B","target":null,"direction":null,"description":"B"}],"summary":{"total_components":2,"nodes":2,"edges":0,"directed_edges":0,"bidirectional_edges":0}}}'
-
-  httr2::with_mocked_responses(
-    function(req) {
-      httr2::response(
-        status_code = 200L,
-        headers = list("content-type" = "application/json"),
-        body = charToRaw(mock_body)
-      )
-    },
-    {
-      nodes_df <- data.frame(
-        name = c("A", "B"),
-        timing = c(1L, 2L),
-        stringsAsFactors = FALSE
-      )
-      result <- build_component_registry(
-        nodes = nodes_df,
-        exposure = "A",
-        outcome = "B",
-        url = "http://localhost:8000"
-      )
-
-      expect_s3_class(result, "data.frame")
-      expect_equal(result$comp_id, c("C0001", "C0002"))
-    }
-  )
+  nodes_df <- data.frame(name = c("A", "B"), timing = c(1L, 2L),
+                         stringsAsFactors = FALSE)
+  result <- build_component_registry(nodes = nodes_df, exposure = "A",
+                                     outcome = "B")
+  expect_s3_class(result, "data.frame")
+  expect_equal(result$comp_id, c("C0001", "C0002", "C0003"))
 })
 
 test_that("build_component_registry validates empty nodes locally", {
-  expect_error(
-    build_component_registry(
-      nodes = character(0),
-      url = "http://localhost:8000"
-    ),
-    "At least one node is required"
-  )
+  expect_error(build_component_registry(nodes = character(0)),
+               "At least one node is required")
 })
 
 test_that("build_component_registry rejects non-positive timing locally", {
   expect_error(
-    build_component_registry(
-      nodes = c("X", "Y"), timing = c(0, 2),
-      exposure = "X", outcome = "Y"
-    ),
+    build_component_registry(nodes = c("X", "Y"), timing = c(0, 2),
+                             exposure = "X", outcome = "Y"),
     "values >= 1"
   )
-
   expect_error(
     build_component_registry(
       nodes = data.frame(name = c("X", "Y"), timing = c(-1, 2)),
-      exposure = "X", outcome = "Y"
-    ),
+      exposure = "X", outcome = "Y"),
     "values >= 1"
   )
-
   expect_error(
     build_component_registry(
       nodes = c("X", "Mediator", "Y"), timing = c(1, NA, 3),
-      time_points = c(0, 1), exposure = "X", outcome = "Y"
-    ),
+      time_points = c(0, 1), exposure = "X", outcome = "Y"),
     "time_points.*values >= 1"
   )
-
   expect_error(
     build_component_registry(
       nodes = c("X", "Y"), timing = c(1, 2),
-      timing_options = list(X = c(0, 1)), exposure = "X", outcome = "Y"
-    ),
+      timing_options = list(X = c(0, 1)), exposure = "X", outcome = "Y"),
     "timing_options.*values >= 1"
   )
 })
 
 test_that("build_component_registry rejects non-finite, fractional, and overflow timing", {
-  bad_values <- list(NaN, Inf, -Inf, 1.5, 2147483648)
-  for (bad in bad_values) {
+  for (bad in list(NaN, Inf, -Inf, 1.5, 2147483648)) {
     expect_error(
-      build_component_registry(
-        nodes = c("X", "Y"), timing = c(bad, 2),
-        exposure = "X", outcome = "Y"
-      ),
+      build_component_registry(nodes = c("X", "Y"), timing = c(bad, 2),
+                               exposure = "X", outcome = "Y"),
       "timing.*values >= 1"
     )
   }
-
   expect_error(
     build_component_registry(
       nodes = c("X", "Y"), timing = c(1, 2),
-      time_points = c(1, 2147483648), exposure = "X", outcome = "Y"
-    ),
+      time_points = c(1, 2147483648), exposure = "X", outcome = "Y"),
     "time_points.*values >= 1"
   )
-
   expect_error(
     build_component_registry(
       nodes = c("X", "Y"), timing = c(1, 2),
       timing_options = list(X = c(1, 2147483648)),
-      exposure = "X", outcome = "Y"
-    ),
+      exposure = "X", outcome = "Y"),
     "timing_options.*values >= 1"
   )
 })
@@ -137,80 +83,92 @@ test_that("interactive registry input rejects non-positive timing", {
     answers <<- answers[-1]
     value
   }
+  expect_error(build_component_registry_interactive(input = input),
+               "integers >= 1")
+})
 
+test_that("build_component_registry has no backend arguments", {
+  expect_false("url" %in% names(formals(build_component_registry)))
+  expect_false("url" %in% names(formals(build_component_registry_interactive)))
   expect_error(
-    build_component_registry_interactive(input = input),
-    "integers >= 1"
+    build_component_registry(nodes = c("X", "Y"), timing = c(1, 2),
+                             exposure = "X", outcome = "Y",
+                             url = "http://localhost:8000"),
+    "unused argument"
   )
 })
 
-test_that("build_component_registry errors when server unreachable", {
-  httr2::with_mocked_responses(
-    function(req) {
-      stop("Connection refused")
-    },
-    {
-      expect_error(
-        build_component_registry(
-          nodes = c("X", "Y"),
-          timing = c(1, 2),
-          exposure = "X",
-          outcome = "Y",
-          url = "http://localhost:8000"
-        ),
-        "Python backend not reachable"
-      )
-    }
+test_that("build_component_registry fixes and returns the focal path", {
+  result <- build_component_registry(
+    nodes = c("X", "Y"), timing = c(1, 2), exposure = "X", outcome = "Y"
   )
-})
-
-test_that("build_component_registry forwards and returns the fixed focal path", {
-  captured <- NULL
-  mock_body <- paste0(
-    '{"status":"success","data":{"registry_data":[',
-    '{"comp_id":"C0001","type":"node","source":"X","target":null,"direction":null,"description":"X","fixed_status":null},',
-    '{"comp_id":"C0002","type":"node","source":"Y","target":null,"direction":null,"description":"Y","fixed_status":null},',
-    '{"comp_id":"C0003","type":"edge","source":"X","target":"Y","direction":"->","description":"X -> Y","fixed_status":"causal"}',
-    '],"summary":{"total_components":3,"nodes":2,"edges":1,"directed_edges":1,"bidirectional_edges":0}}}'
-  )
-
-  httr2::with_mocked_responses(
-    function(req) {
-      captured <<- req
-      httr2::response(
-        status_code = 200L,
-        headers = list("content-type" = "application/json"),
-        body = charToRaw(mock_body)
-      )
-    },
-    {
-      result <- build_component_registry(
-        nodes = c("X", "Y"),
-        timing = c(1, 2),
-        exposure = "X",
-        outcome = "Y",
-        url = "http://localhost:8000"
-      )
-    }
-  )
-
-  expect_equal(captured$body$data$exposure, "X")
-  expect_equal(captured$body$data$outcome, "Y")
   expect_equal(result$fixed_status, c(NA_character_, NA_character_, "causal"))
   expect_equal(attr(result, "exposure"), "X")
   expect_equal(attr(result, "outcome"), "Y")
+  expect_equal(attr(result, "node_timing"), c(X = 1L, Y = 2L))
+  expect_equal(attr(result, "timing_options"), list(X = 1L, Y = 2L))
+  expect_equal(attr(result, "time_points"), 1:2)
+  expect_equal(attr(result, "optional_nodes"), character())
+  expect_equal(attr(result, "constraints"),
+               list(list(source = "X", target = "Y", direction = "->",
+                         rule = "require")))
+  expect_identical(rownames(result), c("1", "2", "3"))
 })
 
-test_that("build_component_registry requires a finite time set for unknown non-focal timing", {
+test_that("build_component_registry rejects invalid focal specifications", {
+  nodes <- c("X", "M", "Y")
+  expect_error(build_component_registry(nodes, c(1, 2, 3)),
+               "exposure and outcome must both be supplied")
+  expect_error(build_component_registry(nodes, c(1, 2, 3), exposure = "X",
+                                        outcome = "X"), "distinct")
+  expect_error(build_component_registry(nodes, c(1, 2, 3), exposure = "X",
+                                        outcome = "Z"), "names in nodes")
+  expect_error(build_component_registry(nodes, c(3, 2, 1), exposure = "X",
+                                        outcome = "Y"),
+               "exposure must occur before outcome")
   expect_error(
-    build_component_registry(
-      nodes = c("X", "Mediator", "Y"),
-      timing = c(1, NA, 3),
-      exposure = "X",
-      outcome = "Y"
-    ),
+    build_component_registry(nodes, c(1, 2, 3), exposure = "X", outcome = "Y",
+                             constraints = list(list(source = "X", target = "Y",
+                                                     direction = "->",
+                                                     rule = "forbid"))),
+    "cannot be forbidden"
+  )
+  expect_error(
+    build_component_registry(c("X", "M", "Y"), c(1, NA, 3), exposure = "X",
+                             outcome = "Y"),
     "time_points is required"
   )
+  expect_error(
+    build_component_registry(c("X", "X", "Y"), c(1, 2, 3), exposure = "X",
+                             outcome = "Y"),
+    "unique, non-empty"
+  )
+})
+
+test_that("build_component_registry validates optional nodes and constraints", {
+  args <- list(nodes = c("X", "M", "Y"), timing = c(1, 2, 3), exposure = "X",
+               outcome = "Y")
+  expect_error(do.call(build_component_registry,
+                       c(args, list(optional_nodes = "Z"))), "unknown node")
+  expect_error(do.call(build_component_registry,
+                       c(args, list(optional_nodes = "X"))),
+               "cannot contain exposure")
+  expect_error(do.call(build_component_registry,
+                       c(args, list(constraints = list(list(
+                         source = "M", target = "M", rule = "allow"))))),
+               "distinct known nodes")
+  expect_error(do.call(build_component_registry,
+                       c(args, list(constraints = list(
+                         list(source = "X", target = "M", rule = "require"),
+                         list(source = "X", target = "M", rule = "forbid"))))),
+               "both required and forbidden")
+  expect_error(do.call(build_component_registry,
+                       c(args, list(constraints = list(
+                         list(source = "M", target = "X", direction = "<->",
+                              rule = "forbid"),
+                         list(source = "X", target = "M", direction = "<->",
+                              rule = "require"))))),
+               "both required and forbidden")
 })
 
 test_that("interactive registry input delegates to the programmatic contract", {
@@ -218,40 +176,92 @@ test_that("interactive registry input delegates to the programmatic contract", {
     "X, Mediator, Y", "X", "Y", "1", "2,3", "4", "", "", "", "(Mediator,Y)",
     "Mediator", "yes"
   )
-  captured <- NULL
-  mock_body <- paste0(
-    '{"status":"success","data":{"registry_data":[',
-    '{"comp_id":"C0001","type":"node","source":"X","target":null,"direction":null,"description":"X"},',
-    '{"comp_id":"C0002","type":"node","source":"Mediator","target":null,"direction":null,"description":"Mediator"},',
-    '{"comp_id":"C0003","type":"node","source":"Y","target":null,"direction":null,"description":"Y"}',
-    ']}}'
-  )
   input <- function(prompt) {
     value <- answers[[1]]
     answers <<- answers[-1]
     value
   }
+  result <- suppressMessages(utils::capture.output(
+    reg <- build_component_registry_interactive(input = input)
+  ))
+  expect_equal(attr(reg, "exposure"), "X")
+  expect_equal(attr(reg, "outcome"), "Y")
+  expect_equal(attr(reg, "timing_options")$Mediator, c(2L, 3L))
+  expect_equal(attr(reg, "optional_nodes"), "Mediator")
+  expect_equal(attr(reg, "constraints")[[1]]$direction, "<->")
+  expect_equal(attr(reg, "constraints")[[1]]$rule, "allow")
+  expect_true(any(reg$direction == "<->", na.rm = TRUE))
+})
 
-  httr2::with_mocked_responses(
-    function(req) {
-      captured <<- req
-      httr2::response(
-        status_code = 200L,
-        headers = list("content-type" = "application/json"),
-        body = charToRaw(mock_body)
-      )
-    },
-    {
-      result <- build_component_registry_interactive(
-        url = "http://localhost:8000", input = input
-      )
+# --- parity with stored Python outputs --------------------------------------
+
+registry_fixture_args <- function(inputs) {
+  args <- list(exposure = inputs$exposure, outcome = inputs$outcome)
+  nums <- function(x) vapply(x, function(v) if (is.null(v)) NA_real_ else v,
+                             numeric(1))
+  strs <- function(x) vapply(x, function(v) if (is.null(v)) NA_character_ else v,
+                             character(1))
+  if (is.list(inputs$nodes) && !is.null(inputs$nodes$name)) {
+    args$nodes <- data.frame(
+      name = unlist(inputs$nodes$name), timing = nums(inputs$nodes$timing),
+      description = strs(inputs$nodes$description), stringsAsFactors = FALSE
+    )
+  } else {
+    args$nodes <- unlist(inputs$nodes)
+    if (!is.null(inputs$timing)) args$timing <- nums(inputs$timing)
+    if (!is.null(inputs$descriptions)) args$descriptions <- strs(inputs$descriptions)
+  }
+  for (f in c("respect_timing", "include_bidirectional")) {
+    if (!is.null(inputs[[f]])) args[[f]] <- inputs[[f]]
+  }
+  if (!is.null(inputs$time_points)) args$time_points <- nums(inputs$time_points)
+  if (!is.null(inputs$optional_nodes)) args$optional_nodes <- unlist(inputs$optional_nodes)
+  if (!is.null(inputs$timing_options)) {
+    args$timing_options <- lapply(inputs$timing_options, nums)
+  }
+  if (!is.null(inputs$constraints)) args$constraints <- inputs$constraints
+  args
+}
+
+test_that("build_component_registry matches stored Python registries", {
+  skip_if_not_installed("jsonlite")
+  dir <- testthat::test_path("fixtures", "registry")
+  files <- list.files(dir, pattern = "\\.json$", full.names = TRUE)
+  expect_gte(length(files), 15L)
+  for (f in files) {
+    fx <- jsonlite::fromJSON(f, simplifyVector = FALSE)
+    args <- registry_fixture_args(fx$inputs)
+    if (!is.null(fx$expected$error)) {
+      expect_error(do.call(build_component_registry, args),
+                   info = fx$name)
+      next
     }
-  )
+    got <- do.call(build_component_registry, args)
+    exp <- fx$expected
+    col <- function(name, type) {
+      vapply(exp, function(r) {
+        v <- r[[name]]
+        if (is.null(v)) as(NA, type) else v
+      }, FUN.VALUE = vector(type, 1L))
+    }
+    expect_equal(nrow(got), length(exp), info = fx$name)
+    expect_named(got, c("comp_id", "type", "source", "target", "direction",
+                        "description", "fixed_status", "observed"),
+                 info = fx$name)
+    for (cn in c("comp_id", "type", "source", "target", "direction",
+                 "description", "fixed_status")) {
+      expect_identical(got[[cn]], col(cn, "character"), info = paste(fx$name, cn))
+    }
+    expect_identical(got$observed, col("observed", "logical"), info = fx$name)
+    expect_identical(attr(got, "exposure"), fx$inputs$exposure)
+    expect_identical(attr(got, "outcome"), fx$inputs$outcome)
+  }
+})
 
-  expect_equal(attr(result, "exposure"), "X")
-  expect_equal(attr(result, "outcome"), "Y")
-  expect_equal(attr(result, "timing_options")$Mediator, c(2L, 3L))
-  expect_equal(attr(result, "optional_nodes"), "Mediator")
-  expect_equal(captured$body$data$constraints[[1]]$direction, "<->")
-  expect_equal(captured$body$data$constraints[[1]]$rule, "allow")
+test_that("build_component_registry output feeds build_multiverse()", {
+  reg <- build_component_registry(
+    nodes = c("X", "M", "Y"), timing = c(1, 2, 3), exposure = "X", outcome = "Y"
+  )
+  mv <- theoRy:::build_multiverse(reg)
+  expect_false(is.null(mv))
 })

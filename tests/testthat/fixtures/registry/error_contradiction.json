@@ -1,0 +1,36 @@
+{
+ "name": "error_contradiction",
+ "inputs": {
+  "nodes": [
+   "X",
+   "A",
+   "B",
+   "Y"
+  ],
+  "timing": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "exposure": "X",
+  "outcome": "Y",
+  "constraints": [
+   {
+    "source": "A",
+    "target": "B",
+    "direction": "->",
+    "rule": "require"
+   },
+   {
+    "source": "A",
+    "target": "B",
+    "direction": "->",
+    "rule": "forbid"
+   }
+  ]
+ },
+ "expected": {
+  "error": "Contradictory constraint: 'A' -> 'B' is both required and forbidden"
+ }
+}

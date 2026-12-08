@@ -4,9 +4,20 @@
 \name{theoRy-package}
 \alias{theoRy}
 \alias{theoRy-package}
-\title{theoRy: An R package for meta-analyzing theoretical uncertainty}
+\title{theoRy: Metatheoretical Multiverse Analysis of Causal Theories}
 \description{
-This package helps researchers build and compare causal-theory multiverses. It provides an R client and a Python computation engine with native backdoor analysis and optional R-backed general identification.
+Builds the multiverse of causal theories (directed acyclic graphs with uncertain edges, node scope and timing) that a researcher's theoretical commitments leave open, and analyses it. Implements metatheoretical multiverse analysis: structural similarity between theories, compatibility measures (shared minimal adjustment sets, identification with the same adjustment variables), the crux (the uncertain edges whose resolution would most increase agreement), per-edge disagreement and ghost clusters of internally consistent but overlooked theories. Computation is done in C++ with exact class counting, a symbolic mode that counts astronomically large multiverses without listing them, and a sampled mode with standard errors. No external software or server is needed.
+}
+\details{
+The workflow is: build a registry of components with
+[build_component_registry()], expand it into a multiverse of causal models
+with [build_multiverse()] (modes `"exact"`, `"sampled"` and `"symbolic"`),
+profile the models with [profile_models()], measure agreement with
+[compatibility()], and find the edges whose resolution would most increase
+it with [find_crux()]. [analyze_theory()] runs the whole sequence in one
+call. Further tools: [component_disagreement()], [structural_similarity()],
+[compare_models()], [dyad_table()], [detect_ghost_clusters()] and the
+`plot_*()` functions.
 }
 \seealso{
 Useful links:
@@ -21,6 +32,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Hung H. V. Nguyen \email{hunghvnguyen@gmail.com} (\href{https://orcid.org/0000-0001-9496-6217}{ORCID})
   \item Nate Breznau \email{breznau.nate@gmail.com} (\href{https://orcid.org/0000-0003-4983-3137}{ORCID})
 }
 

@@ -2,64 +2,48 @@
 % Please edit documentation in R/plot_dag_models.R
 \name{plot_dag_models}
 \alias{plot_dag_models}
-\title{Plot DAG models from a component registry and model states}
+\title{Plot the DAGs of selected models of a multiverse}
 \usage{
 plot_dag_models(
-  registry,
-  states,
+  mv,
   model_ids = NULL,
-  plot_all = FALSE,
-  show_mas = FALSE,
-  save_path = NULL,
-  width = 2400,
-  height = 1200,
-  res = 360,
-  scale = 1,
-  ...
+  max_models = 12,
+  show_mas = TRUE,
+  profiles = NULL
 )
 }
 \arguments{
-\item{registry}{A data frame returned by \code{\link{build_component_registry}}
-with columns \code{comp_id}, \code{type}, \code{source}, \code{target},
-\code{direction}. The \code{node_timing} or \code{timing_options} attribute
-is used to position nodes; when absent, timing is inferred from node names
-matching \code{X\\d+} or defaults to a flat layout.}
+\item{mv}{A `theory_multiverse` with model matrices (product multiverses
+above the materialisation limit and sampled multiverses are not supported).
+A registry plus long records can be turned into one with the internal
+constructor `new_multiverse()`.}
 
-\item{states}{A data frame returned by \code{\link{expand_model_states}}
-with columns \code{model_id}, \code{comp_id}, \code{status}.}
+\item{model_ids}{Character vector of model ids to draw. `NULL` draws the
+first `max_models` models.}
 
-\item{model_ids}{Optional character vector of model IDs to plot. When
-\code{NULL}, defaults to the first 6 unique model IDs (unless \code{plot_all = TRUE}).}
+\item{max_models}{Maximum number of models drawn when `model_ids` is `NULL`.}
 
-\item{plot_all}{Logical. When \code{TRUE}, plots all models in \code{states}
-when \code{model_ids} is \code{NULL}. Defaults to \code{FALSE}.}
+\item{show_mas}{Logical; annotate each plot with the minimal adjustment
+set(s) of the exposure-outcome effect (from `profile_models()`).}
 
-\item{show_mas}{Logical. When \code{TRUE}, annotate each plot with the
-minimal adjustment set for the exposure-outcome effect. Requires
-\code{exposure} and \code{outcome} attributes on \code{registry}.
-Defaults to \code{FALSE}.}
-
-\item{save_path}{Optional directory path. When supplied, each plot is
-saved as a PNG file named \code{model_{model_id}.png}.}
-
-\item{width}{Integer pixel width for saved PNG images. Defaults to \code{2400}.}
-
-\item{height}{Integer pixel height for saved PNG images. Defaults to \code{1200}.}
-
-\item{res}{Integer resolution (PPI) for saved PNG images. Defaults to \code{360}.}
-
-\item{scale}{Numeric multiplier to adjust visual element sizes (node circles,
-font sizes, arrow lengths). Useful when creating smaller plots so text and
-arrows stay well-proportioned. Defaults to \code{1.0}.}
-
-\item{...}{Additional arguments (currently unused).}
+\item{profiles}{Optional result of `profile_models(mv)` (avoids
+recomputation).}
 }
 \value{
-A named list of \code{ggplot} objects, one per model. Names are
-  the model IDs.
+A named list of `ggplot` objects (names are model ids).
 }
 \description{
-Creates one DAG plot per model, showing causal edges as solid arrows,
-unknown-status edges as dashed gray arrows, and bidirectional residual
-covariances (<->) as curved dotted two-headed arrows.
+Draws one DAG per model: causal edges are solid arrows, unknown-status
+edges are dashed grey arrows, and present bidirected edges (`<->`) are
+curved dotted two-headed arrows. Non-causal edges and absent nodes are not
+drawn. Nodes are laid out left to right by their timing in the model.
+Drawing uses `ggplot2` only.
+}
+\examples{
+reg <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
+                                exposure = "X", outcome = "Y")
+mv <- build_multiverse(reg)
+plots <- plot_dag_models(mv, max_models = 2)
+plots[[1]]
+
 }

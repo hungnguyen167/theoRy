@@ -15,9 +15,7 @@ build_component_registry(
   outcome = NULL,
   time_points = NULL,
   timing_options = NULL,
-  optional_nodes = character(),
-  url = getOption("theoRy.engine_url", "http://localhost:8000"),
-  output_path = NULL
+  optional_nodes = character()
 )
 }
 \arguments{
@@ -67,11 +65,6 @@ chooses one position from each present node's options.}
 
 \item{optional_nodes}{Node names that may be absent in subset models.
 Exposure, outcome, and endpoints of required paths cannot be optional.}
-
-\item{url}{Base URL of the theoRy Python backend.}
-
-\item{output_path}{Optional Parquet path for the registry table. Timing and
-theory metadata are R attributes and are not retained by Parquet.}
 }
 \value{
 A registry data frame. It retains \code{exposure}, \code{outcome},
@@ -79,14 +72,13 @@ A registry data frame. It retains \code{exposure}, \code{outcome},
   \code{constraints} attributes for downstream expansion.
 }
 \description{
-Builds a registry programmatically from named variables and their positive
+Builds a registry (in pure R, no backend required) programmatically from named variables and their positive
 temporal positions (integer values >= 1). An exposure and outcome are always
 required; their directed path is fixed as causal in every generated model. Use
 \code{build_component_registry_interactive()} for a guided alternative.
 }
 \examples{
 \dontrun{
-start_theory_engine()
 registry <- build_component_registry(
   nodes = c("Education", "Income", "Health"),
   timing = c(1, 2, 3),

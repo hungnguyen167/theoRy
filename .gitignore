@@ -59,3 +59,9 @@ data-raw/benchmarks/registries_large/
 data-raw/benchmarks/results/log_*.txt
 data-raw/benchmarks/results/symbolic_parts*/
 data-raw/sampling/*.log
+
+# Nate's local test data (also in .Rbuildignore).
+tests/mverse_3node.RData
+tests/mverse_4node.RData
+tests/mverse_4node_head.csv
+tests/states.RDS

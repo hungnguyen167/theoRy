@@ -1,0 +1,296 @@
+---
+title: "The Broken Windows multiverse"
+author: "Nate Breznau and Hung H. V. Nguyen"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The Broken Windows multiverse}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4, fig.align = "center", dpi = 90)
+library(theoRy)
+data.table::setDTthreads(2)
+```
+
+Does neighbourhood disorder cause crime? Wilson and Kelling's (1982) *broken
+windows* thesis says yes: visible disorder signals that nobody is in control,
+residents withdraw, informal social control weakens, and crime follows. Forty
+years of research have produced rival accounts, and a meta-analysis finds
+little support for the disorder effect itself (O'Brien, Farrell and Welsh
+2019). This vignette uses theoRy to map the theories, show where they
+disagree in ways that matter for estimating the effect, and derive the
+regressions a researcher would ideally run next. No data are used.
+
+## Six theories, most of them silent on each other
+
+`broken_windows` holds ten variables and six theories, each stated as the
+edges it asserts.
+
+```{r}
+bw <- broken_windows
+bw$nodes[, c("name", "timing")]
+bw$sources[, c("label", "sources")]
+```
+
+Collective efficacy (`CollEff`) has no fixed time. Broken windows,
+crime-first and policing theories place it *after* disorder (time 5), as a
+mediator. The collective efficacy theory of Sampson and Raudenbush (1999)
+places it *before* disorder (time 2), as a common cause of disorder and crime.
+The lead and demography theories say nothing about it.
+
+All theories share twelve edges, such as `Disadv -> Crime` and
+`Disorder -> Fear`. Beyond those, each asserts a few edges and is silent on the
+rest: no theory denies a rival's edge. A theory is therefore not one DAG but
+the *region* of all DAGs that agree with its claims.
+
+## The registry and the multiverse
+
+`registry_from_theories()` takes the union. Edges every theory asserts are
+fixed, edges some assert are open, and edges no theory asserts are left out.
+
+```{r}
+reg <- registry_from_theories(bw$theories, nodes = bw$nodes,
+                              exposure = "Disorder", outcome = "Crime")
+sup <- attr(reg, "edge_support")
+sup[sup$rule == "allow", c("source", "target", "asserted_by")]
+```
+
+The multiverse holds every complete DAG the registry allows. We generate
+models with only causal and non-causal edges: unknowns belong to theories, not
+to the graphs.
+
+```{r}
+mv <- build_multiverse(reg, edge_statuses = c("causal", "non-causal"))
+mv
+table(CollEff_time = mv$timing[, "CollEff"])
+```
+
+## Theories as regions
+
+A model belongs to a theory's region if it has the theory's time for
+collective efficacy (where the theory gives one) and all the theory's open
+edges are causal.
+
+```{r}
+edge_keys <- function(mv) paste(mv$edges$source, "->", mv$edges$target)
+region_ids <- function(mv, reg, theories, th) {
+  S <- mv$status
+  colnames(S) <- edge_keys(mv)
+  sup <- attr(reg, "edge_support")
+  open <- with(sup[sup$rule == "allow", ], paste(source, "->", target))
+  edges <- theories[[th]]
+  if (is.list(edges)) edges <- edges$edges
+  ok <- rep(TRUE, nrow(S))
+  for (k in intersect(edges, open)) ok <- ok & S[, k] == 1L
+  tm <- if (is.list(theories[[th]])) theories[[th]]$timing
+  for (nm in names(tm)) ok <- ok & mv$timing[, nm] == tm[[nm]]
+  mv$model_ids[ok]
+}
+regions <- sapply(names(bw$theories),
+                  function(th) region_ids(mv, reg, bw$theories, th),
+                  simplify = FALSE)
+lengths(regions)
+in_region <- sapply(regions, function(r) mv$model_ids %in% r)
+c(no_region = sum(rowSums(in_region) == 0),
+  two_or_more = sum(rowSums(in_region) >= 2))
+```
+
+Regions overlap: models in two or more regions are syntheses the theories
+jointly allow. Models in no region are combinations nobody has proposed.
+
+## The theory layer: what silence costs
+
+Each theory can also be written as one partial model, with its silent edges
+unknown. Theories silent on timing become two partial models. The strict rule
+for unknowns then asks what holds in *every* model of the region.
+
+```{r}
+library(data.table)
+mm <- multiverse_models(mv)
+mm[, key := ifelse(type == "edge", paste(source, "->", target), NA_character_)]
+open <- with(sup[sup$rule == "allow", ], paste(source, "->", target))
+claims <- attr(reg, "theories")
+recs <- list()
+for (th in names(bw$theories)) {
+  tm <- bw$theories[[th]]$timing
+  for (tt in if (is.null(tm)) c(2L, 5L) else tm[["CollEff"]]) {
+    r <- copy(mm[model_id == mv$model_ids[which(mv$timing[, "CollEff"] == tt)[1]]])
+    times <- setNames(r[type == "node", timing], r[type == "node", source])
+    mine <- with(claims[claims$theory == th, ], paste(source, "->", target))
+    for (k in open) {
+      ends <- strsplit(k, " -> ")[[1]]
+      st <- if (times[[ends[1]]] >= times[[ends[2]]]) "non-causal" else
+        if (k %in% mine) "causal" else "unknown"
+      r[key == k, status := st]
+    }
+    id <- if (is.null(tm)) paste0(th, "_t", tt) else th
+    recs[[id]] <- r[, .(model_id = id, comp_id, status, timing)]
+  }
+}
+tl <- as_multiverse(reg, rbindlist(recs))
+profile_models(tl)$classes[, .(n, mas_key)]
+```
+
+No theory implies a minimal adjustment set: each is silent on some cause of
+disorder, and the minimal set changes with it. Valid sets, which may contain
+more variables than needed, do survive.
+
+```{r}
+tz <- mas_zones(tl, type = "valid")
+tz$zones
+tz$assignment
+```
+
+The six theories fall into exactly two groups, and the line between them is
+the time of collective efficacy. Where it comes after disorder, controlling
+for it blocks part of the effect. Where it comes before, leaving it out leaves
+a back door open.
+
+## The multiverse layer
+
+```{r}
+pr <- profile_models(mv)
+pr$classes[, .(n, mas_key)]
+compatibility(mv)
+```
+
+The minimal adjustment set of every model is the set of disorder's causes
+among `Disadv`, `PriorCrime`, `YouthShare` and `CollEff`. The crux confirms
+that these four edges are where the theories' disagreement matters.
+
+```{r}
+cr <- find_crux(mv, mode = "global", metric = "mas")
+cr
+plot_crux_ranking(cr)
+zone_crux(mas_zones(mv, max_zones = 20))
+```
+
+`Lead -> Crime`, `Policing -> Crime` and `Disorder -> DrugMkt` have no
+weight. Those debates matter for explaining crime, not for estimating the
+effect of disorder.
+
+## Safe sets
+
+Which controls are valid across the most theories?
+
+```{r}
+safe <- function(mv, set) {
+  z <- mas_zones(mv, type = "valid", candidates = list(set), max_zones = 1)
+  if (nrow(z$zones)) z$zones$n_new else 0L
+}
+base <- c("Disadv", "PriorCrime", "YouthShare")
+c(base = safe(mv, base), base_plus_CollEff = safe(mv, c(base, "CollEff")),
+  models = length(mv))
+sapply(regions, function(r) {
+  sub <- exclude_models(mv, setdiff(mv$model_ids, r))
+  c(n = length(r), base = safe(sub, base),
+    base_plus_CollEff = safe(sub, c(base, "CollEff")))
+})
+```
+
+No set is valid in every model. The broken windows, crime-first and policing
+regions require leaving collective efficacy out; the collective efficacy
+region requires putting it in.
+
+## Settling the dispute by design
+
+Measuring collective efficacy twice, before and after disorder, turns the
+timing dispute into two variables. The design version of the theories is in
+`bw$design`.
+
+```{r}
+dreg <- registry_from_theories(bw$design$theories, nodes = bw$design$nodes,
+                               exposure = "Disorder", outcome = "Crime")
+dmv <- build_multiverse(dreg, edge_statuses = c("causal", "non-causal"))
+dmv
+c(with_pre = safe(dmv, c(base, "CollEff_pre")),
+  with_pre_and_post = safe(dmv, c(base, "CollEff_pre", "CollEff_post")),
+  models = length(dmv))
+```
+
+Controlling for disadvantage, prior crime, youth share and collective
+efficacy measured *before* disorder is valid in every model of every theory.
+Adding collective efficacy measured *after* disorder is not.
+
+## Ideal tests
+
+Each theory also predicts that certain variables are independent given
+others. Where theories predict differently, a regression can tell them apart.
+We check d-separation in every model of each region: `0` means the theory
+predicts a zero coefficient, `!=0` a non-zero one (assuming faithfulness), and
+`?` means the theory is silent.
+
+```{r}
+dsep <- function(from, to, x, y, z) {
+  anc <- unique(c(x, y, z))
+  repeat {
+    add <- setdiff(from[to %in% anc], anc)
+    if (!length(add)) break
+    anc <- c(anc, add)
+  }
+  keep <- from %in% anc & to %in% anc
+  f <- from[keep]; t <- to[keep]
+  und <- cbind(f, t)
+  for (v in unique(t)) {
+    pa <- unique(f[t == v])
+    if (length(pa) > 1) und <- rbind(und, t(combn(pa, 2)))
+  }
+  und <- und[!(und[, 1] %in% z | und[, 2] %in% z), , drop = FALSE]
+  seen <- x; frontier <- x
+  while (length(frontier)) {
+    nb <- unique(c(und[und[, 1] %in% frontier, 2], und[und[, 2] %in% frontier, 1]))
+    nb <- setdiff(nb, c(seen, z))
+    if (y %in% nb) return(FALSE)
+    seen <- c(seen, nb); frontier <- nb
+  }
+  TRUE
+}
+predict_region <- function(mv, ids, x, y, z) {
+  r <- vapply(match(ids, mv$model_ids), function(i) {
+    on <- which(mv$status[i, ] == 1L)
+    dsep(mv$edges$source[on], mv$edges$target[on], x, y, z)
+  }, logical(1))
+  if (all(r)) "0" else if (!any(r)) "!=0" else "?"
+}
+dregions <- sapply(names(bw$design$theories),
+                   function(th) region_ids(dmv, dreg, bw$design$theories, th),
+                   simplify = FALSE)
+tests <- list(
+  "CollEff_pre on Disorder" = list("CollEff_pre", "Disorder", base),
+  "Disorder on CollEff_post" = list("Disorder", "CollEff_post", c(base, "CollEff_pre")),
+  "PriorCrime on Disorder" = list("PriorCrime", "Disorder", c("Disadv", "YouthShare", "CollEff_pre")),
+  "Disadv on Disorder" = list("Disadv", "Disorder", c("PriorCrime", "YouthShare", "CollEff_pre")),
+  "YouthShare on Disorder" = list("YouthShare", "Disorder", c("Disadv", "PriorCrime", "CollEff_pre")),
+  "Lead on Disorder" = list("Lead", "Disorder", "Disadv"),
+  "Disorder on Policing" = list("Disorder", "Policing", "PriorCrime"),
+  "Fear on CollEff_post" = list("Fear", "CollEff_post", c("Disorder", "PriorCrime", "CollEff_pre", "Disadv"))
+)
+t(sapply(tests, function(tt) sapply(dregions, function(ids)
+  predict_region(dmv, ids, tt[[1]], tt[[2]], tt[[3]]))))
+```
+
+`Lead` on `Disorder`, given disadvantage, is zero under every theory: a
+non-zero estimate would refute all six at once. Most other rows test one
+theory against silence. The pattern of question marks shows where the
+literature has to take positions before data can adjudicate.
+
+## References
+
+Blumstein, A. and Wallman, J. (2006). The crime drop and beyond. *Annual
+Review of Law and Social Science* 2, 125-146.
+
+O'Brien, D. T., Farrell, C. and Welsh, B. C. (2019). Broken (windows) theory:
+A meta-analysis of the evidence for the pathways from neighborhood disorder to
+resident health outcomes and behaviors. *Social Science & Medicine* 228,
+272-292.
+
+Sampson, R. J. and Raudenbush, S. W. (1999). Systematic social observation of
+public spaces. *American Journal of Sociology* 105, 603-651.
+
+Wilson, J. Q. and Kelling, G. L. (1982). Broken windows. *The Atlantic*,
+March.
+
+Full sources for each theory are in `broken_windows$sources`.

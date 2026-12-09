@@ -6,6 +6,17 @@ and needs no server.
 
 ## New
 
+* `registry_from_theories()` builds a registry from a list of theories,
+  each given as the causal edges it claims: edges all theories agree on are
+  fixed, disputed edges are left open, and edges no theory claims are left
+  out. `silent = "open"` reads an edge a theory does not mention as no
+  claim rather than a denial. Theory-specific times become timing options.
+* Dataset `broken_windows` (six theories of neighbourhood disorder and
+  crime, with a panel-design variant) and the vignette
+  `vignette("broken-windows")`, which builds their multiverse, maps each
+  theory to its region of models, and derives safe adjustment sets and
+  discriminating tests.
+
 * `build_multiverse()` expands a registry into the multiverse of causal
   models, in `"exact"`, `"sampled"` (estimates with standard errors) or
   `"symbolic"` (exact counting without listing models, up to 2^127 models)

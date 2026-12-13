@@ -211,16 +211,16 @@ registry_fixture_args <- function(inputs) {
     if (!is.null(inputs$timing)) args$timing <- nums(inputs$timing)
     if (!is.null(inputs$descriptions)) args$descriptions <- strs(inputs$descriptions)
   }
-  for (f in c("respect_timing", "include_bidirectional")) {
-    if (!is.null(inputs[[f]])) args[[f]] <- inputs[[f]]
-  }
+  if (!is.null(inputs$respect_timing)) args$respect_timing <- inputs$respect_timing
   if (!is.null(inputs$time_points)) args$time_points <- nums(inputs$time_points)
   if (!is.null(inputs$optional_nodes)) args$optional_nodes <- unlist(inputs$optional_nodes)
   if (!is.null(inputs$timing_options)) {
     args$timing_options <- lapply(inputs$timing_options, nums)
   }
   if (!is.null(inputs$constraints)) args$constraints <- inputs$constraints
-  args
+  # 0.2.0 `include_bidirectional` meant same-time pairs only; 0.3.0 means all
+  # pairs, so the stored fixtures spell the old pairs out
+  .with_legacy_bidirectional(args, inputs$include_bidirectional)
 }
 
 test_that("build_component_registry matches stored Python registries", {

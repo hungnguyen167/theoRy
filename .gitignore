@@ -65,3 +65,7 @@ tests/mverse_3node.RData
 tests/mverse_4node.RData
 tests/mverse_4node_head.csv
 tests/states.RDS
+
+# Claude Code agent worktrees
+.claude/
+Rplots.pdf

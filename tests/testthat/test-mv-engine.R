@@ -108,9 +108,9 @@ test_that("native == r on generated product multiverses (timing, optional nodes,
 test_that("build_multiverse keeps the Phase 2 model order and ids", {
   for (seed in 1:30) {
     reg <- .eng_registry(seed, 300)
-    old <- new_multiverse(reg, .mv_expand_records(reg, max_models = 1e5), "X", "Y")
+    old <- new_multiverse(reg, .mv_expand_records(reg, edge_statuses = .three_statuses, max_models = 1e5), "X", "Y")
     for (rep in c("explicit", "auto", "product")) {
-      mv <- build_multiverse(reg, representation = rep, max_models = 1e5,
+      mv <- build_multiverse(reg, edge_statuses = .three_statuses, representation = rep, max_models = 1e5,
                              materialize_limit = if (rep == "product") 0 else 1e5)
       if (rep == "product") {
         expect_null(mv$status)
@@ -123,8 +123,8 @@ test_that("build_multiverse keeps the Phase 2 model order and ids", {
     }
   }
   reg <- .eng_registry(3)
-  expect_error(build_multiverse(reg, representation = "explicit", max_models = 2), "max_models")
-  expect_equal(.mv_n(.mv_exclude(build_multiverse(reg), 1:2)), build_multiverse(reg)$n_models - 2)
+  expect_error(build_multiverse(reg, edge_statuses = .three_statuses, representation = "explicit", max_models = 2), "max_models")
+  expect_equal(.mv_n(.mv_exclude(build_multiverse(reg, edge_statuses = .three_statuses), 1:2)), build_multiverse(reg, edge_statuses = .three_statuses)$n_models - 2)
 })
 
 test_that("closed form equals the exact streamed sum on random product multiverses", {
@@ -150,7 +150,7 @@ test_that("closed form equals the exact streamed sum on random product multivers
 test_that("dense and hash strategies give identical classes; sim helpers agree", {
   for (seed in c(2, 5, 8, 13, 21, 34)) {
     reg <- .eng_registry(seed)
-    mv <- build_multiverse(reg)
+    mv <- build_multiverse(reg, edge_statuses = .three_statuses)
     pd <- .profile_models(mv, strategy = "dense")
     ph <- .profile_models(mv, strategy = "hash")
     expect_true(pd$stats$dense); expect_false(ph$stats$dense)

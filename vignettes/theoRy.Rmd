@@ -71,27 +71,26 @@ Income to Education because income comes later.
 
 ## Building the multiverse
 
-`build_multiverse()` gives every free edge one of three statuses:
-
-* `causal`: the edge exists;
-* `non-causal`: the edge does not exist;
-* `unknown`: the theory makes no claim about the edge.
-
-With eight free edges and three statuses there are 3^8 = 6,561 models.
+`build_multiverse()` gives every free edge one of two statuses, `causal` (the
+edge exists) or `non-causal` (it does not). Every model is a complete DAG. With
+eight free edges there are 2^8 = 256 models.
 
 ```{r multiverse}
 mv <- build_multiverse(reg)
 mv
 ```
 
-`unknown` is a state of the model, not a gap in the data. A model with unknown
-edges is one theory that has not committed on those edges. Its causal
-properties are only those that hold *however* the unknown edges are resolved.
-This is the strict rule: a minimal adjustment set (MAS) of a partial model is a
-set that is a minimal adjustment set in every valid completion, and the model
-counts as identified only if every completion is identified. Two consequences
-follow below: partial models often have no valid adjustment set at all, and
-resolving unknown edges tends to raise MAS compatibility.
+Uncertainty is not a state of a model. It lives in two other places. In the
+registry, an open edge is one that the theory leaves free, and each choice
+gives a different complete DAG. In a theory, a set of models is the region
+that agrees with the theory's claims about edges (see `vignette("broken-windows")`
+and `theory_models()`). A model itself always says "causal" or "non-causal".
+
+For reproducing the 0.2.0 / AStA results, `edge_statuses = c("causal",
+"unknown", "non-causal")` is still accepted. An `unknown` edge then means a
+model that makes no claim, and the model keeps only the properties that hold
+however the unknown edges are resolved. That is the old representation. It is
+used in `vignette("paper-simulations")` and not elsewhere.
 
 `length(mv)` is the number of models, `summary(mv)` gives edge-by-edge counts.
 
@@ -99,9 +98,8 @@ resolving unknown edges tends to raise MAS compatibility.
 summary(mv)
 ```
 
-The `disagreement` column is the normalised entropy of the three statuses: 0 if
-every model gives the edge the same status, 1 if they split evenly. Here every
-free edge is split evenly because we allowed all three statuses.
+The `disagreement` column is the normalised entropy of the statuses: 0 if
+every model gives the edge the same status, 1 if they split evenly. Here every free edge is split evenly because the two statuses are equally common.
 
 `multiverse_models(mv)` lists any model as a table, which helps to check what
 a model id stands for.
@@ -118,6 +116,7 @@ the effect of the exposure on the outcome, whether the effect is identified,
 and the variables available for adjustment. Models with the same profile form
 a *class*. All later measures are computed from class counts, so the cost
 depends on the number of classes and not on the number of pairs of models.
+The 256 models fall into 11 classes.
 
 ```{r profiles}
 prof <- profile_models(mv)
@@ -133,16 +132,16 @@ prof$most_common_mas
 
 The class table gives one row per profile: `n` is the number of models, and
 `mas_key` the collection of minimal adjustment sets, with sets separated by
-`|` and `<none>` meaning that the model has no valid set.
+`|` and `<none>` meaning that the model has no valid set. With complete DAGs
+every model has a minimal set.
 
 ```{r classes}
 head(show(prof$classes[order(-n), c("class_id", "n", "mas_key", "identified")]), 6)
 ```
 
-Most models (4,225 of 6,561) have no valid adjustment set. This follows from the
-strict rule. Suppose Age -> Education is unknown and Age -> Health is causal.
-If the unknown edge is non-causal, the empty set works; if it is causal, only
-`{Age}` works. No set works under both resolutions, so the model has none. 
+Nearly half of the models (122 of 256) need no adjustment at all. In the others
+the confounding edges decide the set: `{Age}` or `{Region}` when only one of
+them confounds, and `{Age, Region}` when both do.
 
 ## Compatibility
 
@@ -156,11 +155,11 @@ show(comp[, c("metric", "rate", "compatible_dyads", "n_dyads")])
 
 * `similarity`: the mean structural similarity of two models, the Jaccard
   similarity of their *claims*. A claim is "node v is present at time t", "edge
-  e is causal" or "edge e is non-causal". An unknown edge makes no claim.
+  e is causal" or "edge e is non-causal".
   `compatible_dyads` is not defined for this measure.
 * `mas`: the share of pairs that have at least one minimal adjustment set in
   common. A model with no valid set is compatible with nothing, not even
-  itself.
+  itself. (This does not happen with complete DAGs.)
 * `identified`: the share of pairs in which both models identify the effect
   and have the same set of nodes available for adjustment (the same node
   names). Non-identified models are compatible with nothing. In this theory
@@ -170,66 +169,39 @@ show(comp[, c("metric", "rate", "compatible_dyads", "n_dyads")])
 The columns `se`, `ci_low` and `ci_high` are zero-width in exact mode. They
 matter in sampled mode (see `vignette("large-theories")`).
 
-### What the strict rule does
-
-To see the effect of the `unknown` status, build the multiverse again with
-only `causal` and `non-causal` edges. All models are then resolved.
-
-```{r resolved}
-mv_res <- build_multiverse(reg, edge_statuses = c("causal", "non-causal"))
-length(mv_res)
-show(compatibility(mv_res)[, c("metric", "rate")])
-```
-
-MAS compatibility is 0.325 among the 256 resolved models and 0.053 in the full
-multiverse. The extra disagreement comes from models that decline to commit.
-Whether that is a fair summary of a theory is a substantive choice, which is why
-the status is a parameter.
+The MAS rate is 0.325: about a third of the ordered pairs of models share a
+minimal adjustment set.
 
 ## The crux
 
-`find_crux()` ranks the uncertain edges by how much resolving them would raise
-compatibility. For each edge it makes the edge causal in the models it applies
-to, recomputes the compatibility, and does the same for non-causal. The gain is
+`find_crux()` ranks the open edges by how much settling them would raise
+compatibility. The default is the *global* crux. For each edge and each status
+it forces the edge to that status in every model where the edge applies, drops
+the models this makes invalid, and recomputes the compatibility. In words: what
+if the field agreed on this edge? The gain is
 
 $$\Delta U = C' - C,$$
 
 where $C$ is the baseline compatibility and $C'$ the compatibility after
-resolution. The column `delta_u` is the larger of the two gains (or 0), and
-`best_resolution` says which direction gave it.
-
-Two modes differ in which models are changed:
-
-* `"marginal"` resolves the edge only in the models where it is `unknown`.
-  Models that already hold a status keep it.
-* `"global"` forces the edge in *every* model where it applies, overriding
-  models that held the opposite status. It answers: what if the field
-  agreed on this edge?
-
-```{r crux-marginal}
-cr_m <- find_crux(mv, "marginal", metric = "mas", profiles = prof)
-show(cr_m[, c("rank", "source", "target", "delta_u", "delta_u_causal",
-              "delta_u_non_causal", "best_resolution")])
-```
-
-Edges are tied when they play symmetric roles in the theory (here, Age and
-Region). Ties are broken by component id, so `rank` does not imply a strict
-order.
+settling the edge. The column `delta_u` is the larger of the two gains (or 0),
+and `best_resolution` says which status gave it.
 
 ```{r crux-global}
-cr_g <- find_crux(mv, "global", metric = "mas", profiles = prof)
-show(cr_g[, c("rank", "source", "target", "delta_u", "best_resolution")])
+cr_g <- find_crux(mv, metric = "mas", profiles = prof)
+show(cr_g[, c("rank", "tied", "source", "target", "delta_u", "best_resolution")])
 ```
 
-Global gains are larger than marginal ones because they act on all 6,561 models
-and not only on those where the edge is unknown. The `metric` argument chooses
-the compatibility measure; similarity and identified compatibility give their
-own rankings. In this theory the identified measure cannot improve, since
-it is already 1.
+Tied edges share a rank, printed as `1=` when the table is printed, and the
+`tied` column flags them. Age and Region play symmetric roles in this theory,
+so their edges tie in pairs. Rows within a tie are in arbitrary order.
+
+The `metric` argument chooses the compatibility measure. In this theory the
+identified measure cannot improve, since it is already 1. Under similarity,
+settling any edge as causal gives the same gain, so all eight edges tie.
 
 ```{r crux-similarity}
-show(find_crux(mv, "marginal", metric = "similarity", profiles = prof)[
-  , c("rank", "source", "target", "delta_u", "best_resolution")], 5)
+show(find_crux(mv, metric = "similarity", profiles = prof)[
+  , c("rank", "tied", "source", "target", "delta_u", "best_resolution")], 5)
 ```
 
 Other columns of the result: `baseline_compatibility` and the post-resolution
@@ -237,23 +209,33 @@ compatibilities, `dyads_improved` and `dyads_worsened` (pairs that moved from
 incompatible to compatible and the reverse; `NA` for very large multiverses),
 and counts of models changed, pruned and forced.
 
+A `"marginal"` mode exists for multiverses built with `unknown` edges. It
+resolves an edge only in the models where it is `unknown`. On a multiverse of
+complete DAGs it stops with an error, because there is nothing to resolve.
+
 ### Sets of edges
 
 Resolving one edge rarely does everything. With `set_size = 2` the function
 reports the joint $\Delta U$ of every pair of edges, using the best of the four
-resolutions of the pair. The sets are ranked among themselves; a larger set can
-score lower than its subsets because every edge in it must be resolved.
+resolutions of the pair. The sets are ranked among themselves.
 
 ```{r crux-joint}
-cr_j <- find_crux(mv, "global", metric = "mas", set_size = 2, profiles = prof)
-show(head(cr_j[, c("rank", "components", "delta_u_joint", "assignment")], 5))
+cr_j <- find_crux(mv, metric = "mas", set_size = 2, profiles = prof)
+show(head(cr_j[, c("rank", "tied", "components", "delta_u_joint", "synergy")], 6))
 ```
+
+The `synergy` column is the joint gain minus the sum of the single-edge gains of
+the members. Positive means the edges are complementary: settling both gains
+more than the two alone. Zero means additive. Negative means overlapping: the
+edges do the same work, so settling both adds less than the sum. Here the best
+pair has a synergy of 0.19, and the pair (Income -> Health, Age -> Education)
+is slightly overlapping.
 
 The `components` column holds component ids; the registry above translates
 them. The best pair is C0009 (Age -> Education) and C0012 (Region -> Education),
 both set to non-causal. If neither covariate affects education, nothing
-confounds the effect, the empty set is valid in every model, and MAS
-compatibility rises from 0.053 to 1 (a gain of 0.947).
+confounds the effect, and the empty set is valid in every model. MAS
+compatibility rises from 0.325 to 1 in the models that remain.
 
 ## Disagreement edge by edge
 
@@ -261,7 +243,7 @@ compatibility rises from 0.053 to 1 (a gain of 0.947).
 It does not recompute compatibility.
 
 ```{r disagreement}
-show(component_disagreement(mv)[, c("source", "target", "n_causal", "n_unknown",
+show(component_disagreement(mv)[, c("source", "target", "n_causal",
                                     "n_non_causal", "disagreement", "minority_share")])
 ```
 
@@ -269,7 +251,7 @@ show(component_disagreement(mv)[, c("source", "target", "n_causal", "n_unknown",
 common status. Disagreement describes how the models are spread; the crux
 describes what the spread costs in compatibility. An edge can be contested and
 still not matter for adjustment (for example, Education to Income here has
-a `delta_u` of almost zero in the MAS ranking, since income is a mediator).
+a `delta_u` of 0.003 in the MAS ranking, since income is a mediator).
 
 ## Adjustment zones
 
@@ -277,7 +259,7 @@ The most common MAS summarises adjustment by one set. `mas_zones()` divides the
 multiverse by adjustment sets instead: zone 1 is the set that is a minimal
 adjustment set of the most models; zone 2 is the set that covers the most of
 the remaining models; and so on. Models with no minimal adjustment set are
-counted apart.
+counted apart. With complete DAGs that group is empty.
 
 ```{r zones}
 z <- mas_zones(mv)
@@ -293,21 +275,19 @@ show(head(zone_crux(z), 4))
 ```
 
 The links from the two confounders to education decide which minimal set a
-theory needs.
+model needs.
 
 Minimal sets are not the only valid ones. With `type = "valid"`, zones are
 built from every valid adjustment set (by default every subset of the observed
-covariates); a set counts for a partial model only if it is valid in all its
-completions.
+covariates).
 
 ```{r zones-valid}
 mas_zones(mv, type = "valid")
 ```
 
 Adjusting for age and region is valid in every model of this multiverse, even
-in the many models that have no *minimal* adjustment set under the strict rule
-for unknown edges. Where the two disagree, the valid zones answer the practical
-question: which controls are safe across the most theories.
+in those where a smaller set is enough. The valid zones answer the practical
+question: which controls are safe across the most models.
 
 ```{r zones-plot, fig.height = 3}
 plot_mas_zones(z)
@@ -329,18 +309,17 @@ head(show(structural_similarity(mv, reference = "M0001")), 4)
 as.data.frame(t(compare_models(mv, "M0001", "M0003")))
 ```
 
-Here the two models have a similarity below 1 but share a minimal adjustment
+Here the two models differ in one edge (similarity 0.87) but share a minimal adjustment
 set, so they are MAS-compatible.
 
 ## Plots
 
-`plot_dag_models()` draws models as DAGs. Causal edges are solid, unknown
-edges dashed grey, and the minimal adjustment sets are printed under the
+`plot_dag_models()` draws models as DAGs. Causal edges are solid, and the minimal adjustment sets are printed under the
 graph. It returns a list of ggplot objects, one per model.
 
 ```{r dag, fig.height = 3.6}
 dags <- plot_dag_models(mv, model_ids = c("M0001", "M0003"))
-# M0001: every free edge is causal. M0003: the same, but Region -> Health is
+# M0001: every free edge is causal. M0003: the same, but Region -> Income is
 # non-causal.
 dags[[1]]
 dags[[2]]
@@ -364,7 +343,7 @@ plot_component_status_heatmap(mv, max_models = 60)
 `analyze_theory()` runs all of the above for a registry and returns one object.
 
 ```{r analyze, eval = FALSE}
-res <- analyze_theory(reg, metric = "mas", crux_mode = "global")
+res <- analyze_theory(reg, metric = "mas")
 res          # headline numbers
 summary(res) # tables
 res$crux
@@ -380,4 +359,5 @@ For a prior model, `prior_model = "M0001"` adds ghost clusters if `uwot` and
 * `vignette("large-theories")` explains the sampled and symbolic modes for
   theories with too many models to list.
 * `?build_component_registry` documents timing options, optional nodes,
-  bidirected edges and constraints.
+  bidirected edges and constraints. A possible unobserved common cause is
+  stated as a `<->` constraint between two nodes, or as an explicit latent node.

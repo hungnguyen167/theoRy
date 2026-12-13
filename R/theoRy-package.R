@@ -25,7 +25,7 @@ NULL
 .datatable.aware <- TRUE
 
 utils::globalVariables(c(
-  ":=", ".N", ".", "cid", "cluster_id", "component_id", "label", "mid", "model_id",
+  ":=", ".N", ".", "tied", "cid", "cluster_id", "component_id", "label", "mid", "model_id",
   "n_not_applicable", "ord", "type", "value", "x", "y", "lab",
   "ci_high", "ci_low", "class_id", "comp_id", "component", "components", "direction",
   "disagreement", "engine_class", "fill", "fixed", "fixed_status", "identified",

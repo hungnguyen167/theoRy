@@ -266,8 +266,10 @@
                     method = cov$mode)
   o <- order(-round(res$cramers_v, 12), -round(res$nmi, 12), res$component, method = "radix")
   res <- res[o]
-  res[, rank := seq_len(.N)]
-  setcolorder(res, "rank")
+  key <- paste(round(res$cramers_v, 12), round(res$nmi, 12))
+  res[, rank := match(key, key)]
+  res[, tied := duplicated(key) | duplicated(key, fromLast = TRUE)]
+  setcolorder(res, c("rank", "tied"))
   attr(res, "tables") <- tabs[res$component]
   attr(res, "type") <- cov$type
   attr(res, "estimated") <- identical(cov$mode, "sampled")
@@ -422,7 +424,9 @@ print.theory_zones <- function(x, ...) {
     if (w == "uncovered" && v$n <= 0) next
     if (identical(x$mode, "sampled")) v$n <- round(v$n, 1)
     cat("  ", w, ": ", .fmt_n(v$n), " models (", .zones_fmt_share(v$share, v$se), ")",
-        if (w == "none") " (no valid adjustment set)" else " (covered only by sets beyond max_zones)", "\n", sep = "")
+        if (w != "none") " (covered only by sets beyond max_zones)"
+        else if (identical(x$type, "valid")) " (no candidate set is valid)"
+        else " (no common minimal adjustment set)", "\n", sep = "")
   }
   if (identical(x$mode, "sampled")) cat("  sampled mode: counts and shares are estimates\n")
   invisible(x)
@@ -481,7 +485,8 @@ print.theory_zone_crux <- function(x, n = 10L, ...) {
   cat(format(x), "\n", sep = "")
   top <- as.data.frame(x)[seq_len(min(n, nrow(x))), , drop = FALSE]
   if (nrow(top)) {
-    out <- data.frame(rank = top$rank, component = top$component, edge = top$edge,
+    rk <- if ("tied" %in% names(top)) paste0(top$rank, ifelse(top$tied, "=", "")) else top$rank
+    out <- data.frame(rank = rk, component = top$component, edge = top$edge,
                       cramers_v = format(round(top$cramers_v, 4), nsmall = 4),
                       nmi = format(round(top$nmi, 4), nsmall = 4), stringsAsFactors = FALSE)
     print(out, row.names = FALSE, right = FALSE)

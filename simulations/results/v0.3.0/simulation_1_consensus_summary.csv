@@ -1,0 +1,5 @@
+"neighborhood","models","1A_mean_similarity","1A_mas_compatibility","1A_identified_compatibility","1B_mean_similarity","1B_mas_compatibility","1B_identified_compatibility"
+"Focused",14,0.844919,0.065934,1,0.791523,1,0.230769
+"Moderate",44,0.791986,0.038055,1,0.72357,1,0.244186
+"Broad",84,0.765973,0.027539,1,0.690593,1,0.246988
+"Full",128,0.756284,0.023622,1,0.678311,1,0.248031

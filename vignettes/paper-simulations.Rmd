@@ -43,6 +43,14 @@ version 0.2.0 of the package, which used a Python backend, and are the
 reference objects of the new engine. Each carries its registry in
 `attr(x, "registry")`.
 
+The paper used the 0.2.0 representation, in which an edge can be `unknown`
+(`edge_statuses = c("causal", "unknown", "non-causal")`), and the marginal crux.
+Since 0.3.0 the default is complete DAGs and the global crux. To reproduce the
+paper numbers, this vignette keeps the stored multiverses, which contain
+`unknown` edges, and passes `mode = "marginal"` where the paper used it. Any
+multiverse that is rebuilt from a registry here must pass the three statuses
+explicitly.
+
 The reference values below were taken from the output of version 0.2.0 (the
 Python engine). For Table 1, the similarity gains also agree with the
 preprint. Every comparison in this vignette is
@@ -130,7 +138,8 @@ show(tab, 6)
 The identified measure is already 1, so nothing can improve it. The preprint
 reports the similarity gains 0.087, 0.084 and 0.084. The engine gives
 0.087091 for `X1 <-> X2` and 0.083935 for the two others: the last two edges
-tie exactly, and the table lists them by component id.
+tie exactly. In the crux table they share a rank and carry `tied = TRUE`;
+the table above lists them by component id.
 
 ### Best joint crux sets
 
@@ -162,10 +171,10 @@ For similarity, the two best pairs tie at 0.175557; both contain `X1 <-> X2`.
 For MAS compatibility, three pairs tie at 0.901961: compatibility goes
 from 0.098 to 1. Any two of the three edges, set suitably, make all models
 share an adjustment set, and the triple adds nothing (0.901961). The
-identified measure never moves. The paper should state a tie rule, or list the
-tied sets, for this reason.
+identified measure never moves. These three pairs share rank 1 in the crux table
+(printed `1=`). The paper should list the tied sets, as the function above does.
 
-In marginal mode Table 1 has only two candidates (`X3 -> X1` and `X3 -> Y`,
+In marginal mode (the 0.2.0 definition, which needs `unknown` edges) Table 1 has only two candidates (`X3 -> X1` and `X3 -> Y`,
 the edges that are unknown in some model), so there is one pair.
 
 ```{r t1-joint-marginal}
@@ -298,7 +307,8 @@ same value as the first), so the best joint set is again not unique.
 Simulation 3 has 200 models. Models `M0031` to `M0042` are a planted
 tradition: they are similar to each other and far from the prior model
 `M0001`. There are no unknown edges, so the marginal crux is empty and only the
-global crux is defined.
+global crux is defined (`find_crux()` stops with an error if `mode = "marginal"`
+is asked for here).
 
 ```{r sim3-crux}
 cr3 <- lapply(c("similarity", "mas", "identified"), function(m) {
@@ -315,14 +325,18 @@ counted as models. They do not appear in the paper.
 
 ### Detecting the ghost cluster
 
-`detect_ghost_clusters()` builds the nearest-neighbour graph of the models
-under the Jaccard distance of their claims, embeds it with UMAP and clusters
-the embedding with DBSCAN. A cluster is *fragmented* if its internal
-compatibility is below `internal_threshold` (0.6), else *ghost* if its
-compatibility with the prior model is below `prior_threshold` (0.4), else
-*mainstream*.
+`detect_ghost_clusters()` describes each model by its similarity profile (its
+structural similarity to every other model), embeds the profiles with UMAP and
+clusters the embedding with DBSCAN. This is the method of 0.2.0. A cluster is
+*fragmented* if its internal compatibility is below `internal_threshold` (0.6),
+else *ghost* if its compatibility with the prior model is below
+`prior_threshold` (0.4), else *mainstream*.
 
 This chunk runs only if `uwot` and `dbscan` are installed.
+
+By default `eps` is chosen from the data: the knee of the nearest-neighbour
+distance curve of the embedding. The value used is reported in
+`diagnostics$eps`.
 
 ```{r ghost, eval = has_ghost}
 cl <- detect_ghost_clusters(sim3, prior_model = attr(sim3, "prior_model"))
@@ -336,33 +350,37 @@ c(ghost_models = length(ghost_ids), planted_found = sum(planted %in% ghost_ids),
   planted_total = length(planted))
 ```
 
-The method finds one ghost cluster that contains all 12 planted models and a
-few others. The labelling uses compatibility among the cluster's own models,
-which is why the other 134 models fall into a "fragmented" cluster.
+The method finds one ghost cluster of 15 models that contains all 12 planted
+models, with internal compatibility 0.815 and compatibility 0.380 with the prior
+model. These are the numbers of the paper. The labelling uses compatibility
+among the cluster's own models, which is why the other 154 models fall into a
+"fragmented" cluster.
 
-The radius `eps` of DBSCAN is measured in the UMAP embedding, whose scale is
-arbitrary and differs from the Python version (which clustered a different
-representation). A value that worked there need not work here. The default
-`eps = 0.5` reproduces the ghost cluster on this multiverse. A sweep shows how
-sensitive the result is:
+The radius `eps` is measured in the UMAP embedding, whose scale is arbitrary, so
+report a sweep. The second representation, `representation = "knn"`, embeds the
+nearest-neighbour graph of the Jaccard distances instead. It needs no N x N
+matrix, so it is used automatically for large multiverses (above
+`profile_max`, 5000 models), but it is much more sensitive to `eps`:
 
 ```{r ghost-eps, eval = has_ghost}
-sweep <- do.call(rbind, lapply(c(0.2, 0.3, 0.5, 0.8), function(e) {
-  x <- suppressMessages(
-    detect_ghost_clusters(sim3, prior_model = attr(sim3, "prior_model"), eps = e))
-  g <- x$cluster_assignments$model_id[
-    x$cluster_assignments$cluster_id %in% x$ghost_clusters$cluster_id]
-  data.frame(eps = e, clusters = x$diagnostics$cluster_count,
-             noise = x$diagnostics$noise_count,
-             ghost_models = length(g), planted_in_ghost = sum(planted %in% g))
+sweep <- do.call(rbind, lapply(c("profiles", "knn"), function(r) {
+  do.call(rbind, lapply(c(0.2, 0.3, 0.5, 0.8, 1.0), function(e) {
+    x <- suppressMessages(detect_ghost_clusters(sim3, prior_model = attr(sim3, "prior_model"),
+                                                eps = e, representation = r))
+    g <- x$cluster_assignments$model_id[
+      x$cluster_assignments$cluster_id %in% x$ghost_clusters$cluster_id]
+    data.frame(representation = r, eps = e, clusters = x$diagnostics$cluster_count,
+               noise = x$diagnostics$noise_count,
+               ghost_models = length(g), planted_in_ghost = sum(planted %in% g))
+  }))
 }))
 sweep
 ```
 
-At `eps = 0.2` most models become noise and only 8 of the planted models are
-in the cluster; from 0.3 to 0.5 the planted tradition is complete; at 0.8 all
-models merge into one cluster and no ghost remains. In an application, report
-the sweep rather than a single value.
+With profiles the result is the same 15-model ghost for every `eps` from 0.5
+to 1.0; at 0.2 most models become noise and at 0.3 the clusters fragment. With
+the kNN graph the planted group is found only for `eps` up to 0.5; at 0.8 and
+above all models merge and no ghost remains.
 
 ```{r ghost-plots, eval = has_ghost}
 plot_cluster_embedding(cl)

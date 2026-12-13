@@ -1,7 +1,7 @@
 Package: theoRy
 Title: Metatheoretical Multiverse Analysis of Causal Theories
 Date: 2026-12-03
-Version: 1.0.0
+Version: 0.3.0
 Authors@R: 
     c(
     person(given="Hung H. V.", family="Nguyen", email="hunghvnguyen@gmail.com", role = c("aut","cre"),
@@ -16,7 +16,7 @@ Description: Builds the multiverse of causal theories (directed acyclic graphs
     measures (shared minimal adjustment sets, identification with the same
     adjustment variables), the crux (the uncertain edges whose resolution would
     most increase agreement), per-edge disagreement and ghost clusters of
-    internally consistent but overlooked theories. Computation is done in C++
+    internally consistent but overlooked theories. Computation is done in 'C++'
     with exact class counting, a symbolic mode that counts astronomically large
     multiverses without listing them, and a sampled mode with standard errors.
     No external software or server is needed.

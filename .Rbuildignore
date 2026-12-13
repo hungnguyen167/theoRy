@@ -53,3 +53,6 @@
 
 # Local R Journal drafts (also git-ignored).
 ^rjournal(/|$)
+^cran-comments\.md$
+^\.Rhistory$
+^Rplots\.pdf$

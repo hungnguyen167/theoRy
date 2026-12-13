@@ -1,12 +1,9 @@
 #' Detect ghost clusters in a multiverse
 #'
 #' Finds internally consistent but "invisible" theoretical traditions: groups of
-#' models that are structurally alike and far from a prior model. The
-#' neighbour graph is the exact k-nearest-neighbour graph under the Jaccard
-#' distance \eqn{1 - s} of the structural similarity (spec 4.2) between claim
-#' tables; it is built without an N x N matrix. The graph is embedded with
-#' \code{uwot::umap()} and the embedding is clustered with
-#' \code{dbscan::dbscan()}. Clusters are then qualified by their internal
+#' models that are structurally alike and far from a prior model. The models
+#' are embedded with \code{uwot::umap()} (see \code{representation}) and the
+#' embedding is clustered with \code{dbscan::dbscan()}. Clusters are then qualified by their internal
 #' compatibility and their compatibility with the prior model.
 #'
 #' @param mv A \code{theory_multiverse} (exact or sampled; a symbolic
@@ -17,9 +14,27 @@
 #' @param score Compatibility score for the cluster statistics: \code{"similarity"}
 #'   (structural similarity), \code{"mas"} or \code{"identified"} (class counts
 #'   within the cluster, spec 6.2). The neighbour graph always uses similarity.
+#' @param representation What UMAP embeds. \code{"profiles"}: each model's
+#'   similarity profile, its row of structural similarities (spec 4.2) to all
+#'   clustered models, with Euclidean distance between rows (the 0.2.0
+#'   method). Two models are close when they relate alike to every other
+#'   model, which smooths small differences; needs an N x N matrix.
+#'   \code{"knn"}: the exact k-nearest-neighbour graph under the Jaccard
+#'   distance \eqn{1 - s}, built without an N x N matrix (O(N k) memory).
+#'   \code{"auto"} (default) uses profiles up to \code{profile_max} clustered
+#'   models and knn above. See Details.
+#' @param profile_max Largest number of clustered models for which
+#'   \code{"auto"} uses profiles (default 5000: the matrix alone is 200 MB,
+#'   and UMAP's neighbour search needs a few times that). Above 4096 models the
+#'   neighbour search of the profiles is approximate (Annoy, seeded by
+#'   \code{random_state}) instead of exact.
 #' @param n_neighbors UMAP neighbourhood size (including the model itself).
-#' @param eps DBSCAN radius in the embedding. The embedding has an arbitrary
-#'   scale: treat \code{eps} as a sensitivity parameter and sweep it.
+#' @param eps DBSCAN radius in the embedding, or \code{NULL} (default) to
+#'   choose it from the data: the knee of the sorted k-nearest-neighbour
+#'   distance curve of the embedding (see Details). A value you give always
+#'   wins. The embedding has an arbitrary scale, so treat \code{eps} as a
+#'   sensitivity parameter and sweep it. The value used is returned in
+#'   \code{diagnostics$eps} and shown by \code{print()}.
 #' @param min_samples DBSCAN \code{minPts}; at least 2.
 #' @param umap_components 2 or 3.
 #' @param umap_min_dist UMAP \code{min_dist}, in [0, 1].
@@ -56,8 +71,33 @@
 #'     \code{reason} (why no clusters, or \code{NA}), \code{parameters}.}
 #'   \item{prior_model_id}{The prior model id, or \code{NULL}.}
 #'
-#' @details Cost: O(N^2) similarity evaluations in C++ (bit operations), O(N k)
-#'   memory. A model's class (spec 5) is its MAS / identified / adjustment-set
+#' @details
+#' \strong{Representation.} Profiles are a second-order similarity and give
+#' clearer clusters: in the ghost simulation of the AStA paper (12 planted
+#' models among 200, 2\% random edge flips) profiles recovered the planted group
+#' with precision about 0.95 for every eps from 0.2 to 1.0, while the kNN graph
+#' gave precision 0.82 at eps 0.3 and 0.34 at eps 0.5, absorbing nearby
+#' models. The kNN graph scales to large multiverses (memory O(N k)) and is
+#' used when profiles do not fit. The value used is in
+#' \code{diagnostics$representation}.
+#'
+#' \strong{Choice of eps.} With \code{eps = NULL} the radius is read off the
+#' k-nearest-neighbour distance plot, the standard heuristic of Ester et al.
+#' (1996) and of the \pkg{dbscan} package (\code{dbscan::kNNdistplot()}). The
+#' distance of every point of the UMAP embedding to its k-th nearest neighbour
+#' is computed with \code{dbscan::kNNdist()} and sorted. Points inside a
+#' cluster have small k-distances, noise points large ones, so the sorted curve
+#' bends upward where clusters end. The knee is the point of the curve
+#' furthest from the straight line joining its first and last points (both axes
+#' rescaled to [0, 1], as in the kneedle algorithm); it is deterministic. The
+#' neighbourhood size is \code{k = min_samples - 1}: \pkg{dbscan} counts the
+#' point itself in \code{minPts}, whereas \code{kNNdist()} does not. If the
+#' curve is flat (for example many identical embedded points) the smallest
+#' positive k-distance is used, and 1 if there is none. This is a heuristic,
+#' not a test: sweep \code{eps} to check that the clusters are stable.
+#'
+#' Cost: O(N^2) similarity evaluations in C++ (bit operations); memory
+#'   O(N^2) for profiles, O(N k) for the kNN graph. A model's class (spec 5) is its MAS / identified / adjustment-set
 #'   profile; \code{cluster_by_class} shows how many classes a cluster spans.
 #'
 #' @seealso [plot_cluster_embedding()], [plot_ghost_contrast()]
@@ -77,8 +117,10 @@
 detect_ghost_clusters <- function(mv,
                                   prior_model = NULL,
                                   score = c("similarity", "mas", "identified"),
+                                  representation = c("auto", "profiles", "knn"),
+                                  profile_max = 5000L,
                                   n_neighbors = 15L,
-                                  eps = 0.5,
+                                  eps = NULL,
                                   min_samples = 5L,
                                   umap_components = 2L,
                                   umap_min_dist = 0.1,
@@ -91,13 +133,15 @@ detect_ghost_clusters <- function(mv,
     stop("mv must be a theory_multiverse (see build_multiverse()).", call. = FALSE)
   }
   score <- match.arg(score)
+  representation <- match.arg(representation)
   .gc_num <- function(x, nm, lo = -Inf, hi = Inf) {
     if (!is.numeric(x) || length(x) != 1L || is.na(x) || x < lo || x > hi) {
       stop(nm, " must be a single number in [", lo, ", ", hi, "].", call. = FALSE)
     }
   }
-  .gc_num(eps, "eps", 1e-300)
+  if (!is.null(eps)) .gc_num(eps, "eps", 1e-300)
   .gc_num(min_samples, "min_samples", 2)
+  .gc_num(profile_max, "profile_max", 2)
   .gc_num(n_neighbors, "n_neighbors", 2)
   .gc_num(umap_min_dist, "umap_min_dist", 0, 1)
   .gc_num(internal_threshold, "internal_threshold", 0, 1)
@@ -133,12 +177,16 @@ detect_ghost_clusters <- function(mv,
            " clustered models", if (d$sampled) " (sampled)", ".", call. = FALSE)
     }
   }
-  params <- list(score = score, n_neighbors = n_neighbors, eps = eps, min_samples = min_samples,
+  eps_given <- !is.null(eps)
+  if (representation == "auto") representation <- if (n <= profile_max) "profiles" else "knn"
+  params <- list(score = score, representation = representation, n_neighbors = n_neighbors, eps = eps, min_samples = min_samples,
                  umap_components = umap_components, umap_min_dist = umap_min_dist,
                  random_state = random_state, internal_threshold = internal_threshold,
                  prior_threshold = prior_threshold, max_models = max_models)
   diag <- list(n_models = d$population, n_clustered = n, sampled = d$sampled, cluster_count = 0L,
-               noise_count = n, degenerate_metric = FALSE, reason = NA_character_, parameters = params)
+               noise_count = n, degenerate_metric = FALSE, reason = NA_character_,
+               representation = representation, parameters = params,
+               eps = if (eps_given) eps else NA_real_, eps_source = if (eps_given) "user" else "knee")
 
   pk <- cl_pack_(d$present, d$timing, d$status, n, ncol(d$present), ncol(d$status))
   knn <- .gc_knn(pk, n, n_neighbors)
@@ -164,7 +212,16 @@ detect_ghost_clusters <- function(mv,
     return(empty("fewer models than min_samples", matrix(0, n, umap_components)))
   }
 
-  emb <- .gc_embed(knn, n, n_neighbors, umap_components, umap_min_dist, random_state)
+  emb <- if (representation == "profiles") {
+    .gc_embed_profiles(pk, n, n_neighbors, umap_components, umap_min_dist, random_state)
+  } else {
+    .gc_embed(knn, n, n_neighbors, umap_components, umap_min_dist, random_state)
+  }
+  if (!eps_given) {
+    eps <- .gc_knee_eps(emb, min_samples - 1L)
+    diag$eps <- eps
+    diag$parameters$eps <- eps
+  }
   db <- dbscan::dbscan(emb, eps = eps, minPts = min_samples)
   lab <- ifelse(db$cluster == 0L, NA_integer_, db$cluster)
   res <- .gc_result(d, lab, emb, pk, prior_row, diag, prior_model, nz,
@@ -178,6 +235,22 @@ detect_ghost_clusters <- function(mv,
             top$internal_compatibility, ")")
   }
   res
+}
+
+# Knee of the sorted k-NN distance curve (kneedle-style, deterministic) --------------
+
+.gc_knee_eps <- function(emb, k) {
+  emb <- as.matrix(emb)
+  k <- max(1L, min(as.integer(k), nrow(emb) - 1L))
+  y <- sort(as.numeric(dbscan::kNNdist(emb, k = k)))
+  pos <- y[is.finite(y) & y > 0]
+  fallback <- if (length(pos)) min(pos) else 1
+  n <- length(y)
+  if (n < 3L || y[n] <= y[1L]) return(fallback)
+  xn <- (seq_len(n) - 1) / (n - 1)
+  yn <- (y - y[1L]) / (y[n] - y[1L])
+  knee <- y[which.max(xn - yn)]
+  if (!is.finite(knee) || knee <= 0) fallback else knee
 }
 
 # Data of the clustered models: claim matrices, ids, engine and class ids ------
@@ -377,6 +450,24 @@ detect_ghost_clusters <- function(mv,
   emb
 }
 
+# Similarity profiles (0.2.0 method): row i holds s(i, j) for every clustered
+# model j (s(i, i) = 1); UMAP embeds the rows with Euclidean distance.
+.gc_embed_profiles <- function(pk, n, n_neighbors, p, min_dist, seed) {
+  if (n <= p + 1L) return(matrix(0, n, p))
+  S <- matrix(0, n, n)
+  for (i in seq_len(n)) S[i, ] <- cl_sim_row_(pk, i)
+  run <- function(init) {
+    .gc_with_seed(seed, uwot::umap(S, metric = "euclidean", n_neighbors = min(n_neighbors, n - 1L),
+                                   n_components = p, min_dist = min_dist, init = init,
+                                   nn_method = if (n <= 4096L) "fnn" else "annoy",
+                                   n_threads = 1, n_sgd_threads = 0,
+                                   verbose = FALSE, ret_model = FALSE))
+  }
+  emb <- tryCatch(suppressWarnings(run("spectral")), error = function(e) NULL)
+  if (is.null(emb)) emb <- run("random")
+  emb
+}
+
 # Class-based scores ---------------------------------------------------------------
 
 # 0/1 class-pair matrix (rows ids_r, columns ids_c; engine class ids, 0-based):
@@ -507,6 +598,12 @@ print.theory_clusters <- function(x, ...) {
       dg$noise_count, " noise model", if (dg$noise_count != 1) "s", " (",
       format(dg$n_clustered, big.mark = ",", scientific = FALSE), " clustered of ",
       format(dg$n_models, big.mark = ",", scientific = FALSE), " models)\n", sep = "")
+  if (!is.null(dg$eps) && is.finite(dg$eps)) {
+    cat("  DBSCAN eps = ", format(signif(dg$eps, 4)),
+        if (identical(dg$eps_source, "knee")) " (data-driven: knee of the k-NN distance curve)" else " (user)",
+        ", minPts = ", dg$parameters$min_samples,
+        if (!is.null(dg$representation)) paste0("; UMAP on ", dg$representation), "\n", sep = "")
+  }
   if (!is.na(dg$reason)) cat("  no clusters: ", dg$reason, "\n", sep = "")
   ct <- x$cluster_contrast
   if (is.data.frame(ct) && nrow(ct)) {

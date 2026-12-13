@@ -1,0 +1,7 @@
+"design_label","mode","metric","set_size","rank","tied","component_id","claim","delta_u","delta_u_causal","delta_u_non_causal","best_resolution","baseline","post_resolution","n_models","n_dyads"
+"1A","marginal","similarity",1,1,FALSE,"C0017","X6 -> X1",0.003014,0.003014,0.003014,"causal",0.757366,0.76038,192,36672
+"1A","marginal","mas",1,1,FALSE,"C0017","X6 -> X1",0.019197,0.019197,0.019197,"causal",0.010471,0.029668,192,36672
+"1A","marginal","identified",1,1,FALSE,"C0017","X6 -> X1",0,0,0,"none",1,1,192,36672
+"1B","marginal","similarity",1,1,FALSE,"C0009","X1 -> X6",0.005302,0.005302,0.005302,"causal",0.678245,0.683547,192,36672
+"1B","marginal","mas",1,1,FALSE,"C0009","X1 -> X6",0,0,0,"none",1,1,192,36672
+"1B","marginal","identified",1,1,FALSE,"C0009","X1 -> X6",0.333333,0,0.333333,"non-causal",0.109948,0.443281,192,36672

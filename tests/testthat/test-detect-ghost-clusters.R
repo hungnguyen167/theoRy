@@ -43,7 +43,7 @@ skip_if_not_installed("dbscan")
   function(name) {
     if (is.null(cache[[name]])) {
       reg <- switch(name, a = .gc_reg_a(), b = .gc_reg_b(), c = .gc_reg_b())
-      mv <- build_multiverse(reg, max_models = 1e5)
+      mv <- build_multiverse(reg, edge_statuses = .three_statuses, max_models = 1e5)
       if (name == "c") {   # 1000 models of B (explicit exclusions, several blocks)
         keep <- .with_seed(1, sort(sample.int(.mv_n(mv), 1000)))
         mv <- .mv_exclude(mv, setdiff(seq_len(.mv_n(mv)), keep))
@@ -186,7 +186,7 @@ test_that("large exact and sampled multiverses are clustered on a sample", {
   expect_equal(r$diagnostics$n_models, 5022)
   expect_equal(r$diagnostics$n_clustered, 500)
   expect_equal(nrow(r$embedding_2d), 500L)
-  ms <- build_multiverse(.gc_reg_b(), mode = "sampled", n_sample = 300, seed = 3)
+  ms <- build_multiverse(.gc_reg_b(), edge_statuses = .three_statuses, mode = "sampled", n_sample = 300, seed = 3)
   rs <- suppressMessages(detect_ghost_clusters(ms, prior_model = "S0001", score = "mas", eps = 0.4))
   expect_true(rs$diagnostics$sampled)
   expect_equal(rs$diagnostics$n_clustered, 300)
@@ -250,4 +250,79 @@ test_that("Simulation 3: the planted ghost tradition is recovered (conclusions o
   pm <- res$cluster_assignments$model_id[which(res$cluster_assignments$cluster_id == pc)]
   expect_gte(sum(pm %in% ids[1:30]), 25L)
   expect_gte(mean(pm %in% ids[1:30]), 0.7)
+})
+
+test_that("eps = NULL is chosen from the data and reported; a user eps wins", {
+  mv <- .gc_mv("a")
+  r0 <- detect_ghost_clusters(mv, min_samples = 5, random_state = 7L)
+  e0 <- r0$diagnostics$eps
+  expect_true(is.finite(e0) && e0 > 0)
+  expect_identical(r0$diagnostics$eps_source, "knee")
+  expect_equal(r0$diagnostics$parameters$eps, e0)
+  expect_output(print(r0), "DBSCAN eps = ")
+  # deterministic with a seed
+  r1 <- detect_ghost_clusters(mv, min_samples = 5, random_state = 7L)
+  expect_identical(r1$diagnostics$eps, e0)
+  expect_identical(r1$cluster_assignments, r0$cluster_assignments)
+  # a user eps is used as given
+  ru <- detect_ghost_clusters(mv, eps = 0.37, random_state = 7L)
+  expect_identical(ru$diagnostics$eps, 0.37)
+  expect_identical(ru$diagnostics$eps_source, "user")
+  expect_error(detect_ghost_clusters(mv, eps = -1), "eps")
+  # passing the knee eps by hand reproduces the clusters
+  rm <- detect_ghost_clusters(mv, min_samples = 5, eps = e0, random_state = 7L)
+  expect_identical(rm$cluster_assignments, r0$cluster_assignments)
+})
+
+test_that(".gc_knee_eps finds the knee of the k-NN distance curve", {
+  set.seed(1)
+  emb <- rbind(cbind(rnorm(100, 0, 0.1), rnorm(100, 0, 0.1)),
+               cbind(rnorm(100, 5, 0.1), rnorm(100, 5, 0.1)),
+               cbind(runif(10, -3, 8), runif(10, -3, 8)))
+  e <- .gc_knee_eps(emb, 4L)
+  expect_true(is.finite(e) && e > 0)
+  expect_identical(e, .gc_knee_eps(emb, 4L))
+  db <- dbscan::dbscan(emb, eps = e, minPts = 5)
+  expect_gte(max(db$cluster), 2L)
+  # flat curve (identical points) falls back to a positive value
+  expect_equal(.gc_knee_eps(matrix(0, 10, 2), 4L), 1)
+})
+
+test_that("representation: auto uses profiles up to profile_max, knn above; both run", {
+  mv <- build_multiverse(build_component_registry(c("X", "M", "Y", "Z"), timing = c(1, 2, 3, 1),
+                                                  exposure = "X", outcome = "Y"))
+  n <- length(mv)
+  a <- suppressMessages(detect_ghost_clusters(mv, min_samples = 3))
+  expect_identical(a$diagnostics$representation, "profiles")
+  k <- suppressMessages(detect_ghost_clusters(mv, min_samples = 3, profile_max = n - 1))
+  expect_identical(k$diagnostics$representation, "knn")
+  expect_identical(k$diagnostics$parameters$representation, "knn")
+  p <- suppressMessages(detect_ghost_clusters(mv, min_samples = 3, representation = "profiles"))
+  expect_equal(p$embedding_2d, a$embedding_2d)
+  k2 <- suppressMessages(detect_ghost_clusters(mv, min_samples = 3, representation = "knn"))
+  expect_equal(k2$embedding_2d, k$embedding_2d)
+  expect_error(detect_ghost_clusters(mv, representation = "pca"))
+  expect_output(print(a), "UMAP on profiles")
+})
+
+test_that("Simulation 3 with profiles: the planted group is recovered cleanly over a wide eps range", {
+  skip_if_not_installed("jsonlite")
+  f <- testthat::test_path("fixtures", "parity", "sim3.json")
+  skip_if_not(file.exists(f))
+  fx <- jsonlite::fromJSON(f, simplifyVector = FALSE)
+  nz <- function(v) if (is.null(v)) NA else v
+  df <- function(l) rbindlist(lapply(l, function(r) lapply(r, nz)), fill = TRUE)
+  mv <- new_multiverse(df(fx$registry), df(fx$records), fx$exposure, fx$outcome)
+  planted <- mv$model_ids[31:42]
+  for (e in c(0.3, 0.5, 1.0)) {
+    res <- suppressMessages(detect_ghost_clusters(mv, prior_model = "M0001", eps = e, min_samples = 4,
+                                                  representation = "profiles"))
+    lab <- res$cluster_assignments
+    tab <- table(lab$cluster_id[lab$model_id %in% planted])
+    top <- names(tab)[which.max(tab)]
+    members <- lab$model_id[which(lab$cluster_id == top)]
+    expect_gte(sum(members %in% planted), 11L)
+    expect_gte(mean(members %in% planted), 0.75)   # Python seed 42: 12 of 15
+    expect_true(top %in% res$ghost_clusters$cluster_id)
+  }
 })

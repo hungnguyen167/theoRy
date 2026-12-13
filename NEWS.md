@@ -1,8 +1,35 @@
-# theoRy 1.0.0
+# theoRy 0.3.0
 
 A rewrite of the package around a native engine. The Python backend and all
 functions that called it are gone; theoRy is now R plus compiled C++ (cpp11)
 and needs no server.
+
+## Models are complete graphs
+
+* `build_multiverse()` now defaults to `edge_statuses = c("causal",
+  "non-causal")`: every model is a complete directed acyclic graph.
+  Uncertainty lives in the registry (open edges) and in theories (the set of
+  models that agree with a theory's claims), not in a third edge state.
+  `"unknown"` is still accepted to reproduce version 0.2.0 and the AStA
+  paper. `"non-causal"` means no direct causal effect (the edge is absent).
+* `find_crux()` and `analyze_theory()` default to `mode = "global"`.
+  `mode = "marginal"` resolves "unknown" edges and now gives an informative
+  error on a multiverse without them, instead of returning no rows.
+* Crux and zone-crux rows with equal values share a rank (printed `3=`) and
+  are flagged in a new `tied` column; `plot_crux_ranking()` notes ties.
+* Joint crux output (`set_size >= 2`) gains `synergy`: the joint gain minus
+  the sum of the members' single-edge gains (positive: the edges are worth
+  more together; zero: additive; negative: they overlap). Sets are ranked by
+  joint gain, then by synergy.
+* `build_component_registry(include_bidirectional = TRUE)` now adds a free
+  `<->` (possible unobserved common cause) for every pair of nodes, with no
+  timing rule (0.2.0: only pairs that could share a time point). A `<->` is
+  independent of the directed edge between the same nodes, so `X -> Y` with
+  `X <-> Y` (a confounded effect) is a model. Single pairs are stated as
+  `<->` constraints; `"forbid"` removes pairs.
+* Models with no minimal adjustment set are reported as having "no common
+  minimal adjustment set" (in `mas_zones()`, `profile_models()` and
+  `analyze_theory()`).
 
 ## New
 
@@ -10,7 +37,17 @@ and needs no server.
   each given as the causal edges it claims: edges all theories agree on are
   fixed, disputed edges are left open, and edges no theory claims are left
   out. `silent = "open"` reads an edge a theory does not mention as no
-  claim rather than a denial. Theory-specific times become timing options.
+  claim rather than a denial: an edge is then fixed only if every theory
+  asserts it, and a theory that claims the reverse edge denies it. Theory-specific times become timing options. A
+  warning names any theory that explicitly denies the exposure -> outcome
+  edge, which is always causal.
+* `theory_models()` returns the models that agree with a theory's claims (its
+  region); `theory_adjustment_sets()` the adjustment sets valid in every one
+  of them, with the minimal ones flagged. A multiverse built from a
+  `registry_from_theories()` registry keeps the theories.
+* `detect_ghost_clusters()` chooses DBSCAN's `eps` from the data by default
+  (`eps = NULL`: the knee of the k-nearest-neighbour distance curve of the
+  embedding); the value used is in `diagnostics$eps` and printed.
 * Dataset `broken_windows` (six theories of neighbourhood disorder and
   crime, with a panel-design variant) and the vignette
   `vignette("broken-windows")`, which builds their multiverse, maps each
@@ -44,9 +81,12 @@ and needs no server.
 * `plot_crux_ranking()` (was `plot_lynchpin_ranking()`).
 * Datasets `asta_table1`, `sim1a`, `sim1b`, `sim2`, `sim3`.
 * `build_component_registry()` is pure R.
-* `detect_ghost_clusters()` uses an exact C++ nearest-neighbour graph on the
-  claim table, UMAP (`uwot`) and DBSCAN (`dbscan`); `plot_cluster_embedding()`
-  now colours every cluster by its label.
+* `detect_ghost_clusters()` runs in R and C++ with UMAP (`uwot`) and DBSCAN
+  (`dbscan`). By default (`representation = "auto"`) it embeds each model's
+  similarity profile, as 0.2.0 did, up to `profile_max` (5000) models. Above
+  that it embeds an exact C++ nearest-neighbour graph of the claim table, which
+  needs no N x N matrix but is more sensitive to `eps`.
+  `plot_cluster_embedding()` now colours every cluster by its label.
 
 ## Removed
 

@@ -11,7 +11,7 @@ peak_rss_mb is the sampled peak resident set of the child process during that
 stage (it includes memory carried over from earlier stages). Max 8 threads.
 Stages: expansion, tensor, dyads, compat, crux_marginal, crux_global.
 """
-# NOTE (theoRy 1.0.0): inst/python was removed from the package. This script needs the
+# NOTE (theoRy 0.3.0): inst/python was removed from the package. This script needs the
 # Python oracle of tag v0.2.0-asta. Check it out as a worktree, e.g.
 #     git worktree add ../theoRy-asta v0.2.0-asta
 # and point THEORY_PY_ORACLE at its inst/python (default: ../theoRy-asta/inst/python).

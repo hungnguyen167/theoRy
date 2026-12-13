@@ -169,7 +169,7 @@
     insufficient_post_models_causal = lg, insufficient_post_models_non_causal = lg,
     dyads_improved_causal = nu, dyads_improved_non_causal = nu,
     dyads_worsened_causal = nu, dyads_worsened_non_causal = nu,
-    crux_mode = ch, metric = ch, n_auxiliary = it, rank = it)
+    crux_mode = ch, metric = ch, n_auxiliary = it, rank = it, tied = lg)
   attr(res, "unrounded") <- data.table(component_id = ch, baseline = nu,
                                        post_causal = nu, post_non_causal = nu)
   res
@@ -178,12 +178,43 @@
 .crux_empty_joint <- function(ctx, mode, metric) {
   ch <- character(); nu <- numeric(); it <- integer()
   res <- data.table(components = ch, assignment = ch, delta_u_joint = nu,
-                    delta_u_joint_raw = nu, individual_delta_u = ch,
+                    delta_u_joint_raw = nu, individual_delta_u = ch, synergy = nu,
                     n_feasible_assignments = it, n_assignments = it,
-                    baseline_compatibility = nu, crux_mode = ch, metric = ch, rank = it)
+                    baseline_compatibility = nu, crux_mode = ch, metric = ch, rank = it,
+                    tied = logical())
   attr(res, "unrounded") <- data.table(components = ch, baseline = nu, post_best = nu)
   res
 }
+
+# Ranks with ties: rows with equal (rounded) values in all of `cols` share
+# the minimum rank (1, 1, 1, 4) and `tied` marks rows whose values equal
+# another row's. `res` must already be ordered by `cols` (descending); joint
+# results rank by delta_u_joint, then synergy.
+.crux_rank_ties <- function(res, cols) {
+  key <- do.call(paste, lapply(cols, function(cl) sprintf("%.6f", round(res[[cl]], 6))))
+  res[, rank := match(key, key)]
+  res[, tied := duplicated(key) | duplicated(key, fromLast = TRUE)]
+  res
+}
+
+# Marginal mode resolves unknown edges only: error if the multiverse has none.
+# Called by find_crux() (the internal .find_crux() keeps returning 0 rows).
+.crux_unknown_error <- function() {
+  stop("mode = \"marginal\" resolves edges whose status is \"unknown\", and no model in ",
+       "this multiverse has an unknown edge. Use mode = \"global\", or build the ",
+       "multiverse with \"unknown\" in edge_statuses.", call. = FALSE)
+}
+
+# FALSE only if the status lists / matrix are known to contain no "unknown".
+.mv_lacks_unknown <- function(mv) {
+  if (!is.null(mv$edge_statuses)) return(!"unknown" %in% mv$edge_statuses)
+  if (!is.null(mv$status)) return(!any(mv$status == 0L, na.rm = TRUE))
+  FALSE
+}
+
+# Rounded synergy of a joint result: joint delta U minus the sum of the
+# members' (floored, rounded) single-edge delta U.
+.crux_synergy <- function(joint, indiv_sum) round(joint - indiv_sum, 6)
 
 .pick_best <- function(pd, nd) {
   if (is.na(pd) && is.na(nd)) return("none")
@@ -219,19 +250,20 @@
 #'   the Phase 2 reference (needs the model matrices and `dagitty`).
 #' @param exact_limit native similarity only: largest N for which exact pair
 #'   counts are computed (`dyads_improved` / `dyads_worsened` are `NA` above it).
-#' @param pair_budget native similarity only: the exact pair counts of one
-#'   resolution cost (changed models x N) pair evaluations; above this budget
-#'   `dyads_improved` / `dyads_worsened` are `NA` (the mean is unaffected unless
-#'   the exact method is the only one available).
+#' @param pair_budget native similarity only: currently inert. Product collections
+#'   without exclusions get exact `dyads_improved` / `dyads_worsened` from a closed
+#'   form (no pair loop, cost independent of N); other collections always use the
+#'   exact pair method.
 #' @param sim_method native similarity only: `"auto"` (closed form for product
 #'   collections without exclusions, otherwise exact), `"closed"` or `"exact"`.
 #' @param level confidence level of the intervals of a sampled multiverse
 #'   (`mode = "sampled"` in `build_multiverse()`; see `.find_crux_sampled()`).
-#' @return data.table; attribute `unrounded` holds the unrounded baseline and
+#' @return data.table (`rank` ties share the minimum rank; `tied` flags them;
+#'   joint tables have `synergy`); attribute `unrounded` holds the unrounded baseline and
 #'   post compatibilities (set_size 1) or the unrounded post value of the best
 #'   assignment (set_size >= 2).
 #' @noRd
-.find_crux <- function(mv, mode = c("marginal", "global"),
+.find_crux <- function(mv, mode = c("global", "marginal"),
                       metric = c("similarity", "mas", "identified"),
                       set_size = 1L, profiles = NULL, cache = NULL,
                       max_assignments = 1e5, backend = c("native", "r"),
@@ -329,7 +361,7 @@
     ord <- order(-res$delta_u, res$component_id, method = "radix")
     res <- res[ord]
     unr <- unr[ord, , drop = FALSE]
-    res[, rank := seq_len(.N)]
+    .crux_rank_ties(res, "delta_u")
     attr(res, "unrounded") <- data.table(component_id = res$component_id,
                                          baseline = unr[, "base"],
                                          post_causal = unr[, "causal"],
@@ -368,14 +400,15 @@
       delta_u_joint = round(max(c(best, 0), na.rm = TRUE), 6),
       delta_u_joint_raw = best,
       individual_delta_u = paste0(cid, "=", formatC(indiv[cid], format = "f", digits = 6), collapse = ";"),
+      synergy = .crux_synergy(round(max(c(best, 0), na.rm = TRUE), 6), sum(indiv[cid])),
       n_feasible_assignments = as.integer(nfeas), n_assignments = as.integer(na),
       baseline_compatibility = ctx$base, crux_mode = mode, metric = metric)
     unr[n] <- best_unr
   }
   res <- rbindlist(rows)
-  ord <- order(-res$delta_u_joint, res$components, method = "radix")
+  ord <- order(-res$delta_u_joint, -res$synergy, res$components, method = "radix")
   res <- res[ord]
-  res[, rank := seq_len(.N)]
+  .crux_rank_ties(res, c("delta_u_joint", "synergy"))
   attr(res, "unrounded") <- data.table(components = res$components, baseline = ctx$base_unr,
                                        post_best = unr[ord])
   res

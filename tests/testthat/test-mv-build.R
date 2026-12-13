@@ -8,6 +8,7 @@
 .mvb_fixed_cases <- c("table1", "fixed_chain", "fixed_optional",
                       "fixed_status_args")
 # The large fixtures are not shipped in the source package (.Rbuildignore).
+.mvb_three <- c("causal", "unknown", "non-causal")
 .mvb_has <- function(case) {
   file.exists(testthat::test_path("fixtures", "expand", paste0(case, ".json")))
 }
@@ -46,7 +47,8 @@
 }
 
 .mvb_args <- function(fx) {
-  a <- list()
+  # the Python oracle's default is three statuses
+  a <- list(edge_statuses = .mvb_three)
   if (!is.null(fx$inputs$edge_statuses)) {
     a$edge_statuses <- as.character(unlist(fx$inputs$edge_statuses))
   }
@@ -123,9 +125,9 @@ test_that("R registry equals the stored Python registry", {
       vapply(inp$timing, function(v) if (is.null(v)) NA_integer_ else
         as.integer(v), integer(1))
     cons <- lapply(inp$constraints, function(x) x)
-    rr <- build_component_registry(
-      nodes, timing = timing, exposure = inp$exposure, outcome = inp$outcome,
-      include_bidirectional = inp$include_bidirectional,
+    args <- list(
+      nodes = nodes, timing = timing, exposure = inp$exposure,
+      outcome = inp$outcome,
       constraints = if (length(cons)) cons else NULL,
       time_points = if (is.null(inp$time_points)) NULL else
         as.integer(unlist(inp$time_points)),
@@ -133,6 +135,8 @@ test_that("R registry equals the stored Python registry", {
         lapply(inp$timing_options, function(v) as.integer(unlist(v))),
       optional_nodes = if (is.null(inp$optional_nodes)) character() else
         as.character(unlist(inp$optional_nodes)))
+    args <- .with_legacy_bidirectional(args, inp$include_bidirectional)
+    rr <- do.call(build_component_registry, args)
     cols <- c("comp_id", "type", "source", "target", "direction",
               "fixed_status")
     py <- .mvb_py_registry(fx)
@@ -159,7 +163,7 @@ test_that("Table 1 has 18 models and components C0001-C0010", {
   expect_equal(reg$target[5:10], c("Y", "Y", "X1", "X2", "Y", "X2"))
   expect_equal(reg$fixed_status[5:10],
                c("causal", "causal", NA, "causal", NA, NA))
-  rec <- .mv_expand_records(reg)
+  rec <- .mv_expand_records(reg, edge_statuses = .mvb_three)
   expect_equal(length(unique(rec$model_id)), 18L)
   expect_equal(nrow(rec), 18L * 10L)
   first <- rec[rec$model_id == "M0001", ]
@@ -170,7 +174,7 @@ test_that("Table 1 has 18 models and components C0001-C0010", {
   expect_equal(last$status[5:7], c("non-causal", "non-causal", "absent"))
 })
 
-test_that("rule 4: ineligible free edges are non-causal only", {
+.mvb_small_reg <- function() {
   reg <- data.frame(
     comp_id = sprintf("C%04d", 1:6),
     type = c("node", "node", "node", "edge", "edge", "edge"),
@@ -184,7 +188,12 @@ test_that("rule 4: ineligible free edges are non-causal only", {
   attr(reg, "optional_nodes") <- character()
   attr(reg, "exposure") <- "X"
   attr(reg, "outcome") <- "Y"
-  rec <- .mv_expand_records(reg)
+  reg
+}
+
+test_that("rule 4: ineligible free edges are non-causal only", {
+  reg <- .mvb_small_reg()
+  rec <- .mv_expand_records(reg, edge_statuses = .mvb_three)
   # M=1: M->X eligible (3 statuses), M->Y eligible (3): 9
   # M=2: M->X ineligible (1), M->Y eligible (3): 3
   # M=3: M->X ineligible (1), M->Y eligible (3): 3
@@ -197,19 +206,64 @@ test_that("rule 4: ineligible free edges are non-causal only", {
   expect_equal(length(unique(rec2$model_id)), 3L)
   # fixed ineligible edge drops the time assignment
   reg$fixed_status[5] <- "causal"
-  rec3 <- .mv_expand_records(reg)
+  rec3 <- .mv_expand_records(reg, edge_statuses = .mvb_three)
   expect_equal(sort(unique(rec3$timing[rec3$comp_id == "C0002"])), 1L)
 })
 
-test_that("max_models and argument checks", {
-  skip_if_not_installed("jsonlite")
-  reg <- .mvb_py_registry(.mvb_fixture("table1"))
-  expect_error(.mv_expand_records(reg, max_models = 10), "max_models")
-  expect_equal(length(unique(.mv_expand_records(reg)$model_id)), 18L)
+test_that("argument checks and the default statuses (no fixture needed)", {
+  reg <- .mvb_small_reg()
+  expect_error(.mv_expand_records(reg, max_models = 3), "max_models")
   expect_error(.mv_expand_records(reg, edge_statuses = "bogus"),
                "edge_statuses")
   expect_error(.mv_expand_records(reg, edge_statuses = "unknown"),
                "fixed causal")
+  expect_error(.mv_expand_records(reg, bidirected_statuses = "bogus"),
+               "bidirected_statuses")
+  expect_error(.mv_expand_records(reg, max_models = 0), "max_models")
+  expect_error(.mv_expand_records(1), "data frame")
+  # models are complete DAGs by default: two statuses, no "unknown"
+  expect_identical(eval(formals(build_multiverse)$edge_statuses),
+                   c("causal", "non-causal"))
+  rec <- .mv_expand_records(reg)
+  expect_false("unknown" %in% rec$status)
+  # M=1: M->X and M->Y eligible (2 each): 4; M=2,3: M->Y only (2 each)
+  expect_equal(length(unique(rec$model_id)), 8L)
+  mv <- build_multiverse(reg)
+  expect_identical(mv$edge_statuses, c("causal", "non-causal"))
+  expect_equal(length(mv), 8L)
+  expect_false(any(mv$status == 0L, na.rm = TRUE))
+  expect_error(build_multiverse(reg, max_models = 3, representation = "explicit"),
+               "max_models")
+  expect_error(build_multiverse(reg, edge_statuses = "bogus"), "edge_statuses")
+})
+
+test_that("an infeasible timing is an informative error", {
+  reg <- build_component_registry(
+    nodes = c("X", "M", "Y"), timing = c(1, NA, 3), exposure = "X",
+    outcome = "Y", time_points = 3,
+    constraints = data.frame(source = "M", target = "X", direction = "->",
+                             rule = "require"))
+  expect_error(build_multiverse(reg), "No feasible assignment.*M -> X")
+  expect_error(build_multiverse(reg, mode = "symbolic"), "No feasible")
+  expect_error(build_multiverse(reg, mode = "sampled"), "No feasible")
+  expect_error(.mv_expand_records(reg), "No feasible assignment.*M -> X")
+  # with a time that works, the same registry builds
+  ok <- build_component_registry(
+    nodes = c("X", "M", "Y"), timing = c(2, NA, 3), exposure = "X",
+    outcome = "Y", time_points = 1,
+    constraints = data.frame(source = "M", target = "X", direction = "->",
+                             rule = "require"))
+  expect_equal(length(build_multiverse(ok)), 2L)
+  expect_equal(length(unique(.mv_expand_records(ok)$model_id)), 2L)
+})
+
+test_that("max_models and debug checks on Table 1 and the bidirected fixture", {
+  skip_if_not_installed("jsonlite")
+  skip_if_not(.mvb_has("table1"))
+  reg <- .mvb_py_registry(.mvb_fixture("table1"))
+  expect_error(.mv_expand_records(reg, edge_statuses = .mvb_three,
+                                  max_models = 10), "max_models")
+  expect_equal(length(unique(.mv_expand_records(reg, edge_statuses = .mvb_three)$model_id)), 18L)
   op <- options(theoRy.debug = TRUE)
   on.exit(options(op))
   skip_if_not(.mvb_has("timing_options_bidir"))
@@ -220,6 +274,60 @@ test_that("max_models and argument checks", {
 test_that("build_multiverse wraps new_multiverse", {
   skip_if_not(exists("new_multiverse", mode = "function"))
   skip_if_not_installed("jsonlite")
-  mv <- build_multiverse(.mvb_py_registry(.mvb_fixture("table1")))
+  mv <- build_multiverse(.mvb_py_registry(.mvb_fixture("table1")),
+                         edge_statuses = .mvb_three)
   expect_equal(length(mv$model_ids), 18L)
+})
+
+test_that("asta_table1 is reproduced with an explicit <-> constraint", {
+  cs <- rbind(
+    data.frame(source = c("X2", "X3"), target = c("Y", "X2"),
+               direction = "->", rule = "require"),
+    data.frame(source = c("X1", "X2"), target = c("X2", "X1"),
+               direction = "->", rule = "forbid"),
+    data.frame(source = "X1", target = "X2", direction = "<->", rule = "allow"))
+  reg <- build_component_registry(nodes = c("X1", "X2", "X3", "Y"),
+                                  timing = c(2, 2, 1, 3), exposure = "X1",
+                                  outcome = "Y", constraints = cs)
+  mv <- build_multiverse(reg, edge_statuses = .mvb_three)
+  expect_equal(length(mv), 18L)
+  rows <- function(m) {
+    lab <- paste(m$edges$source, m$edges$direction, m$edges$target)
+    sort(apply(m$status, 1, function(r) paste(lab, r, sep = "=", collapse = ";")),
+         method = "radix")
+  }
+  expect_identical(unname(rows(mv)), unname(rows(asta_table1)))
+  expect_equal(as.data.frame(compatibility(mv)),
+               as.data.frame(compatibility(asta_table1)))
+  # an explicit <-> constraint needs no timing rule: A (time 1), B (time 3)
+  far <- build_component_registry(nodes = c("A", "B", "X", "Y"),
+                                  timing = c(1, 3, 2, 4), exposure = "X",
+                                  outcome = "Y",
+                                  constraints = data.frame(source = "A", target = "B",
+                                                           direction = "<->",
+                                                           rule = "allow"))
+  expect_equal(sum(far$direction == "<->", na.rm = TRUE), 1L)
+})
+
+test_that("include_bidirectional adds <-> for every pair, whatever the timing", {
+  reg <- build_component_registry(c("X", "Z", "Y"), timing = c(2, 1, 3),
+                                  exposure = "X", outcome = "Y",
+                                  include_bidirectional = TRUE)
+  bi <- reg[reg$type == "edge" & reg$direction == "<->", ]
+  expect_equal(nrow(bi), 3L)                 # X-Z, X-Y, Z-Y: no timing rule
+  expect_true(all(is.na(bi$fixed_status)))   # each free
+  mv <- build_multiverse(reg)
+  expect_equal(length(mv), 2^2 * 2^3)        # Z->X, Z->Y free; 3 bidirected pairs
+  # a bow (X -> Y with X <-> Y) leaves the effect unidentified
+  p <- profile_models(mv)
+  bow <- mv$status[, which(mv$edges$source == "X" & mv$edges$target == "Y" &
+                           mv$edges$direction == "<->")] == 1L
+  expect_true(any(bow))
+  expect_false(any(p$models$identified[match(mv$model_ids, p$models$model_id)][bow]))
+  reg2 <- build_component_registry(c("X", "Z", "Y"), timing = c(2, 1, 3),
+                                   exposure = "X", outcome = "Y",
+                                   include_bidirectional = TRUE,
+                                   constraints = data.frame(source = "Z", target = "Y",
+                                     direction = "<->", rule = "forbid"))
+  expect_equal(sum(reg2$direction == "<->", na.rm = TRUE), 2L)
 })

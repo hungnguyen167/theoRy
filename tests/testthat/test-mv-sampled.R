@@ -53,7 +53,7 @@ skip_if_not_installed("dagitty")
   function(name) {
     if (is.null(cache[[name]])) {
       reg <- switch(name, a = .sm_reg_a(), b = .sm_reg_b())
-      cache[[name]] <<- build_multiverse(reg, max_models = 1e5)
+      cache[[name]] <<- build_multiverse(reg, edge_statuses = .three_statuses, max_models = 1e5)
     }
     cache[[name]]
   }
@@ -220,7 +220,7 @@ test_that("standard errors are positive and intervals are consistent", {
     cx <- .find_crux(ms, "marginal", metric)
     expect_true(any(cx$se > 0))
     expect_true(all(cx$ci_low <= cx$delta_u_causal | cx$best_resolution != "causal" | is.na(cx$se)))
-    expect_equal(cx$rank, seq_len(nrow(cx)))
+    expect_equal(cx$rank, as.integer(rank(-cx$delta_u, ties.method = "min")))
     expect_true(all(diff(cx$delta_u) <= 0))
   }
   # true crux inside the 99.9% interval of the best direction (deterministic seed)
@@ -276,7 +276,7 @@ test_that("similarity paired design equals a brute-force U-statistic with jackkn
 
 test_that("blocks with closure beyond 2^53 are sampled through the hash strategy", {
   skip_on_cran()
-  ms <- build_multiverse(.sm_reg_big(34), mode = "sampled", n_sample = 60, seed = 1)
+  ms <- build_multiverse(.sm_reg_big(34), edge_statuses = .three_statuses, mode = "sampled", n_sample = 60, seed = 1)
   expect_gt(.mv_n(ms), 2^53)
   expect_gt(max(ms$sample$code_hi), 2^21)     # codes use more than 53 bits
   expect_equal(length(unique(paste(ms$sample$code_hi, ms$sample$code_lo))), 60)
@@ -286,7 +286,7 @@ test_that("blocks with closure beyond 2^53 are sampled through the hash strategy
   free <- which(!ms$edges$fixed & colSums(!is.na(st)) > 0)
   z <- table(factor(st[, free], levels = 0:2))
   expect_lt(sum((z - sum(z) / 3)^2 / (sum(z) / 3)), stats::qchisq(0.9999, 2))
-  expect_error(build_multiverse(.sm_reg_big(42), mode = "sampled", n_sample = 10, seed = 1), "2\\^63")
+  expect_error(build_multiverse(.sm_reg_big(42), edge_statuses = .three_statuses, mode = "sampled", n_sample = 10, seed = 1), "2\\^63")
 })
 
 test_that("sampled objects: printing, guards and API", {
@@ -294,12 +294,12 @@ test_that("sampled objects: printing, guards and API", {
   ms <- .mv_sample(mv, 100, seed = 1)
   expect_output(print(ms), "sampled")
   expect_error(.profile_models(ms), "enumerates")
-  expect_error(build_multiverse(.sm_reg_a(), mode = "sampled", representation = "explicit"), "product")
-  mb <- build_multiverse(.sm_reg_a(), mode = "sampled", n_sample = 50, seed = 3)
+  expect_error(build_multiverse(.sm_reg_a(), edge_statuses = .three_statuses, mode = "sampled", representation = "explicit"), "product")
+  mb <- build_multiverse(.sm_reg_a(), edge_statuses = .three_statuses, mode = "sampled", n_sample = 50, seed = 3)
   expect_equal(mb$sample$n, 50L)
   expect_equal(.mv_n(mb), 729)
   # exact behaviour of build_multiverse is unchanged
-  me <- build_multiverse(.sm_reg_a())
+  me <- build_multiverse(.sm_reg_a(), edge_statuses = .three_statuses)
   expect_null(me[["mode"]])
   expect_equal(.mv_n(me), 729)
 })

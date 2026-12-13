@@ -1,9 +1,7 @@
 # Brute-force inspection of model pairs, independent of the class route:
 # profiles by explicit completion enumeration (no recursion, no ancestral
-# cache), the adjustment-set routine of dagitty when it is installed (otherwise
-# the native one), similarity by a plain loop over the components (spec 4.2).
-
-.bf_graph_string <- function(nodes, from, to, dir) .dagitty_string(nodes, from, to, dir)
+# cache) with the native adjustment-set routine (never dagitty, so results do
+# not depend on installed packages), similarity by a plain loop over the components (spec 4.2).
 
 # valid completions of a model as a list of status vectors (1/2 only)
 .bf_completions <- function(info) {
@@ -23,28 +21,14 @@
   out
 }
 
-.bf_resolved <- function(info, st, X, Y, memo, use_dagitty) {
+.bf_resolved <- function(info, st, X, Y, memo) {
   keep <- st == 1L
   from <- info$from[keep]; to <- info$to[keep]; dir <- info$dir[keep]
   gs <- paste(info$nodes, collapse = ",")
   gs <- paste(gs, paste(from, dir, to, collapse = ";"), sep = "#")
   if (exists(gs, envir = memo, inherits = FALSE)) return(get(gs, envir = memo, inherits = FALSE))
-  if (use_dagitty) {
-    g <- dagitty::dagitty(.bf_graph_string(info$nodes, from, to, dir))
-    sets <- dagitty::adjustmentSets(g, X, Y, type = "minimal", effect = "total")
-    mas <- unique(vapply(unclass(sets), function(z) {
-      paste(sort(as.character(unlist(z)), method = "radix"), collapse = ",")
-    }, ""))
-    direct <- dir == "->" & from == X & to == Y
-    ident <- FALSE
-    if (any(direct)) {
-      g2 <- dagitty::dagitty(.bf_graph_string(info$nodes, from[!direct], to[!direct], dir[!direct]))
-      ident <- isTRUE(dagitty::dseparated(g2, X, Y, setdiff(info$nodes, c(X, Y))))
-    }
-  } else {
-    mas <- .split_mas_key(.native_mas_key(info$nodes, from, to, dir, X, Y))
-    ident <- isTRUE(.native_identified(info$nodes, from, to, dir, X, Y))
-  }
+  mas <- .split_mas_key(.native_mas_key(info$nodes, from, to, dir, X, Y))
+  ident <- isTRUE(.native_identified(info$nodes, from, to, dir, X, Y))
   r <- list(mas = mas, ident = ident)
   assign(gs, r, envir = memo)
   r
@@ -52,7 +36,7 @@
 
 # profile of every model listed in `rows` (explicit multiverse): MAS meet over
 # the completions, identified in all of them, node set Z
-.bf_profiles <- function(mv, rows, use_dagitty) {
+.bf_profiles <- function(mv, rows) {
   X <- mv$exposure; Y <- mv$outcome
   memo <- new.env(parent = emptyenv())
   lapply(rows, function(i) {
@@ -61,7 +45,7 @@
     info <- list(nodes = nd, time = setNames(as.integer(mv$timing[i, nd]), nd),
                  from = mv$edges$source[ap], to = mv$edges$target[ap],
                  dir = mv$edges$direction[ap], st = as.integer(mv$status[i, ap]))
-    rs <- lapply(.bf_completions(info), function(st) .bf_resolved(info, st, X, Y, memo, use_dagitty))
+    rs <- lapply(.bf_completions(info), function(st) .bf_resolved(info, st, X, Y, memo))
     list(mas = Reduce(intersect, lapply(rs, `[[`, "mas")),
          ident = all(vapply(rs, `[[`, NA, "ident")),
          z = paste(sort(setdiff(nd, c(X, Y)), method = "radix"), collapse = ","))
@@ -118,7 +102,7 @@
 #' @examples
 #' reg <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
 #'                                 exposure = "X", outcome = "Y")
-#' mv <- exclude_models(build_multiverse(reg), 5:9)
+#' mv <- exclude_models(build_multiverse(reg), 4)
 #' dyad_table(mv)
 #'
 #' @export
@@ -137,7 +121,7 @@ dyad_table <- function(mv, max_models = 300) {
          format(N, scientific = FALSE), " models; raise max_models (now ", format(max_models),
          ") to proceed, or use compatibility().", call. = FALSE)
   }
-  prof <- .bf_profiles(mv, seq_len(N), requireNamespace("dagitty", quietly = TRUE))
+  prof <- .bf_profiles(mv, seq_len(N))
   out <- vector("list", N * (N - 1L))
   n <- 0L
   for (i in seq_len(N)) for (j in seq_len(N)) {

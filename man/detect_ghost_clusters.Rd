@@ -8,8 +8,10 @@ detect_ghost_clusters(
   mv,
   prior_model = NULL,
   score = c("similarity", "mas", "identified"),
+  representation = c("auto", "profiles", "knn"),
+  profile_max = 5000L,
   n_neighbors = 15L,
-  eps = 0.5,
+  eps = NULL,
   min_samples = 5L,
   umap_components = 2L,
   umap_min_dist = 0.1,
@@ -32,10 +34,30 @@ When \code{NULL}, clusters are found but not labelled.}
 (structural similarity), \code{"mas"} or \code{"identified"} (class counts
 within the cluster, spec 6.2). The neighbour graph always uses similarity.}
 
+\item{representation}{What UMAP embeds. \code{"profiles"}: each model's
+similarity profile, its row of structural similarities (spec 4.2) to all
+clustered models, with Euclidean distance between rows (the 0.2.0
+method). Two models are close when they relate alike to every other
+model, which smooths small differences; needs an N x N matrix.
+\code{"knn"}: the exact k-nearest-neighbour graph under the Jaccard
+distance \eqn{1 - s}, built without an N x N matrix (O(N k) memory).
+\code{"auto"} (default) uses profiles up to \code{profile_max} clustered
+models and knn above. See Details.}
+
+\item{profile_max}{Largest number of clustered models for which
+\code{"auto"} uses profiles (default 5000: the matrix alone is 200 MB,
+and UMAP's neighbour search needs a few times that). Above 4096 models the
+neighbour search of the profiles is approximate (Annoy, seeded by
+\code{random_state}) instead of exact.}
+
 \item{n_neighbors}{UMAP neighbourhood size (including the model itself).}
 
-\item{eps}{DBSCAN radius in the embedding. The embedding has an arbitrary
-scale: treat \code{eps} as a sensitivity parameter and sweep it.}
+\item{eps}{DBSCAN radius in the embedding, or \code{NULL} (default) to
+choose it from the data: the knee of the sorted k-nearest-neighbour
+distance curve of the embedding (see Details). A value you give always
+wins. The embedding has an arbitrary scale, so treat \code{eps} as a
+sensitivity parameter and sweep it. The value used is returned in
+\code{diagnostics$eps} and shown by \code{print()}.}
 
 \item{min_samples}{DBSCAN \code{minPts}; at least 2.}
 
@@ -82,17 +104,38 @@ An object of class \code{"theory_clusters"} (a list):
 }
 \description{
 Finds internally consistent but "invisible" theoretical traditions: groups of
-models that are structurally alike and far from a prior model. The
-neighbour graph is the exact k-nearest-neighbour graph under the Jaccard
-distance \eqn{1 - s} of the structural similarity (spec 4.2) between claim
-tables; it is built without an N x N matrix. The graph is embedded with
-\code{uwot::umap()} and the embedding is clustered with
-\code{dbscan::dbscan()}. Clusters are then qualified by their internal
+models that are structurally alike and far from a prior model. The models
+are embedded with \code{uwot::umap()} (see \code{representation}) and the
+embedding is clustered with \code{dbscan::dbscan()}. Clusters are then qualified by their internal
 compatibility and their compatibility with the prior model.
 }
 \details{
-Cost: O(N^2) similarity evaluations in C++ (bit operations), O(N k)
-  memory. A model's class (spec 5) is its MAS / identified / adjustment-set
+\strong{Representation.} Profiles are a second-order similarity and give
+clearer clusters: in the ghost simulation of the AStA paper (12 planted
+models among 200, 2\% random edge flips) profiles recovered the planted group
+with precision about 0.95 for every eps from 0.2 to 1.0, while the kNN graph
+gave precision 0.82 at eps 0.3 and 0.34 at eps 0.5, absorbing nearby
+models. The kNN graph scales to large multiverses (memory O(N k)) and is
+used when profiles do not fit. The value used is in
+\code{diagnostics$representation}.
+
+\strong{Choice of eps.} With \code{eps = NULL} the radius is read off the
+k-nearest-neighbour distance plot, the standard heuristic of Ester et al.
+(1996) and of the \pkg{dbscan} package (\code{dbscan::kNNdistplot()}). The
+distance of every point of the UMAP embedding to its k-th nearest neighbour
+is computed with \code{dbscan::kNNdist()} and sorted. Points inside a
+cluster have small k-distances, noise points large ones, so the sorted curve
+bends upward where clusters end. The knee is the point of the curve
+furthest from the straight line joining its first and last points (both axes
+rescaled to [0, 1], as in the kneedle algorithm); it is deterministic. The
+neighbourhood size is \code{k = min_samples - 1}: \pkg{dbscan} counts the
+point itself in \code{minPts}, whereas \code{kNNdist()} does not. If the
+curve is flat (for example many identical embedded points) the smallest
+positive k-distance is used, and 1 if there is none. This is a heuristic,
+not a test: sweep \code{eps} to check that the clusters are stable.
+
+Cost: O(N^2) similarity evaluations in C++ (bit operations); memory
+  O(N^2) for profiles, O(N k) for the kNN graph. A model's class (spec 5) is its MAS / identified / adjustment-set
   profile; \code{cluster_by_class} shows how many classes a cluster spans.
 }
 \examples{

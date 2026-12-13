@@ -36,7 +36,7 @@ otherwise.
 \examples{
 reg <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
                                 exposure = "X", outcome = "Y")
-mv <- exclude_models(build_multiverse(reg), 5:9)
+mv <- exclude_models(build_multiverse(reg), 4)
 dyad_table(mv)
 
 }

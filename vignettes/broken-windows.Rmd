@@ -43,8 +43,9 @@ The lead and demography theories say nothing about it.
 
 All theories share twelve edges, such as `Disadv -> Crime` and
 `Disorder -> Fear`. Beyond those, each asserts a few edges and is silent on the
-rest: no theory denies a rival's edge. A theory is therefore not one DAG but
-the *region* of all DAGs that agree with its claims.
+rest. We read that silence as open: no theory denies a rival's edge. A theory
+is therefore not one DAG but the *region* of all DAGs that agree with its
+claims.
 
 ## The registry and the multiverse
 
@@ -59,11 +60,12 @@ sup[sup$rule == "allow", c("source", "target", "asserted_by")]
 ```
 
 The multiverse holds every complete DAG the registry allows. We generate
-models with only causal and non-causal edges: unknowns belong to theories, not
-to the graphs.
+models with only causal and non-causal edges, which is the default. Every
+model is a complete DAG. What a theory leaves open is a property of the theory,
+not of the graphs.
 
 ```{r}
-mv <- build_multiverse(reg, edge_statuses = c("causal", "non-causal"))
+mv <- build_multiverse(reg)
 mv
 table(CollEff_time = mv$timing[, "CollEff"])
 ```
@@ -72,25 +74,13 @@ table(CollEff_time = mv$timing[, "CollEff"])
 
 A model belongs to a theory's region if it has the theory's time for
 collective efficacy (where the theory gives one) and all the theory's open
-edges are causal.
+edges are causal. `theory_models()` returns the ids of those models. The
+multiverse keeps the registry, so a theory is called by name. With
+`silent = "open"`, edges a theory does not mention are free.
 
 ```{r}
-edge_keys <- function(mv) paste(mv$edges$source, "->", mv$edges$target)
-region_ids <- function(mv, reg, theories, th) {
-  S <- mv$status
-  colnames(S) <- edge_keys(mv)
-  sup <- attr(reg, "edge_support")
-  open <- with(sup[sup$rule == "allow", ], paste(source, "->", target))
-  edges <- theories[[th]]
-  if (is.list(edges)) edges <- edges$edges
-  ok <- rep(TRUE, nrow(S))
-  for (k in intersect(edges, open)) ok <- ok & S[, k] == 1L
-  tm <- if (is.list(theories[[th]])) theories[[th]]$timing
-  for (nm in names(tm)) ok <- ok & mv$timing[, nm] == tm[[nm]]
-  mv$model_ids[ok]
-}
 regions <- sapply(names(bw$theories),
-                  function(th) region_ids(mv, reg, bw$theories, th),
+                  function(th) theory_models(mv, th, silent = "open"),
                   simplify = FALSE)
 lengths(regions)
 in_region <- sapply(regions, function(r) mv$model_ids %in% r)
@@ -103,51 +93,49 @@ jointly allow. Models in no region are combinations nobody has proposed.
 
 ## The theory layer: what silence costs
 
-Each theory can also be written as one partial model, with its silent edges
-unknown. Theories silent on timing become two partial models. The strict rule
-for unknowns then asks what holds in *every* model of the region.
+`theory_adjustment_sets()` gives the adjustment sets that are valid in every
+model of a theory's region, and marks the minimal ones. A theory that is silent
+on something that matters has fewer such sets.
 
 ```{r}
-library(data.table)
-mm <- multiverse_models(mv)
-mm[, key := ifelse(type == "edge", paste(source, "->", target), NA_character_)]
-open <- with(sup[sup$rule == "allow", ], paste(source, "->", target))
-claims <- attr(reg, "theories")
-recs <- list()
-for (th in names(bw$theories)) {
-  tm <- bw$theories[[th]]$timing
-  for (tt in if (is.null(tm)) c(2L, 5L) else tm[["CollEff"]]) {
-    r <- copy(mm[model_id == mv$model_ids[which(mv$timing[, "CollEff"] == tt)[1]]])
-    times <- setNames(r[type == "node", timing], r[type == "node", source])
-    mine <- with(claims[claims$theory == th, ], paste(source, "->", target))
-    for (k in open) {
-      ends <- strsplit(k, " -> ")[[1]]
-      st <- if (times[[ends[1]]] >= times[[ends[2]]]) "non-causal" else
-        if (k %in% mine) "causal" else "unknown"
-      r[key == k, status := st]
-    }
-    id <- if (is.null(tm)) paste0(th, "_t", tt) else th
-    recs[[id]] <- r[, .(model_id = id, comp_id, status, timing)]
-  }
-}
-tl <- as_multiverse(reg, rbindlist(recs))
-profile_models(tl)$classes[, .(n, mas_key)]
+theory_adjustment_sets(mv, "broken_windows", silent = "open")
 ```
 
-No theory implies a minimal adjustment set: each is silent on some cause of
-disorder, and the minimal set changes with it. Valid sets, which may contain
-more variables than needed, do survive.
+Here is the same question for all six theories.
 
 ```{r}
-tz <- mas_zones(tl, type = "valid")
-tz$zones
-tz$assignment
+tas <- sapply(names(bw$theories),
+              function(th) theory_adjustment_sets(mv, th, silent = "open"),
+              simplify = FALSE)
+data.frame(
+  theory = names(tas),
+  models = vapply(tas, attr, 0L, "n_models"),
+  valid_sets = vapply(tas, nrow, 0L),
+  minimal_set = vapply(tas, function(x) {
+    m <- x$set[x$minimal]
+    if (length(m)) paste(vapply(m, paste, "", collapse = ", "), collapse = " | ")
+    else "none"
+  }, ""),
+  row.names = NULL)
 ```
 
-The six theories fall into exactly two groups, and the line between them is
-the time of collective efficacy. Where it comes after disorder, controlling
-for it blocks part of the effect. Where it comes before, leaving it out leaves
-a back door open.
+Broken windows, crime-first and policing share the minimal set `Disadv`,
+`PriorCrime` and `YouthShare`. The collective efficacy theory needs
+`CollEff` as well. The lead and demography theories are silent on the time of
+collective efficacy, so their regions hold both timings, and no set is valid in
+all of them.
+
+To compare two theories, intersect their sets.
+
+```{r}
+set_keys <- function(x) vapply(x$set, paste, "", collapse = ",")
+common <- intersect(set_keys(tas$broken_windows), set_keys(tas$collective_efficacy))
+if (length(common)) common else "no set is valid in both regions"
+```
+
+The line between the groups is the time of collective efficacy. Where it comes
+after disorder, controlling for it blocks part of the effect. Where it comes
+before, leaving it out leaves a back door open.
 
 ## The multiverse layer
 
@@ -159,10 +147,12 @@ compatibility(mv)
 
 The minimal adjustment set of every model is the set of disorder's causes
 among `Disadv`, `PriorCrime`, `YouthShare` and `CollEff`. The crux confirms
-that these four edges are where the theories' disagreement matters.
+that these edges are where the theories' disagreement matters. The three
+edges from `Disadv`, `PriorCrime` and `YouthShare` to disorder tie at the top.
+The edge from `CollEff` and the three edges that fix its position come next.
 
 ```{r}
-cr <- find_crux(mv, mode = "global", metric = "mas")
+cr <- find_crux(mv, metric = "mas")
 cr
 plot_crux_ranking(cr)
 zone_crux(mas_zones(mv, max_zones = 20))
@@ -204,7 +194,7 @@ timing dispute into two variables. The design version of the theories is in
 ```{r}
 dreg <- registry_from_theories(bw$design$theories, nodes = bw$design$nodes,
                                exposure = "Disorder", outcome = "Crime")
-dmv <- build_multiverse(dreg, edge_statuses = c("causal", "non-causal"))
+dmv <- build_multiverse(dreg)
 dmv
 c(with_pre = safe(dmv, c(base, "CollEff_pre")),
   with_pre_and_post = safe(dmv, c(base, "CollEff_pre", "CollEff_post")),
@@ -256,7 +246,7 @@ predict_region <- function(mv, ids, x, y, z) {
   if (all(r)) "0" else if (!any(r)) "!=0" else "?"
 }
 dregions <- sapply(names(bw$design$theories),
-                   function(th) region_ids(dmv, dreg, bw$design$theories, th),
+                   function(th) theory_models(dmv, th, silent = "open"),
                    simplify = FALSE)
 tests <- list(
   "CollEff_pre on Disorder" = list("CollEff_pre", "Disorder", base),

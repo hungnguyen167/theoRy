@@ -6,7 +6,7 @@
 \usage{
 find_crux(
   mv,
-  mode = c("marginal", "global"),
+  mode = c("global", "marginal"),
   metric = c("similarity", "mas", "identified"),
   set_size = 1L,
   profiles = NULL,
@@ -19,10 +19,13 @@ find_crux(
 \arguments{
 \item{mv}{A `theory_multiverse`.}
 
-\item{mode}{`"marginal"` considers edges that are unknown in at least one
-model and resolves only those models' unknown state; `"global"` considers
-every free edge and forces it in all models where it applies (also
-overriding models that held the opposite status).}
+\item{mode}{`"global"` (default) considers every free edge and forces each
+status in all models where the edge applies (also overriding models that
+held the opposite status). `"marginal"` is for multiverses that contain
+edges with status `"unknown"` (the 0.2.0 / AStA representation): it
+considers edges that are unknown in at least one model and resolves only
+those models' unknown state. It is an error on a multiverse in which no
+model has an unknown edge; use `"global"` there.}
 
 \item{metric}{The compatibility measure: `"similarity"`, `"mas"` or
 `"identified"`.}
@@ -41,8 +44,9 @@ multiverse.}
 
 \item{exact_limit, pair_budget}{Similarity only: the number of improved and
 worsened pairs (`dyads_improved`, `dyads_worsened`) is `NA` above
-`exact_limit` models or `pair_budget` pair evaluations; the compatibility
-itself is unaffected.}
+`exact_limit` models. For collections with excluded models, which need
+pair-by-pair counting, it is also `NA` above `pair_budget` pair
+evaluations. The compatibility itself is unaffected.}
 }
 \value{
 An object of class `"theory_crux"` (a data.table with a `rank`
@@ -55,11 +59,24 @@ An object of class `"theory_crux"` (a data.table with a `rank`
   `baseline_compatibility`, the post-resolution compatibilities, the numbers
   of pairs improved and worsened, and counts of models changed, pruned and
   forced.
-  \item `set_size >= 2` (edge sets, ranked by `delta_u_joint`): `components`,
+  \item `set_size >= 2` (edge sets, ranked by `delta_u_joint`, then by
+  `synergy`): `components`,
   `assignment`, `delta_u_joint` (best of the \eqn{2^k} joint resolutions; the
-  set analogue of `delta_u`), `individual_delta_u` and counts of
-  assignments. There is no `delta_u` column in this table.
+  set analogue of `delta_u`), `individual_delta_u` (the members' single-edge
+  `delta_u`, as text), `synergy` and counts of assignments. There is no
+  `delta_u` column in this table.
+  `synergy` is `delta_u_joint` minus the sum of the members' single-edge
+  `delta_u` (each floored at 0, same mode and metric), computed from the
+  6-digit rounded values so it can be checked from the printed columns.
+  Positive: the edges are complementary (resolving them together gains more
+  than the sum of resolving each alone); 0: additive; negative: overlapping
+  (their gains partly coincide). It lies in \[-k, 1]. Not available for
+  sampled multiverses, which have no joint crux.
   }
+  Every table has `rank` and `tied`: rows with equal `delta_u` (edge sets:
+  equal `delta_u_joint` and `synergy`), after rounding to 6 digits, share
+  the lowest rank (1, 1, 1, 4) and have `tied = TRUE`; they are ordered by
+  component id, which carries no meaning. In a sampled multiverse ties are on the point estimates.
   A sampled multiverse adds standard errors and confidence intervals
   (`se`, `ci_low`, `ci_high`, and per resolution), clipped to the range of
   the parameter: Delta U lies in \[-1, 1], rates and similarity in \[0, 1]
@@ -69,11 +86,13 @@ An object of class `"theory_crux"` (a data.table with a `rank`
 }
 \description{
 The crux is the set of uncertain edges whose resolution would most raise
-the compatibility of the multiverse. For each candidate edge the function
-forces it to be causal and to be non-causal, re-evaluates the compatibility
-of the resulting multiverse and reports the gain, the "delta U" (reduction of
-theoretical uncertainty), of each resolution; the larger of the two (or 0)
-is the edge's `delta_u`. Everything is computed from class counts.
+the compatibility of the multiverse. In the default `"global"` mode, for each
+free edge and each status (causal, non-causal) the function forces that
+status in every model where the edge applies, drops the models this makes
+invalid (for example a causal edge against the time order), recomputes the
+compatibility of the remaining models and reports the gain, the "delta U"
+(reduction of theoretical uncertainty); the larger of the two gains, floored
+at 0, is the edge's `delta_u`. Everything is computed from class counts.
 }
 \examples{
 reg <- build_component_registry(c("X", "M", "Y", "Z"), timing = c(1, 2, 3, 1),

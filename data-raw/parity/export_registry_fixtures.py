@@ -9,7 +9,7 @@ The R front end always sends explicit timing options for every node (the fixed
 timing as a single option, or time_points for unspecified timing); this script
 mirrors that normalisation so the oracle sees the same payload.
 """
-# NOTE (theoRy 1.0.0): inst/python was removed from the package. This script needs the
+# NOTE (theoRy 0.3.0): inst/python was removed from the package. This script needs the
 # Python oracle of tag v0.2.0-asta. Check it out as a worktree, e.g.
 #     git worktree add ../theoRy-asta v0.2.0-asta
 # and point THEORY_PY_ORACLE at its inst/python (default: ../theoRy-asta/inst/python).

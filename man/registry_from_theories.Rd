@@ -31,7 +31,9 @@ some nodes.}
 
 \item{silent}{How to read an edge a theory does not mention:
 \code{"non-causal"} (default; the theory denies it) or \code{"open"} (the
-theory makes no claim about it).}
+theory makes no claim about it). Under \code{"open"} an edge is fixed only
+if every theory asserts it; an edge some theories assert and others do not
+mention stays open, and a theory that claims the reverse edge denies it.}
 
 \item{timing_options}{Optional named list of allowed times. When
 \code{NULL}, a node gets the union of its default time and the times the
@@ -39,7 +41,9 @@ theories give it.}
 
 \item{...}{Further arguments passed to
 \code{\link{build_component_registry}()}, such as \code{descriptions} or
-\code{optional_nodes}. \code{constraints} cannot be passed.}
+\code{optional_nodes}. \code{constraints} cannot be passed. With
+\code{include_bidirectional = TRUE} every pair gets a free \code{<->}:
+theories state only directed edges, so they never fix or forbid one.}
 }
 \value{
 A registry as returned by \code{build_component_registry()}, with
@@ -70,18 +74,23 @@ What counts as a denial depends on \code{silent}. With
 \code{silent = "non-causal"} (the default) a theory that does not list an
 edge denies it, so each theory is read as one complete DAG. With
 \code{silent = "open"} a theory denies an edge only when it lists it with
-status \code{"non-causal"}; an edge a theory does not mention is not a
-claim of that theory. The second reading treats a theory as the set of all
+status \code{"non-causal"} or when it claims the reverse edge (a theory
+that claims B -> A denies A -> B); any other edge a theory does not mention
+is not a claim of that theory. The second reading treats a theory as the set of all
 models that agree with its claims, which matters when theories were written
 without reference to each other.
 
 The focal \code{exposure -> outcome} edge is fixed as causal in every model
 by \code{build_component_registry()}, whatever the theories claim about it.
+A warning names every theory that denies it (by listing it as
+\code{"non-causal"}, by omitting it under \code{silent = "non-causal"}, or
+by claiming the reverse edge under \code{silent = "open"}), because such a
+theory's own region then lies outside the multiverse.
 }
 \examples{
 theories <- list(
-  common_cause = c("Z -> X", "Z -> Y"),
-  mediation    = c("X -> M", "M -> Y", "Z -> Y")
+  common_cause = c("Z -> X", "Z -> Y", "X -> Y"),
+  mediation    = c("X -> M", "M -> Y", "X -> Y", "Z -> Y")
 )
 reg <- registry_from_theories(
   theories,

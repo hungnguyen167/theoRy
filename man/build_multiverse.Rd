@@ -6,7 +6,7 @@
 \usage{
 build_multiverse(
   registry,
-  edge_statuses = c("causal", "unknown", "non-causal"),
+  edge_statuses = c("causal", "non-causal"),
   bidirected_statuses = c("present", "absent"),
   max_models = NULL,
   representation = c("auto", "product", "explicit"),
@@ -21,7 +21,13 @@ build_multiverse(
 \item{registry}{A registry from [build_component_registry()].}
 
 \item{edge_statuses}{Statuses admitted for free directed edges: any subset
-of `"causal"`, `"unknown"`, `"non-causal"`.}
+of `"causal"`, `"non-causal"` and `"unknown"`. The default,
+`c("causal", "non-causal")`, makes every model a complete DAG;
+`"non-causal"` means no direct causal effect (the edge is absent).
+`"unknown"` is the 0.2.0 / AStA representation, in which a model with an
+unknown edge stands for its completions (the models obtained by settling
+each unknown edge as causal or non-causal). It is kept to reproduce those
+numbers; use `c("causal", "unknown", "non-causal")` for that.}
 
 \item{bidirected_statuses}{Statuses admitted for free bidirected edges: any
 subset of `"present"`, `"absent"`.}
@@ -80,9 +86,11 @@ mv <- build_multiverse(reg)
 mv
 length(mv)
 
-# draw 5 of the 9 models instead of listing them all
+# draw 5 of the models of a larger registry instead of listing them all
+reg4 <- build_component_registry(c("Z", "X", "M", "Y"), timing = 1:4,
+                                 exposure = "X", outcome = "Y")
 set.seed(1)
-build_multiverse(reg, mode = "sampled", n_sample = 5)
+build_multiverse(reg4, mode = "sampled", n_sample = 5)
 
 }
 \seealso{

@@ -1,0 +1,458 @@
+{
+  "A": {
+    "design_label": "1A",
+    "design": null,
+    "representation": "legacy (unknown focal edge, 192 models)",
+    "nodes": [
+      {
+        "name": "X1",
+        "timing": 2
+      },
+      {
+        "name": "X2",
+        "timing": 1
+      },
+      {
+        "name": "X3",
+        "timing": 1
+      },
+      {
+        "name": "X4",
+        "timing": 1
+      },
+      {
+        "name": "X5",
+        "timing": 1
+      },
+      {
+        "name": "X6",
+        "timing": 1
+      },
+      {
+        "name": "X7",
+        "timing": 3
+      },
+      {
+        "name": "X8",
+        "timing": 4
+      },
+      {
+        "name": "Y",
+        "timing": 5
+      }
+    ],
+    "fixed_edges": ["X1->X7", "X7->X8", "X8->Y", "X1->Y", "X2->Y", "X3->Y", "X4->Y", "X5->Y", "X6->Y"],
+    "variable_edges": ["X6->X1", "X2->X1", "X3->X1", "X4->X1", "X5->X1", "X2->X7", "X3->X7"],
+    "focal_edge": "X6->X1",
+    "completion_blocks": 64,
+    "neighborhoods": [
+      {
+        "design_label": "1A",
+        "design": "mas_adjustment_sets",
+        "neighborhood": "Focused",
+        "max_context_departures": 1,
+        "completion_blocks": 7,
+        "models": 21,
+        "ordered_dyads": 420,
+        "n_models": 21,
+        "n_dyads": 420,
+        "mean_similarity_rate": 0.85076,
+        "mas_compatibility_rate": 0.028571,
+        "identified_compatibility_rate": 1,
+        "similarity_minus_mas": 0.822189,
+        "similarity_minus_identified": -0.14924
+      },
+      {
+        "design_label": "1A",
+        "design": "mas_adjustment_sets",
+        "neighborhood": "Moderate",
+        "max_context_departures": 2,
+        "completion_blocks": 22,
+        "models": 66,
+        "ordered_dyads": 4290,
+        "n_models": 66,
+        "n_dyads": 4290,
+        "mean_similarity_rate": 0.794591,
+        "mas_compatibility_rate": 0.016783,
+        "identified_compatibility_rate": 1,
+        "similarity_minus_mas": 0.777808,
+        "similarity_minus_identified": -0.205409
+      },
+      {
+        "design_label": "1A",
+        "design": "mas_adjustment_sets",
+        "neighborhood": "Broad",
+        "max_context_departures": 3,
+        "completion_blocks": 42,
+        "models": 126,
+        "ordered_dyads": 15750,
+        "n_models": 126,
+        "n_dyads": 15750,
+        "mean_similarity_rate": 0.767506,
+        "mas_compatibility_rate": 0.01219,
+        "identified_compatibility_rate": 1,
+        "similarity_minus_mas": 0.755315,
+        "similarity_minus_identified": -0.232494
+      },
+      {
+        "design_label": "1A",
+        "design": "mas_adjustment_sets",
+        "neighborhood": "Full",
+        "max_context_departures": 6,
+        "completion_blocks": 64,
+        "models": 192,
+        "ordered_dyads": 36672,
+        "n_models": 192,
+        "n_dyads": 36672,
+        "mean_similarity_rate": 0.757366,
+        "mas_compatibility_rate": 0.010471,
+        "identified_compatibility_rate": 1,
+        "similarity_minus_mas": 0.746895,
+        "similarity_minus_identified": -0.242634
+      }
+    ],
+    "census": [
+      {
+        "n_models": 192,
+        "n_dyads": 36672,
+        "mean_similarity_rate": 0.757366,
+        "mas_compatibility_rate": 0.010471,
+        "identified_compatibility_rate": 1,
+        "similarity_minus_mas": 0.746895,
+        "similarity_minus_identified": -0.242634
+      }
+    ],
+    "displayed_sample": [
+      {
+        "n_models": 60,
+        "n_dyads": 3540,
+        "mean_similarity_rate": 0.756458,
+        "mas_compatibility_rate": 0.00791,
+        "identified_compatibility_rate": 1,
+        "similarity_minus_mas": 0.748549,
+        "similarity_minus_identified": -0.243542
+      }
+    ],
+    "reliability": {
+      "replicates": 100,
+      "sample_blocks": 20,
+      "models_per_sample": 60,
+      "similarity": {
+        "mean": 0.761773,
+        "sd": 0.003277,
+        "min": 0.75566,
+        "max": 0.771034
+      },
+      "mas": {
+        "mean": 0.009921,
+        "sd": 0.001996,
+        "min": 0.00565,
+        "max": 0.014689
+      },
+      "identified": {
+        "mean": 1,
+        "sd": 0,
+        "min": 1,
+        "max": 1
+      },
+      "similarity_error": {
+        "mean": 0.004407,
+        "sd": 0.003277,
+        "min": -0.001706,
+        "max": 0.013668
+      },
+      "mas_error": {
+        "mean": -0.00055,
+        "sd": 0.001996,
+        "min": -0.004821,
+        "max": 0.004218
+      },
+      "identified_error": {
+        "mean": 0,
+        "sd": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "crux_top3": [
+      {
+        "design_label": "1A",
+        "mode": "marginal",
+        "metric": "similarity",
+        "set_size": 1,
+        "rank": 1,
+        "tied": false,
+        "component_id": "C0017",
+        "claim": "X6 -> X1",
+        "delta_u": 0.003014,
+        "delta_u_causal": 0.003014,
+        "delta_u_non_causal": 0.003014,
+        "best_resolution": "causal",
+        "baseline": 0.757366,
+        "post_resolution": 0.76038,
+        "n_models": 192,
+        "n_dyads": 36672
+      },
+      {
+        "design_label": "1A",
+        "mode": "marginal",
+        "metric": "mas",
+        "set_size": 1,
+        "rank": 1,
+        "tied": false,
+        "component_id": "C0017",
+        "claim": "X6 -> X1",
+        "delta_u": 0.019197,
+        "delta_u_causal": 0.019197,
+        "delta_u_non_causal": 0.019197,
+        "best_resolution": "causal",
+        "baseline": 0.010471,
+        "post_resolution": 0.029668,
+        "n_models": 192,
+        "n_dyads": 36672
+      },
+      {
+        "design_label": "1A",
+        "mode": "marginal",
+        "metric": "identified",
+        "set_size": 1,
+        "rank": 1,
+        "tied": false,
+        "component_id": "C0017",
+        "claim": "X6 -> X1",
+        "delta_u": 0,
+        "delta_u_causal": 0,
+        "delta_u_non_causal": 0,
+        "best_resolution": "none",
+        "baseline": 1,
+        "post_resolution": 1,
+        "n_models": 192,
+        "n_dyads": 36672
+      }
+    ]
+  },
+  "B": {
+    "design_label": "1B",
+    "design": null,
+    "representation": "legacy (unknown focal edge, 192 models)",
+    "nodes": [
+      {
+        "name": "X2",
+        "timing": 1
+      },
+      {
+        "name": "X1",
+        "timing": 2
+      },
+      {
+        "name": "X3",
+        "timing": 3
+      },
+      {
+        "name": "X4",
+        "timing": 4
+      },
+      {
+        "name": "X5",
+        "timing": 5
+      },
+      {
+        "name": "Y",
+        "timing": 6
+      },
+      {
+        "name": "X6",
+        "timing": 7
+      }
+    ],
+    "fixed_edges": ["X2->X1", "X2->Y", "X1->Y", "Y->X6"],
+    "variable_edges": ["X1->X6", "X3->X4", "X3->X5", "X4->X5", "X3->Y", "X4->Y", "X5->Y"],
+    "focal_edge": "X1->X6",
+    "completion_blocks": 64,
+    "neighborhoods": [
+      {
+        "design_label": "1B",
+        "design": "forced_conditioning_collider",
+        "neighborhood": "Focused",
+        "max_context_departures": 1,
+        "completion_blocks": 7,
+        "models": 21,
+        "ordered_dyads": 420,
+        "n_models": 21,
+        "n_dyads": 420,
+        "mean_similarity_rate": 0.79827,
+        "mas_compatibility_rate": 1,
+        "identified_compatibility_rate": 0.1,
+        "similarity_minus_mas": -0.20173,
+        "similarity_minus_identified": 0.69827
+      },
+      {
+        "design_label": "1B",
+        "design": "forced_conditioning_collider",
+        "neighborhood": "Moderate",
+        "max_context_departures": 2,
+        "completion_blocks": 22,
+        "models": 66,
+        "ordered_dyads": 4290,
+        "n_models": 66,
+        "n_dyads": 4290,
+        "mean_similarity_rate": 0.725683,
+        "mas_compatibility_rate": 1,
+        "identified_compatibility_rate": 0.107692,
+        "similarity_minus_mas": -0.274317,
+        "similarity_minus_identified": 0.61799
+      },
+      {
+        "design_label": "1B",
+        "design": "forced_conditioning_collider",
+        "neighborhood": "Broad",
+        "max_context_departures": 3,
+        "completion_blocks": 42,
+        "models": 126,
+        "ordered_dyads": 15750,
+        "n_models": 126,
+        "n_dyads": 15750,
+        "mean_similarity_rate": 0.691166,
+        "mas_compatibility_rate": 1,
+        "identified_compatibility_rate": 0.109333,
+        "similarity_minus_mas": -0.308834,
+        "similarity_minus_identified": 0.581833
+      },
+      {
+        "design_label": "1B",
+        "design": "forced_conditioning_collider",
+        "neighborhood": "Full",
+        "max_context_departures": 6,
+        "completion_blocks": 64,
+        "models": 192,
+        "ordered_dyads": 36672,
+        "n_models": 192,
+        "n_dyads": 36672,
+        "mean_similarity_rate": 0.678245,
+        "mas_compatibility_rate": 1,
+        "identified_compatibility_rate": 0.109948,
+        "similarity_minus_mas": -0.321755,
+        "similarity_minus_identified": 0.568297
+      }
+    ],
+    "census": [
+      {
+        "n_models": 192,
+        "n_dyads": 36672,
+        "mean_similarity_rate": 0.678245,
+        "mas_compatibility_rate": 1,
+        "identified_compatibility_rate": 0.109948,
+        "similarity_minus_mas": -0.321755,
+        "similarity_minus_identified": 0.568297
+      }
+    ],
+    "displayed_sample": [
+      {
+        "n_models": 60,
+        "n_dyads": 3540,
+        "mean_similarity_rate": 0.677249,
+        "mas_compatibility_rate": 1,
+        "identified_compatibility_rate": 0.107345,
+        "similarity_minus_mas": -0.322751,
+        "similarity_minus_identified": 0.569904
+      }
+    ],
+    "reliability": {
+      "replicates": 100,
+      "sample_blocks": 20,
+      "models_per_sample": 60,
+      "similarity": {
+        "mean": 0.684021,
+        "sd": 0.004166,
+        "min": 0.676305,
+        "max": 0.695784
+      },
+      "mas": {
+        "mean": 1,
+        "sd": 0,
+        "min": 1,
+        "max": 1
+      },
+      "identified": {
+        "mean": 0.107345,
+        "sd": 0,
+        "min": 0.107345,
+        "max": 0.107345
+      },
+      "similarity_error": {
+        "mean": 0.005776,
+        "sd": 0.004166,
+        "min": -0.00194,
+        "max": 0.017539
+      },
+      "mas_error": {
+        "mean": 0,
+        "sd": 0,
+        "min": 0,
+        "max": 0
+      },
+      "identified_error": {
+        "mean": -0.002603,
+        "sd": 0,
+        "min": -0.002603,
+        "max": -0.002603
+      }
+    },
+    "crux_top3": [
+      {
+        "design_label": "1B",
+        "mode": "marginal",
+        "metric": "similarity",
+        "set_size": 1,
+        "rank": 1,
+        "tied": false,
+        "component_id": "C0009",
+        "claim": "X1 -> X6",
+        "delta_u": 0.005302,
+        "delta_u_causal": 0.005302,
+        "delta_u_non_causal": 0.005302,
+        "best_resolution": "causal",
+        "baseline": 0.678245,
+        "post_resolution": 0.683547,
+        "n_models": 192,
+        "n_dyads": 36672
+      },
+      {
+        "design_label": "1B",
+        "mode": "marginal",
+        "metric": "mas",
+        "set_size": 1,
+        "rank": 1,
+        "tied": false,
+        "component_id": "C0009",
+        "claim": "X1 -> X6",
+        "delta_u": 0,
+        "delta_u_causal": 0,
+        "delta_u_non_causal": 0,
+        "best_resolution": "none",
+        "baseline": 1,
+        "post_resolution": 1,
+        "n_models": 192,
+        "n_dyads": 36672
+      },
+      {
+        "design_label": "1B",
+        "mode": "marginal",
+        "metric": "identified",
+        "set_size": 1,
+        "rank": 1,
+        "tied": false,
+        "component_id": "C0009",
+        "claim": "X1 -> X6",
+        "delta_u": 0.333333,
+        "delta_u_causal": 0,
+        "delta_u_non_causal": 0.333333,
+        "best_resolution": "non-causal",
+        "baseline": 0.109948,
+        "post_resolution": 0.443281,
+        "n_models": 192,
+        "n_dyads": 36672
+      }
+    ]
+  }
+}

@@ -199,7 +199,7 @@ test_that("symbolic == exact native on the product parity fixtures (Simulation 2
     # the fixture is the full product of the registry: same model set
     mv0 <- new_multiverse(as.data.frame(dfx(fx$registry)), rec, fx$exposure, fx$outcome)
     pr <- .sy_pair(reg)
-    mvx <- build_multiverse(reg, representation = "explicit")
+    mvx <- build_multiverse(reg, edge_statuses = .three_statuses, representation = "explicit")
     sig <- function(mv) sort(vapply(seq_len(.mv_n(mv)), function(i) .spec_sig(.mv_spec(mv, i)), ""))
     expect_identical(sig(mvx), sig(mv0), info = nm)
     .sy_compare(pr$x, pr$s, nm, joint = 3L)
@@ -254,7 +254,7 @@ test_that("exact 128-bit counts, user status lists, errors", {
     attr(reg, "node_timing") <- tm
     reg
   }
-  mv <- build_multiverse(big(47), mode = "symbolic")   # 3^50 > 2^64 models (47 + 3 free edges)
+  mv <- build_multiverse(big(47), edge_statuses = .three_statuses, mode = "symbolic")   # 3^50 > 2^64 models (47 + 3 free edges)
   expect_identical(mv$n_models_exact, "717897987691852588770249")
   ps <- .profile_models(mv)
   # the exact class counts add up to N, as decimal strings (no floating-point addition)
@@ -305,8 +305,8 @@ test_that("statistical check at scale: sampled estimates cover the symbolic exac
     f <- file.path(dir, paste0(nm, ".json"))
     if (!file.exists(f)) next
     reg <- .sy_json_registry(f)
-    mvs <- build_multiverse(reg, mode = "symbolic")
-    mvp <- build_multiverse(reg, mode = "sampled", n_sample = 3000, seed = 7)
+    mvs <- build_multiverse(reg, edge_statuses = .three_statuses, mode = "symbolic")
+    mvp <- build_multiverse(reg, edge_statuses = .three_statuses, mode = "sampled", n_sample = 3000, seed = 7)
     cs <- .compatibility(mvs, metrics = c("mas", "identified", "similarity")); cp <- .compatibility(mvp, metrics = c("mas", "identified", "similarity"))
     for (m in cs$metric) {
       a <- cs[metric == m]; b <- cp[metric == m]

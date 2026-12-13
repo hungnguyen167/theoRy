@@ -19,7 +19,7 @@ An object of class `"theory_profiles"`, a list with
   \describe{
   \item{`models`}{A data.table with one row per model: `model_id`,
     `mas_key` (the MAS collection as text, sets joined by `|`; `<none>` when the
-    model has no valid set), `identified`, `z_key` (adjustment variables),
+    model has no common minimal set), `identified`, `z_key` (adjustment variables),
     `profile_id` (class). `NULL` in symbolic mode or above
     `materialize_limit`.}
   \item{`classes`}{A data.table with one row per class: `class_id`, `n`

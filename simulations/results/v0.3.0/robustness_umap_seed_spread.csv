@@ -1,0 +1,3 @@
+"eps","replicates","seeds","replicates_detected_under_all_seeds","replicates_detected_under_no_seed","min_rate_over_seeds","max_rate_over_seeds"
+"0.5",50,20,1,0,1,1
+"knee",50,20,1,0,1,1

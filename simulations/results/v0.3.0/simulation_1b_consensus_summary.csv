@@ -1,0 +1,5 @@
+"design_label","design","neighborhood","max_context_departures","completion_blocks","models","ordered_dyads","n_models","n_dyads","mean_similarity_rate","mas_compatibility_rate","identified_compatibility_rate","similarity_minus_mas","similarity_minus_identified"
+"1B","forced_conditioning_collider","Focused",1,7,14,182,14,182,0.791523,1,0.230769,-0.208477,0.560754
+"1B","forced_conditioning_collider","Moderate",2,22,44,1892,44,1892,0.72357,1,0.244186,-0.27643,0.479384
+"1B","forced_conditioning_collider","Broad",3,42,84,6972,84,6972,0.690593,1,0.246988,-0.309407,0.443605
+"1B","forced_conditioning_collider","Full",6,64,128,16256,128,16256,0.678311,1,0.248031,-0.321689,0.430279

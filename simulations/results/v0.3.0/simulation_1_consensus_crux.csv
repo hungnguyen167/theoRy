@@ -1,0 +1,19 @@
+"design_label","mode","metric","set_size","rank","tied","component_id","claim","delta_u","delta_u_causal","delta_u_non_causal","best_resolution","baseline","post_resolution","n_models","n_dyads"
+"1A","global","similarity",1,1,TRUE,"C0011","X2 -> X1",0.031204,0.031204,0.031204,"causal",0.756284,0.787488,128,16256
+"1A","global","similarity",1,1,TRUE,"C0012","X2 -> X7",0.031204,0.031204,0.031204,"causal",0.756284,0.787488,128,16256
+"1A","global","similarity",1,1,TRUE,"C0013","X3 -> X1",0.031204,0.031204,0.031204,"causal",0.756284,0.787488,128,16256
+"1A","global","mas",1,1,TRUE,"C0011","X2 -> X1",0.031496,0.031496,0.031496,"causal",0.023622,0.055118,128,16256
+"1A","global","mas",1,1,TRUE,"C0013","X3 -> X1",0.031496,0.031496,0.031496,"causal",0.023622,0.055118,128,16256
+"1A","global","mas",1,1,TRUE,"C0015","X4 -> X1",0.031496,0.031496,0.031496,"causal",0.023622,0.055118,128,16256
+"1A","global","identified",1,1,TRUE,"C0011","X2 -> X1",0,0,0,"none",1,1,128,16256
+"1A","global","identified",1,1,TRUE,"C0012","X2 -> X7",0,0,0,"none",1,1,128,16256
+"1A","global","identified",1,1,TRUE,"C0013","X3 -> X1",0,0,0,"none",1,1,128,16256
+"1B","global","similarity",1,1,TRUE,"C0009","X1 -> X6",0.039656,0.039656,0.039656,"causal",0.678311,0.717967,128,16256
+"1B","global","similarity",1,1,TRUE,"C0010","X3 -> X4",0.039656,0.039656,0.039656,"causal",0.678311,0.717967,128,16256
+"1B","global","similarity",1,1,TRUE,"C0011","X3 -> X5",0.039656,0.039656,0.039656,"causal",0.678311,0.717967,128,16256
+"1B","global","mas",1,1,TRUE,"C0009","X1 -> X6",0,0,0,"none",1,1,128,16256
+"1B","global","mas",1,1,TRUE,"C0010","X3 -> X4",0,0,0,"none",1,1,128,16256
+"1B","global","mas",1,1,TRUE,"C0011","X3 -> X5",0,0,0,"none",1,1,128,16256
+"1B","global","identified",1,1,FALSE,"C0009","X1 -> X6",0.751969,-0.248031,0.751969,"non-causal",0.248031,1,128,16256
+"1B","global","identified",1,2,TRUE,"C0010","X3 -> X4",0,0,0,"none",0.248031,0.248031,128,16256
+"1B","global","identified",1,2,TRUE,"C0011","X3 -> X5",0,0,0,"none",0.248031,0.248031,128,16256

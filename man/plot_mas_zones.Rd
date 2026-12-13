@@ -15,8 +15,8 @@ A `ggplot` object.
 \description{
 Bars of the share of models in each zone of [mas_zones()], with the
 cumulative share as a line. Models in no chosen zone are added as grey bars
-(`uncovered`: covered only by sets beyond `max_zones`; `none`: no valid
-adjustment set). In sampled mode the shares carry standard-error bars.
+(`uncovered`: covered only by sets beyond `max_zones`; `none`: no common
+minimal adjustment set). In sampled mode the shares carry standard-error bars.
 }
 \examples{
 plot_mas_zones(mas_zones(asta_table1))

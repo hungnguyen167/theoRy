@@ -3,7 +3,7 @@
 Usage: LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 python \
          data-raw/benchmarks/old_oracle_crux.py sparse_k03 dense_k04 ...
 Output: data-raw/benchmarks/results/old_oracle_crux.json"""
-# NOTE (theoRy 1.0.0): inst/python was removed from the package. This script needs the
+# NOTE (theoRy 0.3.0): inst/python was removed from the package. This script needs the
 # Python oracle of tag v0.2.0-asta. Check it out as a worktree, e.g.
 #     git worktree add ../theoRy-asta v0.2.0-asta
 # and point THEORY_PY_ORACLE at its inst/python (default: ../theoRy-asta/inst/python).

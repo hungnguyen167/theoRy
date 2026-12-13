@@ -1,0 +1,5 @@
+"registry","perturbation","runs","informative_baseline","mean_spearman","median_spearman","share_spearman_defined","share_spearman_ge_0.8","top_overlap_rate","top_exact_rate","top_overlap_rate_informative","mean_tied_top_size"
+"random","fix_extra_edge",1000,0.61,0.898227446176776,1,0.536,0.819029850746269,0.964,0.888,0.940983606557377,3.06
+"sim2","fix_extra_edge",8,1,1,1,0.75,1,1,1,1,1
+"random","subsample_50pct",1000,0.61,0.978103209188332,1,0.61,0.973770491803279,0.988,0.966,0.980327868852459,3.06
+"sim2","subsample_50pct",100,1,1,1,1,1,1,1,1,1

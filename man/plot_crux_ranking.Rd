@@ -19,7 +19,8 @@ A `ggplot` object.
 Bar chart of the crux (Delta U) from `find_crux()`. For single components
 (`set_size = 1`) bars are labelled `source -> target` and filled by the best
 resolution (`causal`, `non-causal`, `none`). For sets of two or more
-components the joint Delta U of each set is drawn. When the result has
+components the joint Delta U of each set is drawn. Rows with equal Delta U
+are tied: the subtitle says so, and their order within a tie is arbitrary. When the result has
 `ci_low` / `ci_high` columns (sampled multiverse), error bars are added.
 }
 \examples{

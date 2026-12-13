@@ -47,8 +47,8 @@ suggested, not required.
 ### 1. Describe the theory
 
 List the variables, when each occurs, and the exposure and outcome. Every edge
-that the time order allows becomes a component whose status (causal, unknown,
-non-causal) is left open; the exposure → outcome edge is fixed as causal.
+that the time order allows becomes an open component: some models have it,
+some do not. The exposure → outcome edge is fixed as causal.
 
 ```r
 library(theoRy)
@@ -62,7 +62,8 @@ reg <- build_component_registry(
 
 Edges can also be fixed or forbidden (`constraints`), nodes made optional
 (`optional_nodes`) and timing left open (`timing_options`). A possible
-unobserved common cause is a bidirected edge allowed through `constraints`:
+unobserved common cause is a bidirected edge, allowed between any two
+variables through `constraints` (or modelled as an explicit latent variable):
 
 ```r
 reg_u <- build_component_registry(
@@ -79,45 +80,92 @@ reg_u <- build_component_registry(
 ```r
 mv <- build_multiverse(reg)
 mv
-#> <theory_multiverse> 243 models, 4 nodes, 6 edges
+#> <theory_multiverse> 32 models, 4 nodes, 6 edges
 #>   exposure: X  outcome: Y
-#>   partial models: 211  normalised edge states: 0
 ```
 
-Five open edges with three statuses each give 3^5 = 243 causal graphs.
+Five open edges, each present (causal) or absent (non-causal), give 2^5 = 32
+causal graphs. Every model is a complete directed acyclic graph: what is
+uncertain is which graphs the theory allows, not the edges inside one graph.
 
 ### 3. How much do the graphs agree?
 
 ```r
 compatibility(mv)
 #>  metric     rate   compatible_dyads n_dyads
-#>  similarity 0.5868                  58,806
-#>  mas        0.2256 13,266           58,806
-#>  identified 1.0000 58,806           58,806
+#>  similarity 0.6006                  992
+#>  mas        0.5565 552              992
+#>  identified 1.0000 992              992
 ```
 
-Graphs look alike (similarity 0.59), but only 23% of pairs share a minimal
-adjustment set: they would recommend different control variables.
+Graphs look alike (similarity 0.60), but only 56% of pairs share a minimal
+adjustment set: they would often recommend different control variables.
 
 ### 4. Which edge should be settled first?
 
 ```r
 find_crux(mv, metric = "mas")
 #>  rank component edge   delta_u best
-#>  1    C0005     Z -> X 0.3221  non-causal
-#>  2    C0007     Z -> Y 0.1280  non-causal
-#>  3    C0006     Z -> M 0.0475  non-causal
-#>  4    C0010     M -> Y 0.0475  non-causal
+#>  1    C0005     Z -> X 0.4435  non-causal
+#>  2    C0007     Z -> Y 0.2177  non-causal
+#>  3=   C0006     Z -> M 0.0565  non-causal
+#>  3=   C0010     M -> Y 0.0565  non-causal
 #>  5    C0008     X -> M 0.0000  none
 
-find_crux(mv, metric = "mas", set_size = 2)   # best pair of edges to settle together
+find_crux(mv, metric = "mas", set_size = 2)   # best pairs, with their synergy
 ```
 
-Settling whether Z causes X would raise MAS agreement by 0.32, more than any
-other edge. Use `mode = "global"` to let the crux consider every status an
-edge can take, not only resolving "unknown".
+For each open edge, the crux fixes it to each status in every graph and
+recomputes agreement. Settling whether Z causes X would raise MAS agreement by
+0.44, more than any other edge. Tied edges share a rank (`3=`). For pairs of
+edges, `synergy` is the joint gain minus the two single gains: positive when
+the edges are worth more together, negative when they overlap.
 
-### 5. More analyses
+### 5. Start from published theories
+
+Instead of a registry, write down what each theory claims. Edges that every
+theory asserts are fixed, edges that theories dispute are left open, and edges
+no theory asserts are left out:
+
+```r
+reg_t <- registry_from_theories(
+  list(confounding = c("Z -> X", "Z -> Y", "X -> Y"),
+       mediation   = c("X -> M", "M -> Y", "Z -> Y", "X -> Y")),
+  nodes = c("Z", "X", "M", "Y"), timing = 1:4, exposure = "X", outcome = "Y"
+)
+mv_t <- build_multiverse(reg_t)        # 8 graphs: 3 disputed edges
+
+theory_adjustment_sets(mv_t, "confounding")
+#>   {Z}  (minimal)
+#>   {M, Z}
+theory_adjustment_sets(mv_t, "mediation")
+#>   {}  (minimal)
+#>   {Z}
+```
+
+A theory is the set of graphs that agree with its claims (`theory_models()`).
+Its adjustment sets are the sets valid in every one of them. Here adjusting
+for Z works under both theories.
+
+### 6. Which controls work across theories?
+
+```r
+mas_zones(mv)                     # greedy cover by minimal adjustment sets
+#>  zone set n_new share cum_share
+#>  1    {}  22    68.8% 68.8%
+#>  2    {Z} 10    31.2% 100.0%
+
+zone_crux(mas_zones(mv))          # which edge decides the zone (Cramér's V, NMI)
+#>  1  Z -> X  0.6742  0.4674
+
+mas_zones(mv, type = "valid")     # zones of valid (not only minimal) sets
+#>  1    {Z} 32    100.0% 100.0%
+```
+
+Two control strategies cover every graph, and adjusting for Z is valid in all
+32.
+
+### 7. More analyses
 
 ```r
 component_disagreement(mv)        # per edge: how many graphs give each status
@@ -128,27 +176,6 @@ detect_ghost_clusters(mv)         # clusters far from a prior model (needs uwot,
 plot_dag_models(mv, model_ids = mv$model_ids[1:4])
 plot_mas_zones(mas_zones(mv))
 ```
-
-### 6. Which controls work across theories?
-
-```r
-mas_zones(mv)                     # greedy cover by minimal adjustment sets
-#>  zone set n_new share cum_share
-#>  1    {}  111   45.7% 45.7%
-#>  2    {Z} 33    13.6% 59.3%
-#>   none: 99 models (40.7%) (no valid adjustment set)
-
-zone_crux(mas_zones(mv))          # which edge decides the zone (Cramér's V, NMI)
-#>  1  Z -> X  0.6581  0.4897
-
-mas_zones(mv, type = "valid")     # zones of valid (not only minimal) sets
-#>  1    {Z} 243   100.0% 100.0%
-```
-
-Adjusting for Z is valid in all 243 graphs, including the 99 that have no
-*minimal* adjustment set under the strict rule for unknown edges.
-
-### 7. The whole pipeline
 
 Or run everything at once:
 
@@ -167,7 +194,7 @@ Exact mode stops before it runs out of memory and points to the other modes:
 
 ```r
 build_multiverse(big_registry)
-#> Error: Exhaustive expansion projects 4.24e+28 models, exceeding
+#> Error: Exhaustive expansion projects ... models, exceeding
 #> max_models = 1,000,000,000. Raise max_models, or use mode = "sampled" or "symbolic".
 
 sym <- build_multiverse(big_registry, mode = "symbolic")      # exact counts
@@ -176,6 +203,14 @@ compatibility(sym, metrics = c("mas", "identified"))
 sm <- build_multiverse(big_registry, mode = "sampled", n_sample = 1000, seed = 1)
 compatibility(sm)                                              # estimates with SE and CI
 ```
+
+### Reproducing version 0.2.0 and the AStA paper
+
+Version 0.2.0 also let an edge be "unknown" inside a model, so a model could
+stand for several graphs. This is still available for reproducing those
+numbers: `build_multiverse(reg, edge_statuses = c("causal", "unknown",
+"non-causal"))`, with `find_crux(mode = "marginal")` resolving the unknown
+edges.
 
 ## Three modes
 
@@ -191,12 +226,14 @@ compatibility(sm)                                              # estimates with 
 
 * `vignette("theoRy")`: getting started.
 * `vignette("large-theories")`: exact, sampled and symbolic modes, with timings.
+* `vignette("broken-windows")`: six published theories of crime, from claims to adjustment sets.
 * `vignette("paper-simulations")`: reproducing the numbers of the AStA paper.
 
 ## Data
 
 `asta_table1`, `sim1a`, `sim1b`, `sim2` and `sim3` are the multiverses of the
-paper (Table 1 and Simulations 1 to 3).
+paper (Table 1 and Simulations 1 to 3). `broken_windows` holds the theories of
+the Broken Windows example.
 
 ## Previous versions
 

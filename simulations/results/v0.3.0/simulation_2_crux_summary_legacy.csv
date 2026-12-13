@@ -1,0 +1,13 @@
+"mode","metric","set_size","rank","tied","component_id","claim","delta_u","delta_u_causal","delta_u_non_causal","best_resolution","baseline","post_resolution","n_models","n_dyads"
+"marginal","similarity",1,1,TRUE,"C0006","X2 -> X1",0.005435,0.005435,0.005435,"causal",0.771516,0.776951,81,6480
+"marginal","similarity",1,1,TRUE,"C0007","X2 -> X3",0.005435,0.005435,0.005435,"causal",0.771516,0.776951,81,6480
+"marginal","similarity",1,1,TRUE,"C0008","X1 -> X4",0.005435,0.005435,0.005435,"causal",0.771516,0.776951,81,6480
+"marginal","similarity",1,1,TRUE,"C0010","X4 -> X3",0.005435,0.005435,0.005435,"causal",0.771516,0.776951,81,6480
+"marginal","mas",1,1,FALSE,"C0006","X2 -> X1",0.333333,0.333333,0.333333,"causal",0.216667,0.55,81,6480
+"marginal","mas",1,2,TRUE,"C0007","X2 -> X3",0,0,0,"none",0.216667,0.216667,81,6480
+"marginal","mas",1,2,TRUE,"C0008","X1 -> X4",0,0,0,"none",0.216667,0.216667,81,6480
+"marginal","mas",1,2,TRUE,"C0010","X4 -> X3",0,0,0,"none",0.216667,0.216667,81,6480
+"marginal","identified",1,1,TRUE,"C0006","X2 -> X1",0,0,0,"none",1,1,81,6480
+"marginal","identified",1,1,TRUE,"C0007","X2 -> X3",0,0,0,"none",1,1,81,6480
+"marginal","identified",1,1,TRUE,"C0008","X1 -> X4",0,0,0,"none",1,1,81,6480
+"marginal","identified",1,1,TRUE,"C0010","X4 -> X3",0,0,0,"none",1,1,81,6480

@@ -264,7 +264,7 @@
                     post_causal = g("post", "causal"), post_non_causal = g("post", "non_causal"))
   ord <- order(-res$delta_u, res$component_id, method = "radix")
   res <- res[ord]
-  res[, rank := seq_len(.N)]
+  .crux_rank_ties(res, "delta_u")   # tie on the point estimates
   attr(res, "unrounded") <- unr[ord]
   res
 }

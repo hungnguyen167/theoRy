@@ -48,8 +48,7 @@
 #'   present nodes, then free edges, then fixed edges (comp_id order).
 #' @noRd
 .mv_expand_records <- function(registry,
-                               edge_statuses = c("causal", "unknown",
-                                                 "non-causal"),
+                               edge_statuses = c("causal", "non-causal"),
                                bidirected_statuses = c("present", "absent"),
                                max_models = 1e4) {
   if (!is.data.frame(registry)) {
@@ -186,6 +185,8 @@
     }
   }
 
+  if (!length(blocks)) .mv_no_feasible_timing(edges, e_fixed, e_dir == "->")
+
   width <- max(4L, nchar(format(total, scientific = FALSE)))
   comp_l <- vector("list", length(blocks))
   stat_l <- vector("list", length(blocks))
@@ -238,6 +239,19 @@
   )
   rownames(out) <- NULL
   out
+}
+
+# Error raised when no (node subset, timing) assignment satisfies the required
+# directed edges (each needs source time < target time).
+.mv_no_feasible_timing <- function(edges, e_fixed, e_dir) {
+  req <- edges[e_fixed & e_dir, , drop = FALSE]
+  stop("No feasible assignment of node timing: the required directed edges ",
+       "cannot all point forward in time",
+       if (nrow(req)) paste0(" (required: ",
+                             paste(req$source, "->", req$target, collapse = ", "),
+                             ")"),
+       ". Check the timing of their endpoints and the required constraints.",
+       call. = FALSE)
 }
 
 # Blocks of the generated collection (spec section 2) without models.
@@ -315,6 +329,7 @@
     pres_l[[length(pres_l) + 1L]] <- PM
     time_l[[length(time_l) + 1L]] <- TM
   }
+  if (!length(pres_l)) .mv_no_feasible_timing(edges, e_fixed, e_dir)
   present <- do.call(rbind, pres_l)
   time <- do.call(rbind, time_l)
   B <- nrow(present)
@@ -350,7 +365,13 @@
 #'
 #' @param registry A registry from [build_component_registry()].
 #' @param edge_statuses Statuses admitted for free directed edges: any subset
-#'   of `"causal"`, `"unknown"`, `"non-causal"`.
+#'   of `"causal"`, `"non-causal"` and `"unknown"`. The default,
+#'   `c("causal", "non-causal")`, makes every model a complete DAG;
+#'   `"non-causal"` means no direct causal effect (the edge is absent).
+#'   `"unknown"` is the 0.2.0 / AStA representation, in which a model with an
+#'   unknown edge stands for its completions (the models obtained by settling
+#'   each unknown edge as causal or non-causal). It is kept to reproduce those
+#'   numbers; use `c("causal", "unknown", "non-causal")` for that.
 #' @param bidirected_statuses Statuses admitted for free bidirected edges: any
 #'   subset of `"present"`, `"absent"`.
 #' @param max_models Error if the collection has more models than this.
@@ -386,12 +407,14 @@
 #' mv
 #' length(mv)
 #'
-#' # draw 5 of the 9 models instead of listing them all
+#' # draw 5 of the models of a larger registry instead of listing them all
+#' reg4 <- build_component_registry(c("Z", "X", "M", "Y"), timing = 1:4,
+#'                                  exposure = "X", outcome = "Y")
 #' set.seed(1)
-#' build_multiverse(reg, mode = "sampled", n_sample = 5)
+#' build_multiverse(reg4, mode = "sampled", n_sample = 5)
 #'
 #' @export
-build_multiverse <- function(registry, edge_statuses = c("causal", "unknown", "non-causal"),
+build_multiverse <- function(registry, edge_statuses = c("causal", "non-causal"),
                              bidirected_statuses = c("present", "absent"), max_models = NULL,
                              representation = c("auto", "product", "explicit"),
                              materialize_limit = 1e5, mode = c("exact", "sampled", "symbolic"),
@@ -439,6 +462,8 @@ build_multiverse <- function(registry, edge_statuses = c("causal", "unknown", "n
   }
   class(out) <- "theory_multiverse"
   attr(out, "n_normalised") <- 0L
+  # Keep the theories of a registry_from_theories() registry, for theory_models().
+  if (!is.null(attr(registry, "theories", exact = TRUE))) attr(out, "registry") <- registry
   if (mode == "sampled") out <- .mv_sample(out, n_sample, seed, replace)
   if (mode == "symbolic") out <- .mv_symbolic(out)
   out

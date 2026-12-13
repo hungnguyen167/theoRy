@@ -288,7 +288,7 @@ structural_similarity <- function(mv, reference = NULL, groups = NULL) {
 #' reg <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
 #'                                 exposure = "X", outcome = "Y")
 #' mv <- build_multiverse(reg)
-#' compare_models(mv, "M0001", "M0009")
+#' compare_models(mv, "M0001", "M0004")
 #'
 #' @export
 compare_models <- function(mv, a, b) {

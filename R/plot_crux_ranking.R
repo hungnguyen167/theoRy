@@ -3,7 +3,8 @@
 #' Bar chart of the crux (Delta U) from `find_crux()`. For single components
 #' (`set_size = 1`) bars are labelled `source -> target` and filled by the best
 #' resolution (`causal`, `non-causal`, `none`). For sets of two or more
-#' components the joint Delta U of each set is drawn. When the result has
+#' components the joint Delta U of each set is drawn. Rows with equal Delta U
+#' are tied: the subtitle says so, and their order within a tie is arbitrary. When the result has
 #' `ci_low` / `ci_high` columns (sampled multiverse), error bars are added.
 #'
 #' @param crux A `find_crux()` result.
@@ -49,7 +50,11 @@ plot_crux_ranking <- function(crux, top_n = NULL) {
     br <- as.character(d$best_resolution); br[is.na(br)] <- "none"
     d[, fill := factor(br, levels = c("causal", "non-causal", "none"))]
   }
+  n_tied <- if ("tied" %in% names(d)) sum(d$tied %in% TRUE) else 0L
   d[, label := factor(make.unique(label), levels = rev(make.unique(label)))]
+  subt <- c(if (nrow(d) < n_total) paste("Showing top", nrow(d), "of", n_total),
+           if (n_tied > 0L) "Rows with equal Delta U are tied; their order is arbitrary")
+  subt <- if (length(subt)) paste(subt, collapse = ". ") else NULL
   p <- ggplot2::ggplot(d, ggplot2::aes(x = label, y = value, fill = fill)) +
     ggplot2::geom_col()
   if (all(c("ci_low", "ci_high") %in% names(d))) {
@@ -62,6 +67,6 @@ plot_crux_ranking <- function(crux, top_n = NULL) {
     ggplot2::theme_minimal() +
     ggplot2::labs(x = NULL, y = if (joint) "Joint Delta U" else "Delta U (compatibility gain)",
                   fill = "Resolution",
-                  subtitle = if (nrow(d) < n_total) paste("Showing top", nrow(d), "of", n_total) else NULL)
+                  subtitle = subt)
   p
 }

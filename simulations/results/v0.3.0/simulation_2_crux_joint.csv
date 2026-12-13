@@ -1,0 +1,31 @@
+"mode","metric","set_size","rank","tied","components","assignment","delta_u_joint","individual_delta_u","synergy","baseline"
+"global","similarity",2,1,TRUE,"X2 -> X1 + X2 -> X3","C0006=causal;C0007=causal",0.114998,"C0006=0.055848;C0007=0.055848",0.003302,0.75559
+"global","similarity",2,1,TRUE,"X2 -> X1 + X1 -> X4","C0006=causal;C0008=causal",0.114998,"C0006=0.055848;C0008=0.055848",0.003302,0.75559
+"global","similarity",2,1,TRUE,"X2 -> X1 + X4 -> X3","C0006=causal;C0010=causal",0.114998,"C0006=0.055848;C0010=0.055848",0.003302,0.75559
+"global","similarity",2,1,TRUE,"X2 -> X3 + X1 -> X4","C0007=causal;C0008=causal",0.114998,"C0007=0.055848;C0008=0.055848",0.003302,0.75559
+"global","similarity",2,1,TRUE,"X2 -> X3 + X4 -> X3","C0007=causal;C0010=causal",0.114998,"C0007=0.055848;C0010=0.055848",0.003302,0.75559
+"global","similarity",2,1,TRUE,"X1 -> X4 + X4 -> X3","C0008=causal;C0010=causal",0.114998,"C0008=0.055848;C0010=0.055848",0.003302,0.75559
+"global","similarity",3,1,TRUE,"X2 -> X1 + X2 -> X3 + X1 -> X4","C0006=causal;C0007=causal;C0008=causal",0.177743,"C0006=0.055848;C0007=0.055848;C0008=0.055848",0.010199,0.75559
+"global","similarity",3,1,TRUE,"X2 -> X1 + X2 -> X3 + X4 -> X3","C0006=causal;C0007=causal;C0010=causal",0.177743,"C0006=0.055848;C0007=0.055848;C0010=0.055848",0.010199,0.75559
+"global","similarity",3,1,TRUE,"X2 -> X1 + X1 -> X4 + X4 -> X3","C0006=causal;C0008=causal;C0010=causal",0.177743,"C0006=0.055848;C0008=0.055848;C0010=0.055848",0.010199,0.75559
+"global","similarity",3,1,TRUE,"X2 -> X3 + X1 -> X4 + X4 -> X3","C0007=causal;C0008=causal;C0010=causal",0.177743,"C0007=0.055848;C0008=0.055848;C0010=0.055848",0.010199,0.75559
+"global","mas",2,1,TRUE,"X2 -> X1 + X2 -> X3","C0006=causal;C0007=causal",0.533333,"C0006=0.533333;C0007=0.000000",0,0.466667
+"global","mas",2,1,TRUE,"X2 -> X1 + X1 -> X4","C0006=causal;C0008=causal",0.533333,"C0006=0.533333;C0008=0.000000",0,0.466667
+"global","mas",2,1,TRUE,"X2 -> X1 + X4 -> X3","C0006=causal;C0010=causal",0.533333,"C0006=0.533333;C0010=0.000000",0,0.466667
+"global","mas",2,4,TRUE,"X2 -> X3 + X1 -> X4","C0007=causal;C0008=causal",0,"C0007=0.000000;C0008=0.000000",0,0.466667
+"global","mas",2,4,TRUE,"X2 -> X3 + X4 -> X3","C0007=causal;C0010=causal",0,"C0007=0.000000;C0010=0.000000",0,0.466667
+"global","mas",2,4,TRUE,"X1 -> X4 + X4 -> X3","C0008=causal;C0010=causal",0,"C0008=0.000000;C0010=0.000000",0,0.466667
+"global","mas",3,1,TRUE,"X2 -> X1 + X2 -> X3 + X1 -> X4","C0006=causal;C0007=causal;C0008=causal",0.533333,"C0006=0.533333;C0007=0.000000;C0008=0.000000",0,0.466667
+"global","mas",3,1,TRUE,"X2 -> X1 + X2 -> X3 + X4 -> X3","C0006=causal;C0007=causal;C0010=causal",0.533333,"C0006=0.533333;C0007=0.000000;C0010=0.000000",0,0.466667
+"global","mas",3,1,TRUE,"X2 -> X1 + X1 -> X4 + X4 -> X3","C0006=causal;C0008=causal;C0010=causal",0.533333,"C0006=0.533333;C0008=0.000000;C0010=0.000000",0,0.466667
+"global","mas",3,4,FALSE,"X2 -> X3 + X1 -> X4 + X4 -> X3","C0007=causal;C0008=causal;C0010=causal",0,"C0007=0.000000;C0008=0.000000;C0010=0.000000",0,0.466667
+"global","identified",2,1,TRUE,"X2 -> X1 + X2 -> X3","C0006=causal;C0007=causal",0,"C0006=0.000000;C0007=0.000000",0,1
+"global","identified",2,1,TRUE,"X2 -> X1 + X1 -> X4","C0006=causal;C0008=causal",0,"C0006=0.000000;C0008=0.000000",0,1
+"global","identified",2,1,TRUE,"X2 -> X1 + X4 -> X3","C0006=causal;C0010=causal",0,"C0006=0.000000;C0010=0.000000",0,1
+"global","identified",2,1,TRUE,"X2 -> X3 + X1 -> X4","C0007=causal;C0008=causal",0,"C0007=0.000000;C0008=0.000000",0,1
+"global","identified",2,1,TRUE,"X2 -> X3 + X4 -> X3","C0007=causal;C0010=causal",0,"C0007=0.000000;C0010=0.000000",0,1
+"global","identified",2,1,TRUE,"X1 -> X4 + X4 -> X3","C0008=causal;C0010=causal",0,"C0008=0.000000;C0010=0.000000",0,1
+"global","identified",3,1,TRUE,"X2 -> X1 + X2 -> X3 + X1 -> X4","C0006=causal;C0007=causal;C0008=causal",0,"C0006=0.000000;C0007=0.000000;C0008=0.000000",0,1
+"global","identified",3,1,TRUE,"X2 -> X1 + X2 -> X3 + X4 -> X3","C0006=causal;C0007=causal;C0010=causal",0,"C0006=0.000000;C0007=0.000000;C0010=0.000000",0,1
+"global","identified",3,1,TRUE,"X2 -> X1 + X1 -> X4 + X4 -> X3","C0006=causal;C0008=causal;C0010=causal",0,"C0006=0.000000;C0008=0.000000;C0010=0.000000",0,1
+"global","identified",3,1,TRUE,"X2 -> X3 + X1 -> X4 + X4 -> X3","C0007=causal;C0008=causal;C0010=causal",0,"C0007=0.000000;C0008=0.000000;C0010=0.000000",0,1

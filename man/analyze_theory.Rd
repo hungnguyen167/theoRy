@@ -9,10 +9,10 @@ analyze_theory(
   mode = c("exact", "sampled", "symbolic"),
   prior_model = NULL,
   metric = c("similarity", "mas", "identified"),
-  crux_mode = c("marginal", "global"),
+  crux_mode = c("global", "marginal"),
   set_size = 1L,
   top_k = 10L,
-  edge_statuses = c("causal", "unknown", "non-causal"),
+  edge_statuses = c("causal", "non-causal"),
   bidirected_statuses = c("present", "absent"),
   max_models = NULL,
   n_sample = 1000L,
@@ -38,7 +38,9 @@ when the multiverse has more than 20000 models and is subsampled for
 clustering (see `max_models` of [detect_ghost_clusters()]). `NULL` skips
 clustering.}
 
-\item{metric, crux_mode, set_size}{Passed to [find_crux()].}
+\item{metric, crux_mode, set_size}{Passed to [find_crux()]. `crux_mode` is
+`"global"` by default; `"marginal"` needs a multiverse with `"unknown"`
+edge statuses and is an error otherwise.}
 
 \item{top_k}{Number of crux rows shown by `print()` and `summary()`.}
 

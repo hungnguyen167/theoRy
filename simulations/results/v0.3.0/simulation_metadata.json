@@ -1,0 +1,432 @@
+{
+  "workflow": "theoRy 0.3.0 R port of the AStA simulations",
+  "package": "theoRy",
+  "package_version": "0.3.0",
+  "git_commit": "556d29ee7e0a7c893d40c179e24ada39b026d032",
+  "git_branch": "development",
+  "git_dirty": true,
+  "seed": 42,
+  "quick": false,
+  "legacy": true,
+  "replicates": 100,
+  "simulations": [1, 2, 3],
+  "started": "2026-12-11 11:54:44 CET",
+  "finished": "2026-12-11 11:56:15 CET",
+  "wall_time_seconds": {
+    "simulation 1 (consensus)": 0.84550666809082,
+    "simulation 2 (crux)": 0.134318590164185,
+    "simulation 3 (ghost clusters)": 89.8255190849304,
+    "simulation 1 legacy": 0.424094676971436,
+    "simulation 2 legacy": 0.0285539627075195,
+    "total": 91.3330461978912
+  },
+  "r_version": "R version 4.6.2 (2026-10-29)",
+  "platform": "x86_64-pc-linux-gnu",
+  "packages": ["1.18.6.1", "0.2.5", "1.3.0", "2.0.0", "0.3.4"],
+  "session_info": ["R version 4.6.2 (2026-10-29)", "Platform: x86_64-pc-linux-gnu", "Running under: Ubuntu 24.04.5 LTS", "", "Matrix products: default", "BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 ", "LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0", "", "locale:", " [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              ", " [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    ", " [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   ", " [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 ", " [9] LC_ADDRESS=C               LC_TELEPHONE=C            ", "[11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       ", "", "time zone: Europe/Berlin", "tzcode source: system (glibc)", "", "attached base packages:", "[1] stats     graphics  grDevices utils     datasets  methods   base     ", "", "other attached packages:", "[1] theoRy_0.3.0   testthat_3.3.2", "", "loaded via a namespace (and not attached):", " [1] Matrix_1.7-6        jsonlite_2.0.0      gtable_0.3.6       ", " [4] dplyr_1.2.1         compiler_4.6.2      brio_1.1.5         ", " [7] Rcpp_1.1.2          tidyselect_1.2.1    FNN_1.1.4.1        ", "[10] parallel_4.6.2      scales_1.4.0        uwot_0.2.5         ", "[13] fastmap_1.2.0       lattice_0.23-1      dbscan_1.3.0       ", "[16] ggplot2_4.0.3       R6_2.6.1            generics_0.1.4     ", "[19] tibble_3.3.1        desc_1.4.3          rprojroot_2.1.1    ", "[22] pillar_1.11.1       RColorBrewer_1.1-3  rlang_1.3.0        ", "[25] cachem_1.1.0        fs_2.1.0            S7_0.2.2           ", "[28] pkgload_1.5.3       otel_0.3.0          memoise_2.0.1      ", "[31] cli_3.6.6           withr_3.0.3         magrittr_2.0.5     ", "[34] grid_4.6.2          rstudioapi_0.19.0   devtools_2.5.2     ", "[37] lifecycle_1.0.5     vctrs_0.7.3         RSpectra_0.16-2    ", "[40] glue_1.8.1          data.table_1.18.6.1 farver_2.1.2       ", "[43] sessioninfo_1.2.4   pkgbuild_1.4.8      purrr_1.2.2        ", "[46] tools_4.6.2         usethis_3.2.2       pkgconfig_2.0.3    ", "[49] ellipsis_0.3.3     "],
+  "checks": [
+    {
+      "check": "1A  dyads = n (n - 1)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1A  full neighbourhood = census",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1A model counts 14/44/84/128",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1B  dyads = n (n - 1)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1B  full neighbourhood = census",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1B model counts 14/44/84/128",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 2  model count",
+      "passed": true,
+      "detail": "16"
+    },
+    {
+      "check": "Sim 2 MAS delta U = post - baseline",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 3 unique signatures",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 3 family counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 3 reference is mainstream",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 3 fixed edge X1>Y causal in all models",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 3 prototype MAS: mainstream {X3}, ghost {X2,X3}",
+      "passed": true,
+      "detail": "{X3} / {X2,X3}"
+    },
+    {
+      "check": "Sim 3 pair table reproduces compatibility() (MAS)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 3 pair table reproduces compatibility() (identified)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 3 seed-42 acceptance gate at eps = 0.50",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 3 strict eps = 0.20 still finds most of the planted ghost family",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 3 reliability gates at the Python primary eps = 0.50 (structural >= 75/100, joint >= 70/100)",
+      "passed": true,
+      "detail": "100/100 detected, 100/100 joint"
+    },
+    {
+      "check": "Sim 3 reliability gates at the knee eps (structural >= 75/100, joint >= 70/100)",
+      "passed": true,
+      "detail": "100/100 detected, 100/100 joint"
+    },
+    {
+      "check": "Sim 3 reliability gates at the best swept eps (eps_0.25)",
+      "passed": true,
+      "detail": "100/100 detected, 100/100 joint"
+    },
+    {
+      "check": "1A legacy dyads = n (n - 1)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1A legacy full neighbourhood = census",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1A/1B legacy model counts 21/66/126/192",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1B legacy dyads = n (n - 1)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1B legacy full neighbourhood = census",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "1A/1B legacy model counts 21/66/126/192",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sim 2 legacy model count",
+      "passed": true,
+      "detail": "81"
+    },
+    {
+      "check": "Sim 2 MAS delta U = post - baseline",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "headline": {
+    "sim1": {
+      "1A_full": [
+        {
+          "mean_similarity_rate": 0.756284,
+          "mas_compatibility_rate": 0.023622,
+          "identified_compatibility_rate": 1
+        }
+      ],
+      "1B_full": [
+        {
+          "mean_similarity_rate": 0.678311,
+          "mas_compatibility_rate": 1,
+          "identified_compatibility_rate": 0.248031
+        }
+      ]
+    },
+    "sim2": [
+      {
+        "metric": "similarity",
+        "claim": "X2 -> X1",
+        "delta_u": 0.055848,
+        "baseline": 0.75559,
+        "post_resolution": 0.811438
+      },
+      {
+        "metric": "mas",
+        "claim": "X2 -> X1",
+        "delta_u": 0.533333,
+        "baseline": 0.466667,
+        "post_resolution": 1
+      },
+      {
+        "metric": "identified",
+        "claim": "X2 -> X1",
+        "delta_u": 0,
+        "baseline": 1,
+        "post_resolution": 1
+      }
+    ],
+    "sim3": {
+      "reliability": {
+        "eps_0.20": {
+          "setting": "eps_0.20",
+          "replicates": 100,
+          "eps": 0.5,
+          "min_samples": 4,
+          "eps_used_median": 0.2,
+          "eps_used_range": [0.2, 0.2],
+          "structural_ghost_detections": 90,
+          "structural_detection_rate": 0.9,
+          "structural_detection_gate": {
+            "required": 75,
+            "passed": true
+          },
+          "joint_gate_passes": 90,
+          "joint_gate_pass_rate": 0.9,
+          "joint_gate": {
+            "required": 70,
+            "passed": true
+          },
+          "mean_precision": 0.881749,
+          "mean_recall": 0.8825,
+          "exact_recovery_rate": 0.57,
+          "mean_clusters": 8.74,
+          "mean_noise_models": 142.33,
+          "conditional_mean_within_ghost_mas": 0.981685,
+          "conditional_mean_within_ghost_identified": 1,
+          "conditional_mean_ghost_to_reference_mas": 0.002503,
+          "conditional_mean_ghost_to_mainstream_mas": 0.002503,
+          "fraction_detected_ghosts_identified_above_0_60": 1,
+          "fraction_detected_ghosts_mas_above_0_60": 1
+        },
+        "eps_0.25": {
+          "setting": "eps_0.25",
+          "replicates": 100,
+          "eps": 0.5,
+          "min_samples": 4,
+          "eps_used_median": 0.25,
+          "eps_used_range": [0.25, 0.25],
+          "structural_ghost_detections": 100,
+          "structural_detection_rate": 1,
+          "structural_detection_gate": {
+            "required": 75,
+            "passed": true
+          },
+          "joint_gate_passes": 100,
+          "joint_gate_pass_rate": 1,
+          "joint_gate": {
+            "required": 70,
+            "passed": true
+          },
+          "mean_precision": 0.971934,
+          "mean_recall": 0.996667,
+          "exact_recovery_rate": 0.67,
+          "mean_clusters": 15.15,
+          "mean_noise_models": 95.74,
+          "conditional_mean_within_ghost_mas": 0.976821,
+          "conditional_mean_within_ghost_identified": 1,
+          "conditional_mean_ghost_to_reference_mas": 0.003689,
+          "conditional_mean_ghost_to_mainstream_mas": 0.003689,
+          "fraction_detected_ghosts_identified_above_0_60": 1,
+          "fraction_detected_ghosts_mas_above_0_60": 1
+        },
+        "eps_0.30": {
+          "setting": "eps_0.30",
+          "replicates": 100,
+          "eps": 0.5,
+          "min_samples": 4,
+          "eps_used_median": 0.3,
+          "eps_used_range": [0.3, 0.3],
+          "structural_ghost_detections": 100,
+          "structural_detection_rate": 1,
+          "structural_detection_gate": {
+            "required": 75,
+            "passed": true
+          },
+          "joint_gate_passes": 100,
+          "joint_gate_pass_rate": 1,
+          "joint_gate": {
+            "required": 70,
+            "passed": true
+          },
+          "mean_precision": 0.965172,
+          "mean_recall": 0.9975,
+          "exact_recovery_rate": 0.65,
+          "mean_clusters": 18.11,
+          "mean_noise_models": 44.7,
+          "conditional_mean_within_ghost_mas": 0.967794,
+          "conditional_mean_within_ghost_identified": 1,
+          "conditional_mean_ghost_to_reference_mas": 0.007645,
+          "conditional_mean_ghost_to_mainstream_mas": 0.007645,
+          "fraction_detected_ghosts_identified_above_0_60": 1,
+          "fraction_detected_ghosts_mas_above_0_60": 1
+        },
+        "eps_0.35": {
+          "setting": "eps_0.35",
+          "replicates": 100,
+          "eps": 0.5,
+          "min_samples": 4,
+          "eps_used_median": 0.35,
+          "eps_used_range": [0.35, 0.35],
+          "structural_ghost_detections": 100,
+          "structural_detection_rate": 1,
+          "structural_detection_gate": {
+            "required": 75,
+            "passed": true
+          },
+          "joint_gate_passes": 100,
+          "joint_gate_pass_rate": 1,
+          "joint_gate": {
+            "required": 70,
+            "passed": true
+          },
+          "mean_precision": 0.961918,
+          "mean_recall": 1,
+          "exact_recovery_rate": 0.66,
+          "mean_clusters": 11.58,
+          "mean_noise_models": 13.21,
+          "conditional_mean_within_ghost_mas": 0.965461,
+          "conditional_mean_within_ghost_identified": 1,
+          "conditional_mean_ghost_to_reference_mas": 0.008311,
+          "conditional_mean_ghost_to_mainstream_mas": 0.008311,
+          "fraction_detected_ghosts_identified_above_0_60": 1,
+          "fraction_detected_ghosts_mas_above_0_60": 1
+        },
+        "eps_0.40": {
+          "setting": "eps_0.40",
+          "replicates": 100,
+          "eps": 0.5,
+          "min_samples": 4,
+          "eps_used_median": 0.4,
+          "eps_used_range": [0.4, 0.4],
+          "structural_ghost_detections": 100,
+          "structural_detection_rate": 1,
+          "structural_detection_gate": {
+            "required": 75,
+            "passed": true
+          },
+          "joint_gate_passes": 100,
+          "joint_gate_pass_rate": 1,
+          "joint_gate": {
+            "required": 70,
+            "passed": true
+          },
+          "mean_precision": 0.958577,
+          "mean_recall": 1,
+          "exact_recovery_rate": 0.64,
+          "mean_clusters": 4.88,
+          "mean_noise_models": 3.27,
+          "conditional_mean_within_ghost_mas": 0.96116,
+          "conditional_mean_within_ghost_identified": 1,
+          "conditional_mean_ghost_to_reference_mas": 0.008579,
+          "conditional_mean_ghost_to_mainstream_mas": 0.008579,
+          "fraction_detected_ghosts_identified_above_0_60": 1,
+          "fraction_detected_ghosts_mas_above_0_60": 1
+        },
+        "eps_0.50": {
+          "setting": "eps_0.50",
+          "replicates": 100,
+          "eps": 0.5,
+          "min_samples": 4,
+          "eps_used_median": 0.5,
+          "eps_used_range": [0.5, 0.5],
+          "structural_ghost_detections": 100,
+          "structural_detection_rate": 1,
+          "structural_detection_gate": {
+            "required": 75,
+            "passed": true
+          },
+          "joint_gate_passes": 100,
+          "joint_gate_pass_rate": 1,
+          "joint_gate": {
+            "required": 70,
+            "passed": true
+          },
+          "mean_precision": 0.950912,
+          "mean_recall": 1,
+          "exact_recovery_rate": 0.58,
+          "mean_clusters": 3.05,
+          "mean_noise_models": 0.29,
+          "conditional_mean_within_ghost_mas": 0.95311,
+          "conditional_mean_within_ghost_identified": 1,
+          "conditional_mean_ghost_to_reference_mas": 0.010585,
+          "conditional_mean_ghost_to_mainstream_mas": 0.010585,
+          "fraction_detected_ghosts_identified_above_0_60": 1,
+          "fraction_detected_ghosts_mas_above_0_60": 1
+        },
+        "knee": {
+          "setting": "knee",
+          "replicates": 100,
+          "eps": "knee (per replicate)",
+          "min_samples": 4,
+          "eps_used_median": 0.395009147825621,
+          "eps_used_range": [0.347359239840626, 0.451432371272017],
+          "structural_ghost_detections": 100,
+          "structural_detection_rate": 1,
+          "structural_detection_gate": {
+            "required": 75,
+            "passed": true
+          },
+          "joint_gate_passes": 100,
+          "joint_gate_pass_rate": 1,
+          "joint_gate": {
+            "required": 70,
+            "passed": true
+          },
+          "mean_precision": 0.95761,
+          "mean_recall": 1,
+          "exact_recovery_rate": 0.62,
+          "mean_clusters": 5.12,
+          "mean_noise_models": 3.48,
+          "conditional_mean_within_ghost_mas": 0.959622,
+          "conditional_mean_within_ghost_identified": 1,
+          "conditional_mean_ghost_to_reference_mas": 0.009348,
+          "conditional_mean_ghost_to_mainstream_mas": 0.009348,
+          "fraction_detected_ghosts_identified_above_0_60": 1,
+          "fraction_detected_ghosts_mas_above_0_60": 1
+        }
+      },
+      "knee_eps_seed42": 0.387268486858806
+    }
+  }
+}

@@ -56,7 +56,7 @@
 #'   \describe{
 #'   \item{`models`}{A data.table with one row per model: `model_id`,
 #'     `mas_key` (the MAS collection as text, sets joined by `|`; `<none>` when the
-#'     model has no valid set), `identified`, `z_key` (adjustment variables),
+#'     model has no common minimal set), `identified`, `z_key` (adjustment variables),
 #'     `profile_id` (class). `NULL` in symbolic mode or above
 #'     `materialize_limit`.}
 #'   \item{`classes`}{A data.table with one row per class: `class_id`, `n`
@@ -108,7 +108,7 @@ print.theory_profiles <- function(x, ...) {
   if (!is.null(cl)) {
     nn <- sum(as.numeric(cl$n))
     cat("  identified: ", format(100 * sum(as.numeric(cl$n)[cl$identified]) / nn, digits = 3), "% of models\n", sep = "")
-    cat("  models with no valid adjustment set: ",
+    cat("  models with no common minimal adjustment set: ",
         .fmt_n(sum(as.numeric(cl$n)[cl$mas_key == "<none>"])), "\n", sep = "")
   }
   mc <- x$most_common_mas
@@ -202,17 +202,22 @@ print.theory_compatibility <- function(x, ...) {
 #' Find the crux of a multiverse
 #'
 #' The crux is the set of uncertain edges whose resolution would most raise
-#' the compatibility of the multiverse. For each candidate edge the function
-#' forces it to be causal and to be non-causal, re-evaluates the compatibility
-#' of the resulting multiverse and reports the gain, the "delta U" (reduction of
-#' theoretical uncertainty), of each resolution; the larger of the two (or 0)
-#' is the edge's `delta_u`. Everything is computed from class counts.
+#' the compatibility of the multiverse. In the default `"global"` mode, for each
+#' free edge and each status (causal, non-causal) the function forces that
+#' status in every model where the edge applies, drops the models this makes
+#' invalid (for example a causal edge against the time order), recomputes the
+#' compatibility of the remaining models and reports the gain, the "delta U"
+#' (reduction of theoretical uncertainty); the larger of the two gains, floored
+#' at 0, is the edge's `delta_u`. Everything is computed from class counts.
 #'
 #' @param mv A `theory_multiverse`.
-#' @param mode `"marginal"` considers edges that are unknown in at least one
-#'   model and resolves only those models' unknown state; `"global"` considers
-#'   every free edge and forces it in all models where it applies (also
-#'   overriding models that held the opposite status).
+#' @param mode `"global"` (default) considers every free edge and forces each
+#'   status in all models where the edge applies (also overriding models that
+#'   held the opposite status). `"marginal"` is for multiverses that contain
+#'   edges with status `"unknown"` (the 0.2.0 / AStA representation): it
+#'   considers edges that are unknown in at least one model and resolves only
+#'   those models' unknown state. It is an error on a multiverse in which no
+#'   model has an unknown edge; use `"global"` there.
 #' @param metric The compatibility measure: `"similarity"`, `"mas"` or
 #'   `"identified"`.
 #' @param set_size 1 ranks single edges. For 2 or more, the joint delta U of
@@ -225,8 +230,9 @@ print.theory_compatibility <- function(x, ...) {
 #' @param level Confidence level of the intervals (sampled mode).
 #' @param exact_limit,pair_budget Similarity only: the number of improved and
 #'   worsened pairs (`dyads_improved`, `dyads_worsened`) is `NA` above
-#'   `exact_limit` models or `pair_budget` pair evaluations; the compatibility
-#'   itself is unaffected.
+#'   `exact_limit` models. For collections with excluded models, which need
+#'   pair-by-pair counting, it is also `NA` above `pair_budget` pair
+#'   evaluations. The compatibility itself is unaffected.
 #'
 #' @return An object of class `"theory_crux"` (a data.table with a `rank`
 #'   column first). The ranking column depends on `set_size`.
@@ -238,11 +244,24 @@ print.theory_compatibility <- function(x, ...) {
 #'   `baseline_compatibility`, the post-resolution compatibilities, the numbers
 #'   of pairs improved and worsened, and counts of models changed, pruned and
 #'   forced.
-#'   \item `set_size >= 2` (edge sets, ranked by `delta_u_joint`): `components`,
+#'   \item `set_size >= 2` (edge sets, ranked by `delta_u_joint`, then by
+#'   `synergy`): `components`,
 #'   `assignment`, `delta_u_joint` (best of the \eqn{2^k} joint resolutions; the
-#'   set analogue of `delta_u`), `individual_delta_u` and counts of
-#'   assignments. There is no `delta_u` column in this table.
+#'   set analogue of `delta_u`), `individual_delta_u` (the members' single-edge
+#'   `delta_u`, as text), `synergy` and counts of assignments. There is no
+#'   `delta_u` column in this table.
+#'   `synergy` is `delta_u_joint` minus the sum of the members' single-edge
+#'   `delta_u` (each floored at 0, same mode and metric), computed from the
+#'   6-digit rounded values so it can be checked from the printed columns.
+#'   Positive: the edges are complementary (resolving them together gains more
+#'   than the sum of resolving each alone); 0: additive; negative: overlapping
+#'   (their gains partly coincide). It lies in \[-k, 1]. Not available for
+#'   sampled multiverses, which have no joint crux.
 #'   }
+#'   Every table has `rank` and `tied`: rows with equal `delta_u` (edge sets:
+#'   equal `delta_u_joint` and `synergy`), after rounding to 6 digits, share
+#'   the lowest rank (1, 1, 1, 4) and have `tied = TRUE`; they are ordered by
+#'   component id, which carries no meaning. In a sampled multiverse ties are on the point estimates.
 #'   A sampled multiverse adds standard errors and confidence intervals
 #'   (`se`, `ci_low`, `ci_high`, and per resolution), clipped to the range of
 #'   the parameter: Delta U lies in \[-1, 1], rates and similarity in \[0, 1]
@@ -260,7 +279,7 @@ print.theory_compatibility <- function(x, ...) {
 #' find_crux(mv, metric = "mas", set_size = 2)
 #'
 #' @export
-find_crux <- function(mv, mode = c("marginal", "global"),
+find_crux <- function(mv, mode = c("global", "marginal"),
                       metric = c("similarity", "mas", "identified"),
                       set_size = 1L, profiles = NULL, max_assignments = 1e5,
                       level = 0.95, exact_limit = 2e5, pair_budget = 1e9) {
@@ -270,10 +289,12 @@ find_crux <- function(mv, mode = c("marginal", "global"),
   if (!is.numeric(level) || length(level) != 1L || is.na(level) || level <= 0 || level >= 1) {
     stop("level must be a number in (0, 1).", call. = FALSE)
   }
+  if (mode == "marginal" && .mv_lacks_unknown(mv)) .crux_unknown_error()
   res <- .find_crux(mv, mode = mode, metric = metric, set_size = set_size, profiles = profiles,
                     max_assignments = max_assignments, backend = .mv_backend(),
                     exact_limit = exact_limit, pair_budget = pair_budget, level = level)
-  if ("rank" %in% names(res)) setcolorder(res, "rank")
+  if (mode == "marginal" && !nrow(res) && as.integer(set_size) == 1L) .crux_unknown_error()
+  if ("rank" %in% names(res)) setcolorder(res, intersect(c("rank", "tied"), names(res)))
   attr(res, "crux_mode") <- mode
   attr(res, "metric") <- metric
   class(res) <- c("theory_crux", class(res))
@@ -299,12 +320,15 @@ print.theory_crux <- function(x, n = 10L, ...) {
   cat("<theory_crux> ", if (joint) "joint, " else "", d$crux_mode[1], " crux, metric ", d$metric[1],
       "; baseline compatibility ", format(round(d$baseline_compatibility[1], 4), nsmall = 4), "\n", sep = "")
   top <- d[seq_len(min(n, nrow(d))), , drop = FALSE]
+  tied <- if ("tied" %in% names(top)) top$tied else rep(FALSE, nrow(top))
+  rk <- ifelse(tied, paste0(top$rank, "="), as.character(top$rank))   # "1=": tied rank
   if (joint) {
-    out <- data.frame(rank = top$rank, components = top$components,
+    out <- data.frame(rank = rk, components = top$components,
                       delta_u_joint = format(round(top$delta_u_joint, 4), nsmall = 4),
                       assignment = top$assignment, stringsAsFactors = FALSE)
+    if ("synergy" %in% names(top)) out$synergy <- format(round(top$synergy, 4), nsmall = 4)
   } else {
-    out <- data.frame(rank = top$rank, component = top$component_id,
+    out <- data.frame(rank = rk, component = top$component_id,
                       edge = paste(top$source, top$direction, top$target),
                       delta_u = format(round(top$delta_u, 4), nsmall = 4),
                       best = top$best_resolution, stringsAsFactors = FALSE)
@@ -313,6 +337,8 @@ print.theory_crux <- function(x, n = 10L, ...) {
     }
   }
   print(out, row.names = FALSE, right = FALSE)
+  if (any(tied)) cat("  '=' marks tied ranks (equal delta U", if (joint) " and synergy" else "",
+                     "; row order within a tie is arbitrary)\n", sep = "")
   if (nrow(d) > nrow(top)) cat("  ... ", nrow(d) - nrow(top), " more row(s)\n", sep = "")
   invisible(x)
 }

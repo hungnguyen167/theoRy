@@ -2,7 +2,7 @@
 
 reg3 <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
                                  exposure = "X", outcome = "Y")
-mv3 <- build_multiverse(reg3)
+mv3 <- build_multiverse(reg3, edge_statuses = .three_statuses)
 reg4 <- build_component_registry(c("X", "M", "Y", "Z"), timing = c(1, 2, 3, 1),
                                  exposure = "X", outcome = "Y")
 
@@ -49,7 +49,7 @@ test_that("as_multiverse and multiverse_models validate their input", {
   expect_no_error(as_multiverse(noattr, rec, exposure = "X", outcome = "Y"))
   expect_error(multiverse_models(mv3, max_models = 5), "max_models")
   expect_error(multiverse_models(1), "theory_multiverse")
-  ms <- build_multiverse(reg3, mode = "sampled", n_sample = 5, seed = 1)
+  ms <- build_multiverse(reg3, edge_statuses = .three_statuses, mode = "sampled", n_sample = 5, seed = 1)
   expect_error(multiverse_models(ms), "exact")
 })
 
@@ -69,7 +69,7 @@ test_that("exclude_models drops models by id or position", {
   # counts follow the exclusion
   expect_identical(compatibility(a)$population_n[1], as.numeric(length(a)))
   # unmaterialised multiverse: by position
-  mp <- build_multiverse(reg3, representation = "product")
+  mp <- build_multiverse(reg3, edge_statuses = .three_statuses, representation = "product")
   expect_identical(length(exclude_models(mp, 1:4)), length(mv3) - 4L)
   expect_error(exclude_models(mp, "M0001"), "model matrices")
 })
@@ -92,10 +92,10 @@ test_that("profile_models adds the most common MAS", {
   cnt3 <- table(unlist(lapply(sets3, unique)))
   expect_identical(p3$most_common_mas$n_models[1], as.numeric(max(cnt3)))
   # same answer from the symbolic mode (counts from blocks)
-  ex <- profile_models(build_multiverse(reg4))
-  sy <- profile_models(build_multiverse(reg4, mode = "symbolic"))
+  ex <- profile_models(build_multiverse(reg4, edge_statuses = .three_statuses))
+  sy <- profile_models(build_multiverse(reg4, edge_statuses = .three_statuses, mode = "symbolic"))
   expect_equal(as.data.frame(sy$most_common_mas), as.data.frame(ex$most_common_mas))
-  expect_error(profile_models(build_multiverse(reg3, mode = "sampled", n_sample = 5, seed = 1)),
+  expect_error(profile_models(build_multiverse(reg3, edge_statuses = .three_statuses, mode = "sampled", n_sample = 5, seed = 1)),
                "sampled")
   expect_error(profile_models("a"), "theory_multiverse")
   expect_error(profile_models(mv3, materialize_limit = "a"), "materialize_limit")
@@ -159,25 +159,27 @@ test_that("component_disagreement counts statuses exactly", {
   # an even three-way split has index 1
   expect_equal(d$disagreement[d$source == "X" & d$target == "M"], 1)
   # block route equals the matrix route; symbolic equals both
-  dp <- component_disagreement(build_multiverse(reg4, representation = "product"))
-  de <- component_disagreement(build_multiverse(reg4, representation = "explicit"))
-  ds <- component_disagreement(build_multiverse(reg4, mode = "symbolic"))
+  dp <- component_disagreement(build_multiverse(reg4, edge_statuses = .three_statuses, representation = "product"))
+  de <- component_disagreement(build_multiverse(reg4, edge_statuses = .three_statuses, representation = "explicit"))
+  ds <- component_disagreement(build_multiverse(reg4, edge_statuses = .three_statuses, mode = "symbolic"))
   expect_equal(as.data.frame(dp), as.data.frame(de))
   expect_equal(as.data.frame(ds), as.data.frame(de))
   # sampled: counts among the draws
-  ms <- build_multiverse(reg4, mode = "sampled", n_sample = 30, seed = 3)
+  ms <- build_multiverse(reg4, edge_statuses = .three_statuses, mode = "sampled", n_sample = 30, seed = 3)
   dm <- component_disagreement(ms)
   expect_identical(unique(dm$method), "sample")
   expect_equal(unique(dm$n_models), 30)
   expect_error(component_disagreement(1), "theory_multiverse")
   # exclusions without matrices cannot be counted from blocks
-  mp <- exclude_models(build_multiverse(reg4, representation = "product"), 1:3)
+  mp <- exclude_models(build_multiverse(reg4, edge_statuses = .three_statuses, representation = "product"), 1:3)
   expect_error(component_disagreement(mp), "model matrices")
 })
 
 test_that("component_disagreement handles bidirected edges and absent nodes", {
   reg <- build_component_registry(c("X", "M", "Y", "Z"), timing = c(1, 2, 3, 1), exposure = "X",
-                                  outcome = "Y", include_bidirectional = TRUE, optional_nodes = "Z")
+                                  outcome = "Y", optional_nodes = "Z",
+                                  constraints = data.frame(source = c("X", "M"), target = c("M", "Z"),
+                                                           direction = "<->", rule = "allow"))
   mv <- build_multiverse(reg, edge_statuses = c("causal", "non-causal"))
   d <- component_disagreement(mv)
   bi <- d$direction == "<->"
@@ -216,12 +218,12 @@ test_that("structural_similarity agrees with the similarity matrix", {
   expect_error(structural_similarity(sim2, reference = "zzz"), "unknown reference")
   expect_error(structural_similarity(sim2, reference = c("a", "b")), "single")
   # sampled: draws; symbolic: overall only
-  ms <- build_multiverse(reg4, mode = "sampled", n_sample = 20, seed = 2)
+  ms <- build_multiverse(reg4, edge_statuses = .three_statuses, mode = "sampled", n_sample = 20, seed = 2)
   expect_gt(structural_similarity(ms)$se, 0)
   expect_identical(nrow(structural_similarity(ms, reference = "S0001")), 19L)
-  sy <- build_multiverse(reg4, mode = "symbolic")
+  sy <- build_multiverse(reg4, edge_statuses = .three_statuses, mode = "symbolic")
   expect_equal(structural_similarity(sy)$mean_similarity,
-               structural_similarity(build_multiverse(reg4))$mean_similarity)
+               structural_similarity(build_multiverse(reg4, edge_statuses = .three_statuses))$mean_similarity)
   expect_error(structural_similarity(sy, reference = 1), "symbolic")
 })
 
@@ -247,22 +249,10 @@ test_that("dyad_table, compare_models and the class counts agree", {
   expect_error(compare_models(asta_table1, 1, 1), "different")
   expect_error(compare_models(asta_table1, "M0001", "nope"), "unknown model")
   expect_error(compare_models(asta_table1, 1, 100), "unknown model")
-  expect_error(compare_models(build_multiverse(reg3, mode = "sampled", n_sample = 5, seed = 1), 1, 2), "exact")
+  expect_error(compare_models(build_multiverse(reg3, edge_statuses = .three_statuses, mode = "sampled", n_sample = 5, seed = 1), 1, 2), "exact")
   expect_error(dyad_table(sim3, max_models = 100), "max_models")
   expect_error(dyad_table(asta_table1, max_models = 1), "max_models")
-  expect_error(dyad_table(build_multiverse(reg3, mode = "symbolic")), "exact")
-})
-
-test_that("dyad_table profiles do not need dagitty", {
-  skip_on_cran()
-  skip_if_not_installed("dagitty")
-  mv <- exclude_models(asta_table1, 1:12)
-  a <- .bf_profiles(mv, seq_len(length(mv)), use_dagitty = TRUE)
-  b <- .bf_profiles(mv, seq_len(length(mv)), use_dagitty = FALSE)
-  expect_identical(lapply(a, `[`, c("ident", "z")), lapply(b, `[`, c("ident", "z")))
-  # MAS agree up to the label format ("a,b" vs "{a,b}")
-  fix <- function(x) lapply(x, function(p) sort(gsub("[{}]", "", p$mas), method = "radix"))
-  expect_identical(fix(a), fix(b))
+  expect_error(dyad_table(build_multiverse(reg3, edge_statuses = .three_statuses, mode = "symbolic")), "exact")
 })
 
 test_that("S3 methods print and format", {
@@ -272,26 +262,26 @@ test_that("S3 methods print and format", {
   expect_output(print(summary(mv3)), "Models per edge status")
   capture.output(v <- withVisible(print(mv3)))
   expect_false(v$visible)
-  sy <- build_multiverse(reg4, mode = "symbolic")
+  sy <- build_multiverse(reg4, edge_statuses = .three_statuses, mode = "symbolic")
   expect_match(format(sy), "symbolic")
   expect_identical(length(sy), 81L)
   expect_output(print(profile_models(mv3)), "theory_profiles")
   expect_output(print(profile_models(mv3)), "most common MAS")
   expect_output(print(compatibility(mv3)), "similarity")
-  ms <- build_multiverse(reg4, mode = "sampled", n_sample = 20, seed = 1)
+  ms <- build_multiverse(reg4, edge_statuses = .three_statuses, mode = "sampled", n_sample = 20, seed = 1)
   expect_output(print(compatibility(ms)), "ci")
   expect_output(print(find_crux(mv3)), "theory_crux")
   expect_output(print(find_crux(mv3, set_size = 2)), "assignment")
   expect_output(print(find_crux(ms)), "ci")
   expect_output(print(find_crux(mv3, metric = "mas", mode = "global")), "global")
-  # a multiverse without unknown edges has an empty crux
+  # marginal mode needs unknown edges
   mf <- build_multiverse(reg4, edge_statuses = c("causal", "non-causal"))
-  expect_output(print(find_crux(mf)), "no candidate")
+  expect_error(find_crux(mf, mode = "marginal"), "unknown")
 })
 
 test_that("dyad_table without dagitty and compare_models run on the native routine", {
   mv <- exclude_models(asta_table1, 1:14)
-  b <- .bf_profiles(mv, seq_len(length(mv)), use_dagitty = FALSE)
+  b <- .bf_profiles(mv, seq_len(length(mv)))
   expect_length(b, 4L)
   # the native profile of each model equals the class-route profile
   pr <- profile_models(mv)$models
@@ -309,8 +299,8 @@ test_that("dyad_table without dagitty and compare_models run on the native routi
 test_that("the prior model is always clustered, also when the multiverse is subsampled", {
   skip_if_not_installed("uwot")
   skip_if_not_installed("dbscan")
-  mvp <- build_multiverse(reg4)                              # materialised, 81 models
-  mvu <- build_multiverse(reg4, materialize_limit = 0)       # block description only
+  mvp <- build_multiverse(reg4, edge_statuses = .three_statuses)                              # materialised, 81 models
+  mvu <- build_multiverse(reg4, edge_statuses = .three_statuses, materialize_limit = 0)       # block description only
   for (mv in list(mvp, mvu)) {
     for (pm in c("M0001", "M0050", "M0081")) {
       d <- .gc_data(mv, 20, 1L, pm)
@@ -327,7 +317,7 @@ test_that("the prior model is always clustered, also when the multiverse is subs
     expect_true("M0050" %in% r$embedding_2d$model_id)
   }
   # a sampled multiverse keeps its S ids and the prior
-  ms <- build_multiverse(reg4, mode = "sampled", n_sample = 40, seed = 1)
+  ms <- build_multiverse(reg4, edge_statuses = .three_statuses, mode = "sampled", n_sample = 40, seed = 1)
   d <- .gc_data(ms, 10, 1L, "S0033")
   expect_true("S0033" %in% d$ids)
   expect_length(d$ids, 10L)
@@ -339,7 +329,7 @@ test_that("the prior model is always clustered, also when the multiverse is subs
 })
 
 test_that("detect_ghost_clusters refuses a symbolic multiverse early", {
-  sy <- build_multiverse(reg4, mode = "symbolic")
+  sy <- build_multiverse(reg4, edge_statuses = .three_statuses, mode = "symbolic")
   expect_error(detect_ghost_clusters(sy), "exact or sampled")
 })
 

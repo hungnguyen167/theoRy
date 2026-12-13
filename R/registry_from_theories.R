@@ -20,13 +20,18 @@
 #' \code{silent = "non-causal"} (the default) a theory that does not list an
 #' edge denies it, so each theory is read as one complete DAG. With
 #' \code{silent = "open"} a theory denies an edge only when it lists it with
-#' status \code{"non-causal"}; an edge a theory does not mention is not a
-#' claim of that theory. The second reading treats a theory as the set of all
+#' status \code{"non-causal"} or when it claims the reverse edge (a theory
+#' that claims B -> A denies A -> B); any other edge a theory does not mention
+#' is not a claim of that theory. The second reading treats a theory as the set of all
 #' models that agree with its claims, which matters when theories were written
 #' without reference to each other.
 #'
 #' The focal \code{exposure -> outcome} edge is fixed as causal in every model
 #' by \code{build_component_registry()}, whatever the theories claim about it.
+#' A warning names every theory that denies it (by listing it as
+#' \code{"non-causal"}, by omitting it under \code{silent = "non-causal"}, or
+#' by claiming the reverse edge under \code{silent = "open"}), because such a
+#' theory's own region then lies outside the multiverse.
 #'
 #' @param theories A named list with one element per theory. Each element is
 #'   either a character vector of edges written \code{"A -> B"}, a data frame
@@ -40,13 +45,17 @@
 #' @param exposure,outcome The focal exposure and outcome.
 #' @param silent How to read an edge a theory does not mention:
 #'   \code{"non-causal"} (default; the theory denies it) or \code{"open"} (the
-#'   theory makes no claim about it).
+#'   theory makes no claim about it). Under \code{"open"} an edge is fixed only
+#'   if every theory asserts it; an edge some theories assert and others do not
+#'   mention stays open, and a theory that claims the reverse edge denies it.
 #' @param timing_options Optional named list of allowed times. When
 #'   \code{NULL}, a node gets the union of its default time and the times the
 #'   theories give it.
 #' @param ... Further arguments passed to
 #'   \code{\link{build_component_registry}()}, such as \code{descriptions} or
-#'   \code{optional_nodes}. \code{constraints} cannot be passed.
+#'   \code{optional_nodes}. \code{constraints} cannot be passed. With
+#'   \code{include_bidirectional = TRUE} every pair gets a free \code{<->}:
+#'   theories state only directed edges, so they never fix or forbid one.
 #'
 #' @return A registry as returned by \code{build_component_registry()}, with
 #'   two more attributes: \code{theories}, a data frame of every claim
@@ -56,8 +65,8 @@
 #'
 #' @examples
 #' theories <- list(
-#'   common_cause = c("Z -> X", "Z -> Y"),
-#'   mediation    = c("X -> M", "M -> Y", "Z -> Y")
+#'   common_cause = c("Z -> X", "Z -> Y", "X -> Y"),
+#'   mediation    = c("X -> M", "M -> Y", "X -> Y", "Z -> Y")
 #' )
 #' reg <- registry_from_theories(
 #'   theories,
@@ -134,7 +143,8 @@ registry_from_theories <- function(theories,
 
   support <- .rft_edge_support(claims, theory_names, silent, exposure, outcome)
   .rft_check_timing(support, nodes, timing, timing_options, node_names,
-                    respect_timing = !isFALSE(dots$respect_timing))
+                    respect_timing = !isFALSE(dots[["respect_timing"]]))
+  .rft_warn_focal(claims, theory_names, silent, exposure, outcome)
 
   # Forbid every directed pair that no theory claims as causal, so that the
   # registry contains exactly the claimed edges, also when nothing is disputed.
@@ -168,6 +178,8 @@ registry_from_theories <- function(theories,
   attr(registry, "theories") <- claims
   attr(registry, "edge_support") <- support
   attr(registry, "theory_silent") <- silent
+  attr(registry, "theory_timing") <- stats::setNames(
+    lapply(parsed, function(p) p$timing), theory_names)
   registry
 }
 
@@ -251,12 +263,22 @@ registry_from_theories <- function(theories,
     if (identical(silent, "non-causal")) {
       no <- union(no, setdiff(theory_names, on_edge$theory))
     }
+    if (identical(silent, "open")) {
+      # a theory that claims the reverse edge B -> A denies A -> B
+      rev_key <- paste(edges$target[[i]], edges$source[[i]], sep = "\r")
+      rev <- claims[key == rev_key & claims$status == "causal", , drop = FALSE]
+      no <- union(no, setdiff(rev$theory, on_edge$theory))
+    }
     no <- intersect(theory_names, no)
     yes <- intersect(theory_names, yes)
     asserted[[i]] <- paste(yes, collapse = ", ")
     denied[[i]] <- paste(no, collapse = ", ")
-    rule[[i]] <- if (!length(yes)) "forbid" else if (length(no)) "allow" else
-      "require"
+    # Under silent = "open" a theory that does not mention the edge makes no
+    # claim, so the edge is fixed only if every theory asserts it.
+    silent_on <- if (identical(silent, "open"))
+      setdiff(theory_names, c(yes, no)) else character(0)
+    rule[[i]] <- if (!length(yes)) "forbid" else
+      if (length(no) || length(silent_on)) "allow" else "require"
   }
   out <- data.frame(source = edges$source, target = edges$target,
                     asserted_by = asserted, denied_by = denied, rule = rule,
@@ -267,6 +289,26 @@ registry_from_theories <- function(theories,
                    out$source, out$target), , drop = FALSE]
   rownames(out) <- NULL
   out
+}
+
+
+# The focal exposure -> outcome edge is forced to "require"; warn about the
+# theories that deny it (explicitly as "non-causal",
+# or by claiming the reverse edge under silent = "open").
+.rft_warn_focal <- function(claims, theory_names, silent, exposure, outcome) {
+  denied <- vapply(theory_names, function(th) {
+    cl <- claims[claims$theory == th, , drop = FALSE]
+    on <- cl$source == exposure & cl$target == outcome
+    if (any(on)) return(any(cl$status[on] == "non-causal"))
+    any(cl$source == outcome & cl$target == exposure & cl$status == "causal")
+  }, logical(1))
+  if (any(denied)) {
+    warning("Theory ", paste0("'", theory_names[denied], "'", collapse = ", "),
+            " denies the focal edge ", exposure, " -> ", outcome,
+            ", which is fixed as causal in every model; the theory's own ",
+            "region is not in the multiverse.", call. = FALSE)
+  }
+  invisible(NULL)
 }
 
 

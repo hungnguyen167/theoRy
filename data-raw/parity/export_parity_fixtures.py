@@ -8,7 +8,7 @@ sim2, sim3 (schema: docs/internal/0312-phase2-plan.md). Backend: dagitty.
 Sim 1 multiverses come from simulations/scripts/run_simulations.py
 (imported; its private helpers are used directly).
 """
-# NOTE (theoRy 1.0.0): inst/python was removed from the package. This script needs the
+# NOTE (theoRy 0.3.0): inst/python was removed from the package. This script needs the
 # Python oracle of tag v0.2.0-asta. Check it out as a worktree, e.g.
 #     git worktree add ../theoRy-asta v0.2.0-asta
 # and point THEORY_PY_ORACLE at its inst/python (default: ../theoRy-asta/inst/python).

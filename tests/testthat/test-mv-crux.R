@@ -180,7 +180,7 @@ test_that("find_crux matches brute-force rebuild on random multiverses", {
         cr <- .find_crux(mv, mode, metric, cache = cache)
         if (!nrow(cr)) next
         unr <- attr(cr, "unrounded")
-        expect_equal(cr$rank, seq_len(nrow(cr)))
+        expect_equal(cr$rank, as.integer(rank(-cr$delta_u, ties.method = "min")))
         expect_false(is.unsorted(rev(cr$delta_u)))
         for (r in seq_len(nrow(cr))) {
           row <- cr[r]
@@ -248,7 +248,7 @@ test_that("find_crux matches brute force on timing-option multiverses (pruning b
         cr <- .find_crux(mv, mode, metric, cache = cache)
         if (!nrow(cr)) next
         unr <- attr(cr, "unrounded")
-        expect_equal(cr$rank, seq_len(nrow(cr)))
+        expect_equal(cr$rank, as.integer(rank(-cr$delta_u, ties.method = "min")))
         for (r in seq_len(nrow(cr))) {
           .check_single_row(mv, cr[r], mode, metric, bv, unr)
           n_rows <- n_rows + 1L
@@ -345,7 +345,7 @@ test_that("Table 1 global crux (preprint Table 1)", {
   cr <- .find_crux(mv, "global", "similarity")
   expect_equal(cr$component_id[1:3], c("C0010", "C0007", "C0009"))
   expect_equal(cr$delta_u[1:3], c(0.087, 0.084, 0.084), tolerance = 1e-3)
-  expect_equal(cr$rank, seq_len(nrow(cr)))
+  expect_equal(cr$rank, as.integer(rank(-cr$delta_u, ties.method = "min")))
   # marginal on the same collection runs for all metrics and has no pruning (rule 4)
   for (m in c("similarity", "mas", "identified")) {
     mr <- .find_crux(mv, "marginal", m)

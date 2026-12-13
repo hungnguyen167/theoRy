@@ -87,7 +87,9 @@ expect_zones_equal_ref <- function(mv, max_zones = 10L, info = "") {
   expect_equal(zc$cramers_v[match(names(r$v), zc$component)], unname(r$v), tolerance = 1e-9, info = info)
   expect_equal(zc$nmi[match(names(r$nmi), zc$component)], unname(r$nmi), tolerance = 1e-9, info = info)
   expect_false(is.unsorted(rev(round(zc$cramers_v, 12))), info = info)
-  expect_identical(zc$rank, seq_len(nrow(zc)))
+  key <- paste(round(zc$cramers_v, 12), round(zc$nmi, 12))
+  expect_identical(zc$rank, match(key, key))
+  expect_identical(zc$tied, duplicated(key) | duplicated(key, fromLast = TRUE))
   invisible(z)
 }
 
@@ -107,7 +109,7 @@ test_that("exact mode equals the brute-force reference on random multiverses", {
 test_that("asta_table1 and a four-node registry equal the reference", {
   expect_zones_equal_ref(asta_table1)
   reg <- build_component_registry(c("Z", "X", "M", "Y"), timing = c(1, 2, 3, 4), exposure = "X", outcome = "Y")
-  mv <- build_multiverse(reg)
+  mv <- build_multiverse(reg, edge_statuses = .three_statuses)
   z <- expect_zones_equal_ref(mv)
   expect_identical(z$zones$set, c("{}", "{Z}"))
   expect_equal(z$none$n, 99)
@@ -144,10 +146,10 @@ test_that("symbolic mode gives the exact zones and contingency tables", {
 
 test_that("an exact product multiverse that is not materialised is counted symbolically", {
   reg <- build_component_registry(c("Z", "X", "M", "Y"), timing = c(1, 2, 3, 4), exposure = "X", outcome = "Y")
-  big <- build_multiverse(reg, materialize_limit = 10)
+  big <- build_multiverse(reg, edge_statuses = .three_statuses, materialize_limit = 10)
   expect_null(big$status)
   z <- mas_zones(big)
-  ze <- mas_zones(build_multiverse(reg))
+  ze <- mas_zones(build_multiverse(reg, edge_statuses = .three_statuses))
   expect_identical(z$zones$set, ze$zones$set)
   expect_equal(z$zones$n_new, ze$zones$n_new)
   expect_identical(attr(zone_crux(z), "tables"), attr(zone_crux(ze), "tables"))
@@ -155,7 +157,7 @@ test_that("an exact product multiverse that is not materialised is counted symbo
 
 test_that("symbolic counts with an edge pinned add up and equal the listed counts (exact 128-bit)", {
   reg <- build_component_registry(c("Z", "X", "M", "Y"), timing = c(1, 2, 3, 4), exposure = "X", outcome = "Y")
-  sy <- build_multiverse(reg, mode = "symbolic")
+  sy <- build_multiverse(reg, edge_statuses = .three_statuses, mode = "symbolic")
   eng <- theoRy:::.sym_state(sy)$engine
   ci <- attr(profile_models(sy), "classes_internal")
   for (k in seq_len(nrow(sy$edges))) {
@@ -168,8 +170,8 @@ test_that("symbolic counts with an edge pinned add up and equal the listed count
 # ---- sampled mode ---------------------------------------------------------------------------
 test_that("a full sample reproduces the exact shares with zero standard error", {
   reg <- build_component_registry(c("Z", "X", "M", "Y"), timing = c(1, 2, 3, 4), exposure = "X", outcome = "Y")
-  mv <- build_multiverse(reg)
-  sm <- build_multiverse(reg, mode = "sampled", n_sample = 243L, seed = 3)
+  mv <- build_multiverse(reg, edge_statuses = .three_statuses)
+  sm <- build_multiverse(reg, edge_statuses = .three_statuses, mode = "sampled", n_sample = 243L, seed = 3)
   ze <- mas_zones(mv); zs <- mas_zones(sm)
   expect_identical(zs$mode, "sampled")
   expect_identical(zs$zones$set, ze$zones$set)
@@ -185,7 +187,7 @@ test_that("a full sample reproduces the exact shares with zero standard error", 
 
 test_that("sampled shares are weighted estimates with standard errors", {
   reg <- build_component_registry(c("Z", "X", "M", "Y"), timing = c(1, 2, 3, 4), exposure = "X", outcome = "Y")
-  sm <- build_multiverse(reg, mode = "sampled", n_sample = 60L, seed = 11)
+  sm <- build_multiverse(reg, edge_statuses = .three_statuses, mode = "sampled", n_sample = 60L, seed = 11)
   z <- mas_zones(sm)
   expect_true(all(c("se", "cum_se") %in% names(z$zones)))
   expect_equal(sum(z$zones$n_new) + z$none$n + z$uncovered$n, 243)
@@ -198,14 +200,14 @@ test_that("sampled shares are weighted estimates with standard errors", {
 test_that("sampled intervals cover the exact zone-1 and none shares at about the nominal rate", {
   skip_on_cran()
   reg <- build_component_registry(c("Z", "X", "M", "Y"), timing = c(1, 2, 3, 4), exposure = "X", outcome = "Y")
-  mv <- build_multiverse(reg)
+  mv <- build_multiverse(reg, edge_statuses = .three_statuses)
   ex <- profile_models(mv)$models$mas_key
   has <- function(s) vapply(ex, function(k) s %in% strsplit(k, "|", fixed = TRUE)[[1]], NA)
   true_none <- mean(ex == "<none>")
   nrep <- if (.LONG) 300L else 120L
   hit1 <- hitn <- logical(nrep)
   for (i in seq_len(nrep)) {
-    z <- mas_zones(build_multiverse(reg, mode = "sampled", n_sample = 80L, seed = 100L + i))
+    z <- mas_zones(build_multiverse(reg, edge_statuses = .three_statuses, mode = "sampled", n_sample = 80L, seed = 100L + i))
     t1 <- mean(has(z$zones$set[1]))
     hit1[i] <- abs(z$zones$share[1] - t1) <= 1.96 * z$zones$se[1]
     hitn[i] <- abs(z$none$share - true_none) <= 1.96 * z$none$se
@@ -311,7 +313,7 @@ test_that("print, format, plot and zone_crux dispatch", {
   expect_error(zone_crux("a"), "theory_zones")
   expect_error(plot_mas_zones(1), "mas_zones")
   expect_error(mas_zones(1), "theory_multiverse")
-  sm <- build_multiverse(build_component_registry(c("X", "M", "Y"), timing = 1:3, exposure = "X", outcome = "Y"),
+  sm <- build_multiverse(build_component_registry(c("X", "M", "Y"), timing = 1:3, exposure = "X", outcome = "Y"), edge_statuses = .three_statuses,
                          mode = "sampled", n_sample = 6L, seed = 1)
   expect_s3_class(plot_mas_zones(mas_zones(sm)), "ggplot")
 })
@@ -324,9 +326,10 @@ test_that("type = 'valid' goes through .coverage_valid()", {
   expect_equal(sum(z$zones$n_new) + z$none$n + z$uncovered$n, 18)
 })
 
-test_that("type = 'valid' gives an informative error while .coverage_valid() is absent", {
-  skip_if(exists(".coverage_valid", mode = "function", envir = asNamespace("theoRy")))
-  expect_error(mas_zones(asta_table1, type = "valid"), "not available")
+test_that("models without a minimal set are labelled 'no common minimal adjustment set'", {
+  out <- capture.output(print(mas_zones(asta_table1)))
+  expect_true(any(grepl("none: 6 models.*\\(no common minimal adjustment set\\)", out)))
+  expect_false(any(grepl("no valid adjustment set", out)))
 })
 
 test_that("analyze_theory() has a zones element", {

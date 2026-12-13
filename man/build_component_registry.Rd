@@ -34,20 +34,27 @@ possible positions are supplied by \code{time_points}. Ignored when
 \item{respect_timing}{When \code{TRUE} (default), directed candidates must
 be temporally possible.}
 
-\item{include_bidirectional}{When \code{TRUE}, generate candidate
-bidirected edges for unordered node pairs that can occupy the same time
-when \code{respect_timing = TRUE}. With flexible timing, the nodes must
-share at least one timing option. Prefer explicit \code{<->}
-\code{"allow"} constraints for selected possible confounding, including
-cross-time pairs, or \code{"require"} constraints to enforce named
-confounding pairs. When \code{respect_timing = FALSE}, every unordered
-node pair is eligible.}
+\item{include_bidirectional}{When \code{TRUE}, every unordered pair of
+nodes gets a candidate bidirected edge \code{<->} (a possible unobserved
+common cause), whatever the nodes' timing, so each model either has it or
+not. A bidirected edge is independent of the directed edge between the
+same nodes: \code{X -> Y} with \code{X <-> Y} is a causal effect that is
+also confounded. Each free pair doubles the number of models (\eqn{n}
+nodes give \eqn{n(n-1)/2} pairs). \code{"forbid"} constraints remove
+pairs; when \code{FALSE} (default), only explicit \code{<->} constraints
+create bidirected edges.}
 
 \item{constraints}{Optional data frame or list with \code{source},
 \code{target}, \code{direction}, and \code{rule}. Directed
 and bidirected \code{"require"} edges are fixed causal paths or
 confounding pairs, \code{"forbid"} removes a path or pair, and
-\code{"allow"} permits a selected candidate.}
+\code{"allow"} permits a selected candidate. Bidirected edges (possible
+unobserved common causes) are generated from explicit \code{<->}
+constraints (or for every pair with \code{include_bidirectional = TRUE}), for any pair of nodes and whatever their timing (there is no
+timing rule for \code{<->}); \code{"allow"} makes the pair free
+(present or absent in each model), \code{"require"} fixes it present.
+See also \code{include_bidirectional}.
+Alternatively, model an unobserved common cause as an explicit latent node.}
 
 \item{exposure}{Name of the focal exposure. Must be a node with exactly one
 allowed time.}
@@ -78,13 +85,11 @@ required; their directed path is fixed as causal in every generated model. Use
 \code{build_component_registry_interactive()} for a guided alternative.
 }
 \examples{
-\dontrun{
 registry <- build_component_registry(
   nodes = c("Education", "Income", "Health"),
   timing = c(1, 2, 3),
   exposure = "Education",
   outcome = "Health"
 )
-}
 
 }

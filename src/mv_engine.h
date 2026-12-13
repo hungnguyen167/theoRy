@@ -732,5 +732,127 @@ inline std::array<double, 2> closed_form(Engine& e, const CFWeights& wts) {
   double sum = N * N * eall.value() - N;
   return std::array<double, 2>{sum, N};
 }
+
+// Exact counts of improved / worsened ordered pairs of distinct models for the resolution of ONE edge
+// (marginal or global) of a product collection, without enumerating pairs. Positions are paired (self
+// pairs included: identical copies keep similarity 1, so they never count). The similarity of a pair
+// is (s + i) / (u + j) where the other edges contribute the polynomial coefficients (i, j) and the
+// resolved edge a status pair (pre) and its image (post). Counts are integers carried in doubles.
+// Blocks whose e-claims are all pruned (global, causal, time-blocked) do not take part. Pairs where e
+// is applicable in at most one model do not change (one-sided claims ignore the status).
+inline std::array<double, 2> closed_counts(Engine& e, const CFWeights& wts, int ed, int t, bool global,
+                                           double tol = 1e-12) {
+  const size_t nb = e.blocks.size();
+  struct CB { size_t b; int pos; };
+  std::vector<CB> bl;
+  std::vector<std::array<int, 3>> fmap(nb, std::array<int, 3>{-1, -1, -1});
+  for (size_t b = 0; b < nb; ++b) {
+    const Block& B = e.blocks[b];
+    int pos = -1;
+    for (size_t i = 0; i < B.edges.size(); ++i)
+      if (B.edges[i] == ed) { pos = static_cast<int>(i); break; }
+    if (pos < 0) continue;
+    double n = 1;
+    for (const auto& w : wts[b]) n *= w[0] + w[1] + w[2];
+    if (n <= 0) continue;
+    if (global) {
+      if (t == 1 && e.edir[static_cast<size_t>(ed)] && B.kind[static_cast<size_t>(pos)] == K_INELIG) continue;
+      fmap[b] = {t, t, t};
+    } else {
+      fmap[b] = {t, 1, 2};
+    }
+    bl.push_back(CB{b, pos});
+  }
+  auto cl = [](int a, int b, int& sh, int& un) {
+    if (a == 0 && b == 0) { sh = 0; un = 0; }
+    else if (a == 0 || b == 0) { sh = 0; un = 1; }
+    else if (a == b) { sh = 1; un = 1; }
+    else { sh = 0; un = 2; }
+  };
+  double imp = 0, wor = 0;
+  std::vector<double> cur, nxt;
+  struct SP { double w; int ds0, du0, ds1, du1; };
+  for (size_t x = 0; x < bl.size(); ++x) {
+    for (size_t y = x; y < bl.size(); ++y) {
+      const size_t b = bl[x].b, c = bl[y].b;
+      const Block& A = e.blocks[b];
+      const Block& C = e.blocks[c];
+      const auto& wa = wts[b];
+      const auto& wc = wts[c];
+      int s = 0, tt = 0;
+      u64 both = A.mask & C.mask;
+      for (int v = 0; v < e.V; ++v)
+        if ((both >> v) & 1ULL) {
+          if (A.time[static_cast<size_t>(v)] == C.time[static_cast<size_t>(v)]) ++s; else ++tt;
+        }
+      const int base_union = popcnt(A.mask | C.mask) + tt;
+      std::vector<std::array<double, 4>> g;
+      double mult = 1;
+      int one_sided = 0;
+      size_t i = 0, j = 0;
+      while (i < A.edges.size() || j < C.edges.size()) {
+        if (j == C.edges.size() || (i < A.edges.size() && A.edges[i] < C.edges[j])) {
+          mult *= wa[i][0] + wa[i][1] + wa[i][2]; ++one_sided; ++i;
+        } else if (i == A.edges.size() || C.edges[j] < A.edges[i]) {
+          mult *= wc[j][0] + wc[j][1] + wc[j][2]; ++one_sided; ++j;
+        } else {
+          if (static_cast<int>(i) != bl[x].pos || static_cast<int>(j) != bl[y].pos) {
+            const auto& p = wa[i];
+            const auto& q = wc[j];
+            g.push_back({p[1] * q[1] + p[2] * q[2],
+                         p[0] * (q[1] + q[2]) + (p[1] + p[2]) * q[0],
+                         p[1] * q[2] + p[2] * q[1],
+                         p[0] * q[0]});
+          }
+          ++i; ++j;
+        }
+      }
+      const size_t m = g.size();
+      cpp11::check_user_interrupt();
+      const size_t Wd = 2 * m + 1;
+      cur.assign((m + 1) * Wd, 0.0);
+      cur[0] = 1.0;
+      for (size_t k = 0; k < m; ++k) {
+        nxt.assign((m + 1) * Wd, 0.0);
+        for (size_t ii = 0; ii <= k; ++ii)
+          for (size_t jj = 0; jj <= 2 * k; ++jj) {
+            double v = cur[ii * Wd + jj];
+            if (v == 0.0) continue;
+            nxt[(ii + 1) * Wd + jj + 1] += v * g[k][0];
+            nxt[ii * Wd + jj + 1] += v * g[k][1];
+            nxt[ii * Wd + jj + 2] += v * g[k][2];
+            nxt[ii * Wd + jj] += v * g[k][3];
+          }
+        cur.swap(nxt);
+      }
+      std::vector<SP> sps;
+      for (int sa = 0; sa < 3; ++sa)
+        for (int sc = 0; sc < 3; ++sc) {
+          const double w = wa[static_cast<size_t>(bl[x].pos)][static_cast<size_t>(sa)] *
+                           wc[static_cast<size_t>(bl[y].pos)][static_cast<size_t>(sc)];
+          if (w == 0) continue;
+          SP p{w, 0, 0, 0, 0};
+          cl(sa, sc, p.ds0, p.du0);
+          cl(fmap[b][static_cast<size_t>(sa)], fmap[c][static_cast<size_t>(sc)], p.ds1, p.du1);
+          if (p.ds0 != p.ds1 || p.du0 != p.du1) sps.push_back(p);
+        }
+      const double fac = (b == c ? 1.0 : 2.0) * mult;
+      for (const SP& p : sps)
+        for (size_t ii = 0; ii <= m; ++ii)
+          for (size_t jj = 0; jj <= 2 * m; ++jj) {
+            double v = cur[ii * Wd + jj];
+            if (v == 0.0) continue;
+            const double num = static_cast<double>(s) + static_cast<double>(ii);
+            const double den = static_cast<double>(base_union + one_sided) + static_cast<double>(jj);
+            const double d0 = den + p.du0, d1 = den + p.du1;
+            const double sb = d0 == 0.0 ? 1.0 : (num + p.ds0) / d0;
+            const double sq = d1 == 0.0 ? 1.0 : (num + p.ds1) / d1;
+            if (sq > sb + tol) imp += fac * v * p.w;
+            else if (sq < sb - tol) wor += fac * v * p.w;
+          }
+    }
+  }
+  return std::array<double, 2>{std::round(imp), std::round(wor)};
+}
 }  // namespace mvq
 #endif

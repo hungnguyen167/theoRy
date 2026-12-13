@@ -20,7 +20,9 @@
 #'   when the multiverse has more than 20000 models and is subsampled for
 #'   clustering (see `max_models` of [detect_ghost_clusters()]). `NULL` skips
 #'   clustering.
-#' @param metric,crux_mode,set_size Passed to [find_crux()].
+#' @param metric,crux_mode,set_size Passed to [find_crux()]. `crux_mode` is
+#'   `"global"` by default; `"marginal"` needs a multiverse with `"unknown"`
+#'   edge statuses and is an error otherwise.
 #' @param top_k Number of crux rows shown by `print()` and `summary()`.
 #' @param edge_statuses,bidirected_statuses,max_models Passed to
 #'   [build_multiverse()].
@@ -57,10 +59,10 @@ analyze_theory <- function(registry,
                            mode = c("exact", "sampled", "symbolic"),
                            prior_model = NULL,
                            metric = c("similarity", "mas", "identified"),
-                           crux_mode = c("marginal", "global"),
+                           crux_mode = c("global", "marginal"),
                            set_size = 1L,
                            top_k = 10L,
-                           edge_statuses = c("causal", "unknown", "non-causal"),
+                           edge_statuses = c("causal", "non-causal"),
                            bidirected_statuses = c("present", "absent"),
                            max_models = NULL,
                            n_sample = 1000L,
@@ -147,7 +149,7 @@ analyze_theory <- function(registry,
   if (!is.null(a$profiles)) {
     s <- c(s, if (nrow(mc)) {
       sprintf("Most common MAS: %s (%s of models).", paste(mc$mas, collapse = "; "), .fmt_pct(mc$share[1]))
-    } else "Most common MAS: none (no model has a valid adjustment set).")
+    } else "Most common MAS: none (no model has a common minimal adjustment set).")
   }
   zn <- a$zones
   if (!is.null(zn) && nrow(zn$zones)) {
@@ -167,7 +169,7 @@ analyze_theory <- function(registry,
     }
     s <- c(s, paste0("Crux (", a$settings$crux_mode, ", ", a$settings$metric, "): ", paste(txt, collapse = "; "), "."))
   } else {
-    s <- c(s, "Crux: no candidate edges (no unknown edges to resolve).")
+    s <- c(s, "Crux: no candidate edges.")
   }
   d <- a$disagreement
   d <- d[!is.na(disagreement) & disagreement > 0]

@@ -726,7 +726,11 @@ cpp11::list mvc_crux_(SEXP ptr, cpp11::list ks, cpp11::list ts, cpp11::integers 
       throw std::runtime_error("exact similarity over " + std::to_string(N) + " models exceeds the limit; "
                                "sampling is not available yet");
   }
-  const bool need_pairs = sim && (mean_exact || (want_counts && pairs_ok));
+  // improved / worsened counts of single-edge resolutions come from the closed form (no pair loop)
+  bool counts_closed = sim && mean_closed && want_counts && pairs_ok;
+  for (size_t a = 0; a < nacc && counts_closed; ++a) counts_closed = ks[static_cast<R_xlen_t>(a)] != R_NilValue &&
+      cpp11::integers(ks[static_cast<R_xlen_t>(a)]).size() == 1;
+  const bool need_pairs = sim && (mean_exact || (want_counts && pairs_ok && !counts_closed));
   if (need_pairs) e.ensure_pack();
   if (!sim) e.run();
 
@@ -1065,7 +1069,11 @@ cpp11::list mvc_crux_(SEXP ptr, cpp11::list ks, cpp11::list ts, cpp11::integers 
         for (uint32_t p : A.pidx) state[p] = 0;
       }
       if (want_counts) {
-        if (do_pairs) { r_imp[ai] = static_cast<double>(imp); r_wor[ai] = static_cast<double>(wor); }
+        if (counts_closed) {
+          std::array<double, 2> cc = closed_counts(e, base_w, A.k[0], A.t[0], !marginal);
+          r_imp[ai] = cc[0]; r_wor[ai] = cc[1];
+        }
+        else if (do_pairs) { r_imp[ai] = static_cast<double>(imp); r_wor[ai] = static_cast<double>(wor); }
         else { r_imp[ai] = NA_REAL; r_wor[ai] = NA_REAL; }
       }
       if (mean_exact) {

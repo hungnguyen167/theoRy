@@ -29,6 +29,6 @@ reg <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
                                 exposure = "X", outcome = "Y")
 mv <- build_multiverse(reg)
 length(exclude_models(mv, c("M0001", "M0002")))
-length(exclude_models(mv, 1:5))
+length(exclude_models(mv, 1:2))
 
 }

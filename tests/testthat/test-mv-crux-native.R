@@ -213,22 +213,23 @@ test_that("dyad counts are doubles in both backends, also in the typed empty res
 
 test_that("native crux works on unmaterialised product multiverses", {
   reg <- .cx_registry(7)
-  mv <- build_multiverse(reg, representation = "product", max_models = 1e6)
+  mv <- build_multiverse(reg, edge_statuses = .three_statuses, representation = "product", max_models = 1e6)
   expect_null(mv$present)
   cr <- .find_crux(mv, "global", "mas")
   expect_gt(nrow(cr), 0L)
-  full <- build_multiverse(reg, representation = "explicit", max_models = 1e6)
+  full <- build_multiverse(reg, edge_statuses = .three_statuses, representation = "explicit", max_models = 1e6)
   expect_equal(cr, .find_crux(full, "global", "mas"), tolerance = 0)
   expect_error(.find_crux(mv, "global", "mas", backend = "r"), "model matrices")
 })
 
-test_that("pair_budget turns the exact pair counts into NA, the mean is unchanged", {
+test_that("pair_budget does not affect product collections (counts come from the closed form)", {
   mv <- .cx_product(2, 200)
   skip_if(is.null(mv))
   a <- .find_crux(mv, "global", "similarity")
   b <- .find_crux(mv, "global", "similarity", pair_budget = 0)
   expect_equal(b$delta_u_causal, a$delta_u_causal, tolerance = 1e-12)
-  expect_true(all(is.na(b$dyads_improved_causal[b$feasible_causal])))
+  expect_equal(b$dyads_improved_causal, a$dyads_improved_causal)
+  expect_false(anyNA(b$dyads_improved_causal[b$feasible_causal]))
 })
 
 test_that("native crux equals the R reference on a sparse confounded registry (k = 5)", {
@@ -245,7 +246,7 @@ test_that("native crux equals the R reference on a sparse confounded registry (k
     fixed_status = c(rep(NA, 6), "causal", rep(NA, 5)), stringsAsFactors = FALSE)
   attr(reg, "node_timing") <- tm; attr(reg, "timing_options") <- as.list(tm)
   attr(reg, "exposure") <- "X"; attr(reg, "outcome") <- "Y"
-  mv <- build_multiverse(reg, representation = "auto")
+  mv <- build_multiverse(reg, edge_statuses = .three_statuses, representation = "auto")
   expect_equal(.mv_n(mv), 243)
   expect_gt(.cx_compare(mv, "confounded k5", sets = 1:2), 20L)
 })

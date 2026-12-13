@@ -118,7 +118,7 @@
                       post_causal = pp$unr[ic], post_non_causal = pp$unr[inc])
     ord <- order(-res$delta_u, res$component_id, method = "radix")
     res <- res[ord]
-    res[, rank := seq_len(.N)]
+    .crux_rank_ties(res, "delta_u")
     attr(res, "unrounded") <- unr[ord]
     return(res)
   }
@@ -169,14 +169,15 @@
       delta_u_joint = round(max(c(best, 0), na.rm = TRUE), 6),
       delta_u_joint_raw = best,
       individual_delta_u = paste0(cid, "=", formatC(indiv[cid], format = "f", digits = 6), collapse = ";"),
+      synergy = .crux_synergy(round(max(c(best, 0), na.rm = TRUE), 6), sum(indiv[cid])),
       n_feasible_assignments = as.integer(nfeas), n_assignments = as.integer(na),
       baseline_compatibility = base, crux_mode = mode, metric = metric)
     unr[n] <- best_unr
   }
   res <- rbindlist(rows)
-  ord <- order(-res$delta_u_joint, res$components, method = "radix")
+  ord <- order(-res$delta_u_joint, -res$synergy, res$components, method = "radix")
   res <- res[ord]
-  res[, rank := seq_len(.N)]
+  .crux_rank_ties(res, c("delta_u_joint", "synergy"))
   attr(res, "unrounded") <- data.table(components = res$components, baseline = base_unr,
                                        post_best = unr[ord])
   res

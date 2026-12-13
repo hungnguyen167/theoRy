@@ -6,7 +6,7 @@
 \alias{theoRy-package}
 \title{theoRy: Metatheoretical Multiverse Analysis of Causal Theories}
 \description{
-Builds the multiverse of causal theories (directed acyclic graphs with uncertain edges, node scope and timing) that a researcher's theoretical commitments leave open, and analyses it. Implements metatheoretical multiverse analysis: structural similarity between theories, compatibility measures (shared minimal adjustment sets, identification with the same adjustment variables), the crux (the uncertain edges whose resolution would most increase agreement), per-edge disagreement and ghost clusters of internally consistent but overlooked theories. Computation is done in C++ with exact class counting, a symbolic mode that counts astronomically large multiverses without listing them, and a sampled mode with standard errors. No external software or server is needed.
+Builds the multiverse of causal theories (directed acyclic graphs with uncertain edges, node scope and timing) that a researcher's theoretical commitments leave open, and analyses it. Implements metatheoretical multiverse analysis: structural similarity between theories, compatibility measures (shared minimal adjustment sets, identification with the same adjustment variables), the crux (the uncertain edges whose resolution would most increase agreement), per-edge disagreement and ghost clusters of internally consistent but overlooked theories. Computation is done in 'C++' with exact class counting, a symbolic mode that counts astronomically large multiverses without listing them, and a sampled mode with standard errors. No external software or server is needed.
 }
 \details{
 The workflow is: build a registry of components with

@@ -104,7 +104,7 @@ as_multiverse <- function(registry, records, exposure = attr(registry, "exposure
 #'                                 exposure = "X", outcome = "Y")
 #' mv <- build_multiverse(reg)
 #' length(exclude_models(mv, c("M0001", "M0002")))
-#' length(exclude_models(mv, 1:5))
+#' length(exclude_models(mv, 1:2))
 #'
 #' @export
 exclude_models <- function(mv, models) {

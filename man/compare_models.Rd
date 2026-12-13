@@ -30,7 +30,7 @@ model's profile is defined when some of its edges are unknown.
 reg <- build_component_registry(c("X", "M", "Y"), timing = c(1, 2, 3),
                                 exposure = "X", outcome = "Y")
 mv <- build_multiverse(reg)
-compare_models(mv, "M0001", "M0009")
+compare_models(mv, "M0001", "M0004")
 
 }
 \seealso{
